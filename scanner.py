@@ -1,4 +1,5 @@
 import socket
+import ipaddress as ipa
 
 
 def get_local_ip(IPv6: bool = False) -> str | None:
@@ -24,3 +25,32 @@ def get_local_ip(IPv6: bool = False) -> str | None:
         except OSError:
             return None
     return local_ip
+
+
+def get_network_range(ip: str | None = None, mask: str = '255.255.255.0') -> ipa.IPv4Network | ipa.IPv6Network:
+    """Build the network range (subnet) that contains the given IP address.
+    
+    Args:
+        ip (str | None): IPv4 or IPv6 address to build the network from.
+            If ``None``, the local IP address is obtained via
+            :func:`get_local_ip`.
+        mask (str): Netmask in dotted-decimal notation (e.g.
+            ``'255.255.255.0'``) or a prefix length, optionally prefixed
+            with a slash (e.g. ``'24'`` or ``'/24'``). A leading ``'/'`` is
+            stripped before parsing. Defaults to ``'255.255.255.0'``.
+    
+    Returns:
+        IPv4Network | IPv6Network: The network object built from the resolved
+            address and mask.
+    
+    Raises:
+        RuntimeError: If ``ip`` is not provided and the local IP address
+            could not be determined.
+        ValueError: If the supplied IP address or mask is invalid.
+    """
+    target_ip = ip if ip != None else get_local_ip()
+    if not target_ip:
+        raise RuntimeError('Could not determine local IP address')
+    mask = str(mask).lstrip('/')
+    net = ipa.ip_network(f'{target_ip}/{mask}', 0) # raises ValueError if mask or IP is invalid.
+    return net
