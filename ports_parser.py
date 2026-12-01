@@ -1,0 +1,139 @@
+import csv
+import urllib.request as url
+import io
+import pprint
+
+
+EXTRA_PORTS = {
+    "tcp": {
+        2375: "docker (Docker REST API, unencrypted)",
+        2376: "docker-tls (Docker REST API, TLS)",
+        3000: "dev-server (Node.js / Grafana / Gitea)",
+        5000: "flask-registry (Flask / Docker Registry)",
+        5601: "kibana (Kibana Web UI)",
+        6379: "redis (Redis In-Memory Store)",
+        6443: "kubernetes-api (Kubernetes API Server)",
+        8000: "http-alt (Django / Gunicorn / Dev HTTP)",
+        8080: "http-proxy (HTTP Proxy / Tomcat / Jenkins)",
+        8443: "https-alt (HTTPS Alternative)",
+        9000: "php-fpm-minio (PHP-FPM / MinIO / SonarQube)",
+        9090: "prometheus-cockpit (Prometheus / Cockpit)",
+        9200: "elasticsearch-http (Elasticsearch HTTP API)",
+        11211: "memcached (Memcached)",
+        15672: "rabbitmq-mgmt (RabbitMQ Management UI)",
+        25565: "minecraft (Minecraft Server)",
+        27017: "mongodb (MongoDB)",
+        32400: "plex (Plex Media Server)",
+    },
+    "udp": {
+        5353: "mdns (Multicast DNS / Bonjour)",
+        51820: "wireguard (WireGuard VPN)",
+    },
+}
+IANA_URL = (
+        'https://www.iana.org/assignments/service-names-port-numbers/'
+        'service-names-port-numbers.csv'
+    )
+
+
+def port_range_check(port: str) -> list[int]:
+    """Parse a port or port range string into a list of integers.
+    
+    Args:
+        port (str): String containing a port number or a port range.
+    
+    Returns:
+        list[int]: A list of port numbers. A valid single port yields a
+            one-element list, a valid range yields the sequence of all
+            ports in that range. Invalid input or out-of-bounds ports
+            yield an empty list."""
+    if '-' in port:
+        start, end = [int(el) for el in port.split('-')]
+        if 0 <= start <= end <= 65535:
+            return list(range(start, end + 1))
+        return []
+    elif port.isdigit():
+        port = int(port)
+        if 0 <= port <= 65535:
+            return [port]
+        return []
+    return []
+
+def create_ports_file(filename: str = "ports.py") -> None:
+    """Build a Python module mapping TCP/UDP ports to service labels.
+
+    Downloads the IANA "Service Names and Port Numbers" CSV registry,
+    extracts entries for the TCP and UDP transport protocols and merges
+    them with the manually maintained ``EXTRA_PORTS`` mapping. The result
+    is written to a Python source file containing the ``TCP_PORTS``,
+    ``UDP_PORTS`` and ``PORTS_DB`` dictionaries.
+
+    Args:
+        filename (str): Path of the Python file to generate.
+            Defaults to ``"ports.py"``.
+
+    Returns:
+        None: The function writes the generated module to ``filename``
+            and does not return any value.
+
+    Raises:
+        urllib.error.URLError: If the IANA registry cannot be reached.
+        OSError: If the output file cannot be opened for writing.
+    """
+    with url.urlopen(IANA_URL, timeout=20) as response:
+        text = response.read().decode('utf-8')
+
+    tcp_ports = {}
+    udp_ports = {}
+
+    reader = csv.DictReader(io.StringIO(text))
+    for row in reader:
+        protocol = row.get('Transport Protocol', '').strip().lower()
+        if protocol not in ('tcp', 'udp'):
+            continue
+
+        service = row.get('Service Name', '').strip()
+        description = row.get('Description', '').strip()
+        if not service:
+            continue
+        
+        ports = port_range_check(row.get('Port Number', '').strip())
+        if not ports:
+            continue
+
+        if protocol == 'tcp':
+            target = tcp_ports
+        else:
+            target = udp_ports
+
+        for port in ports:
+            label = service
+            if description:
+                description = ' '.join(description.split()).strip()
+                if 'IANA assigned this' in description:
+                    description = description.split('IANA assigned this')[0].strip()
+                label += f' ({description})'
+            target.setdefault(port, label)
+
+    for protocol, rows in EXTRA_PORTS.items():
+        if protocol == 'tcp':
+            target = tcp_ports
+        else:
+            target = udp_ports
+
+        for port, label in rows.items():
+            target.setdefault(port, label)
+
+    content = (
+        f'TCP_PORTS: dict[int, str] = {pprint.pformat(tcp_ports, indent=4)}\n'
+        f'UDP_PORTS: dict[int, str] = {pprint.pformat(udp_ports, indent=4)}\n'
+        'PORTS_DB: dict[str, dict[int, str]] = {\n'
+        '    "tcp": TCP_PORTS,\n'
+        '    "udp": UDP_PORTS,\n'
+        '}\n'
+    )
+
+    with open(filename, 'w', encoding='utf-8') as file:
+        file.write(content)
+
+create_ports_file()
