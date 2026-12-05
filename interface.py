@@ -1,0 +1,55 @@
+import tkinter as tk
+from tkinter import ttk
+
+
+def create_main_window():
+    window = tk.Tk()
+    window.title("NetScope")
+    window.geometry("900x550")
+    return window
+
+
+def create_scanner_tab(notebook):
+    tab = ttk.Frame(notebook, padding=12)
+    notebook.add(tab, text="Сканирование сети")
+    fields = [("host", "IP-адрес узла"), ("network", "Подсеть (например: 10.0.32.0/24)"),
+              ("ports", "TCP-порты (например: 53, 80, 443)"), ]
+    for name, label in fields:
+        ttk.Label(tab, text=label).pack(anchor="w") # w - типо west якорь
+        ttk.Entry(tab, name=name).pack(fill="x", pady=(0, 10))
+    return tab
+
+
+def create_analyzer_tab(notebook):
+    tab = ttk.Frame(notebook, padding=12)
+    notebook.add(tab, text="анализ трафика")
+    ttk.Label(tab, text="Сетевой интерфейс").pack(anchor="w")
+    protocol = ttk.Combobox(tab, name="protocol", values=["Все", "TCP", "UDP", "ICMP"], state="readonly", )
+    protocol.current(0)
+    protocol.pack(anchor="w", pady=(0, 10))
+
+    ttk.Entry(tab, name="interface").pack(fill="x", pady=(0, 10))
+    ttk.Label(tab, text="Фильтр по протоколу").pack(anchor="w")
+
+    protocol = ttk.Combobox(tab, name="protocol", values=["Все", "TCP", "UDP", "ICMP"], state="readonly")
+    protocol.current(0)
+    protocol.pack(anchor="w", pady=(0, 10))
+
+    ttk.Label(tab, text="Фильтр по IP-адресу").pack(anchor="w")
+    ttk.Entry(tab, name="ip_filter").pack(fill="x", pady=(0, 10))
+
+    controls = ttk.Frame(tab, name="controls")
+    controls.pack(anchor="w")
+
+    ttk.Button(controls, name="start", text="Начать захват", state="disabled").pack(side="left")
+    ttk.Button(controls, name="stop", text="Остановить", state="disabled").pack(side="left", padx=(10, 0))
+    return tab
+
+
+if __name__ == "__main__":
+    window = create_main_window()
+    notebook = ttk.Notebook(window)
+    notebook.pack(fill="both", expand=True)
+    create_scanner_tab(notebook)
+    create_analyzer_tab(notebook)
+    window.mainloop()
