@@ -8,6 +8,12 @@ def create_main_window():
     window.geometry("900x550")
     return window
 
+def create_output_box(tab):
+    ttk.Label(tab, text="Результаты").pack(anchor="w")
+    output = tk.Text(tab, height=8, state="disabled")
+    output.pack(fill="both", expand=True)
+    return output
+
 
 def create_scanner_tab(notebook):
     tab = ttk.Frame(notebook, padding=12)
@@ -17,6 +23,7 @@ def create_scanner_tab(notebook):
     for name, label in fields:
         ttk.Label(tab, text=label).pack(anchor="w") # w - типо west якорь
         ttk.Entry(tab, name=name).pack(fill="x", pady=(0, 10))
+    create_output_box(tab)
     return tab
 
 
