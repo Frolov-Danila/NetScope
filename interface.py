@@ -8,11 +8,19 @@ def create_main_window():
     window.geometry("900x550")
     return window
 
+
 def create_output_box(tab):
     ttk.Label(tab, text="Результаты").pack(anchor="w")
     output = tk.Text(tab, height=8, state="disabled")
     output.pack(fill="both", expand=True)
     return output
+
+
+def append_result(output, message):
+    output.configure(state = "normal")
+    output.insert("end", message + "\n")
+    output.see("end")
+    output.configure(state = "disabled")
 
 
 def create_scanner_tab(notebook):
@@ -21,9 +29,10 @@ def create_scanner_tab(notebook):
     fields = [("host", "IP-адрес узла"), ("network", "Подсеть (например: 10.0.32.0/24)"),
               ("ports", "TCP-порты (например: 53, 80, 443)"), ]
     for name, label in fields:
-        ttk.Label(tab, text=label).pack(anchor="w") # w - типо west якорь
+        ttk.Label(tab, text=label).pack(anchor="w")  # w - типо west якорь
         ttk.Entry(tab, name=name).pack(fill="x", pady=(0, 10))
-    create_output_box(tab)
+    output = create_output_box(tab)
+    append_result(output, "Ожидание сканирования")
     return tab
 
 
