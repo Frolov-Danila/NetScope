@@ -24,9 +24,6 @@ def create_analyzer_tab(notebook):
     tab = ttk.Frame(notebook, padding=12)
     notebook.add(tab, text="анализ трафика")
     ttk.Label(tab, text="Сетевой интерфейс").pack(anchor="w")
-    protocol = ttk.Combobox(tab, name="protocol", values=["Все", "TCP", "UDP", "ICMP"], state="readonly", )
-    protocol.current(0)
-    protocol.pack(anchor="w", pady=(0, 10))
 
     ttk.Entry(tab, name="interface").pack(fill="x", pady=(0, 10))
     ttk.Label(tab, text="Фильтр по протоколу").pack(anchor="w")
