@@ -22,6 +22,10 @@ def append_result(output, message):
     output.see("end")
     output.configure(state = "disabled")
 
+def clear_results(output):
+    output.configure(state="normal")
+    output.delete("1.0", "end")
+    output.configure(state="disabled")
 
 def create_scanner_tab(notebook):
     tab = ttk.Frame(notebook, padding=12)
@@ -33,6 +37,11 @@ def create_scanner_tab(notebook):
         ttk.Entry(tab, name=name).pack(fill="x", pady=(0, 10))
     output = create_output_box(tab)
     append_result(output, "Ожидание сканирования")
+    ttk.Button(
+        tab,
+        text="Очистить результаты",
+        command=lambda: clear_results(output),
+    ).pack(anchor="w")
     return tab
 
 
