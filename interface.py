@@ -96,6 +96,31 @@ def create_analyzer_tab(notebook):
 
     ttk.Button(controls, name="start", text="Начать захват", state="disabled").pack(side="left")
     ttk.Button(controls, name="stop", text="Остановить", state="disabled").pack(side="left", padx=(10, 0))
+    columns = ("time", "src", "dst", "protocol", "size")
+    table = ttk.Treeview(tab, columns=columns, show="headings", height=5)
+
+    table.heading("time", text="Время")
+    table.heading("src", text="Отправитель")
+    table.heading("dst", text="Получатель")
+    table.heading("protocol", text="Протокол")
+    table.heading("size", text="Размер, байт")
+
+    for column in columns:
+        table.column(column, width=140)
+
+    table.pack(fill="both", expand=True, pady=(10, 0))
+
+    def display_packets(packets):
+        for packet in packets:
+            values = (
+                packet["time"],
+                packet["src"],
+                packet["dst"],
+                packet["protocol"],
+                packet["size"],)
+            table.insert("", "end", values=values)
+
+    tab.display_packets = display_packets
     return tab
 
 
