@@ -47,16 +47,30 @@ def create_scanner_tab(notebook):
     for name, label in fields:
         ttk.Label(tab, text=label).pack(anchor="w")  # w - типо west якорь
         ttk.Entry(tab, name=name).pack(fill="x", pady=(0, 10))
-        ttk.Entry(tab, name=name).pack(fill="x", pady=(0, 10))
-    create_scan_table(tab)
-    output = create_output_box(tab)
+
+    table = create_scan_table(tab)
     output = create_output_box(tab)
     append_result(output, "Ожидание сканирования")
+
+    def display_scan_results(results):
+        clear_results(output)
+        for row in table.get_children():
+            table.delete(row)
+        for result in results:
+            port = result.get("port")
+            values = (
+                result["ip"],
+                port if port is not None else "—",
+                result["status"],
+                result.get("service") or "—",
+            )
+            table.insert("", "end", values=values)
     ttk.Button(
         tab,
         text="Очистить результаты",
-        command=lambda: clear_results(output),
+        command=lambda: display_scan_results([]),
     ).pack(anchor="w")
+
     return tab
 
 
