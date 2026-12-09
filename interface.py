@@ -121,6 +121,16 @@ def create_analyzer_tab(notebook):
             table.insert("", "end", values=values)
 
     tab.display_packets = display_packets
+    label = ttk.Label(tab)
+    label.pack(anchor="w")
+    def update_statistics(statistics):
+        text = f"Всего пакетов: {sum(statistics.values())}"
+        for protocol, count in statistics.items():
+            text += f" | {protocol}: {count}"
+        label.config(text=text)
+
+    tab.update_statistics = update_statistics
+    update_statistics({})
     return tab
 
 
