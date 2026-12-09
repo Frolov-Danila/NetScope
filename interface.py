@@ -1,8 +1,39 @@
+import csv
 import tkinter as tk
-from tkinter import ttk, messagebox
+from tkinter import ttk, messagebox, filedialog
 
 def show_error(message):
     messagebox.showerror("Ошибка", message)
+
+
+def export_results(data, filename=None):
+    if filename is None:
+        filename = filedialog.asksaveasfilename(
+            parent=data,
+            defaultextension=".csv",
+            filetypes=[("CSV", "*.csv")],
+        )
+
+    if not filename:
+        return
+
+    try:
+        with open(filename, "w", newline="", encoding="utf-8-sig") as file:
+            writer = csv.writer(file, delimiter=";")
+
+            headers = []
+            for column in data["columns"]:
+                title = data.heading(column, "text")
+                headers.append(title)
+            writer.writerow(headers)
+
+            for row in data.get_children():
+                values = data.item(row, "values")
+                writer.writerow(values)
+
+    except OSError as error:
+        show_error(str(error))
+
 
 def create_main_window():
     window = tk.Tk()
@@ -72,7 +103,7 @@ def create_scanner_tab(notebook):
         text="Очистить результаты",
         command=lambda: display_scan_results([]),
     ).pack(anchor="w")
-
+    ttk.Button(tab, text="Сохранить CSV", command=lambda: export_results(table)).pack(anchor="w")
     return tab
 
 
@@ -131,6 +162,7 @@ def create_analyzer_tab(notebook):
 
     tab.update_statistics = update_statistics
     update_statistics({})
+    ttk.Button(tab, text="Сохранить CSV", command=lambda: export_results(table)).pack(anchor="w")
     return tab
 
 
