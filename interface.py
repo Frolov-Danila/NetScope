@@ -1,6 +1,8 @@
 import tkinter as tk
-from tkinter import ttk
+from tkinter import ttk, messagebox
 
+def show_error(message):
+    messagebox.showerror("Ошибка", message)
 
 def create_main_window():
     window = tk.Tk()
