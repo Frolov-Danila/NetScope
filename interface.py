@@ -27,6 +27,18 @@ def clear_results(output):
     output.delete("1.0", "end")
     output.configure(state="disabled")
 
+def create_scan_table(tab):
+    columns = ("ip", "port", "status", "service")
+    table = ttk.Treeview(tab, columns=columns, show="headings", height=4)
+
+    table.heading("ip", text="IP-адрес")
+    table.heading("port", text="Порт")
+    table.heading("status", text="Состояние")
+    table.heading("service", text="Служба")
+
+    table.pack(fill="x", pady=(0, 10))
+    return table
+
 def create_scanner_tab(notebook):
     tab = ttk.Frame(notebook, padding=12)
     notebook.add(tab, text="Сканирование сети")
@@ -35,6 +47,9 @@ def create_scanner_tab(notebook):
     for name, label in fields:
         ttk.Label(tab, text=label).pack(anchor="w")  # w - типо west якорь
         ttk.Entry(tab, name=name).pack(fill="x", pady=(0, 10))
+        ttk.Entry(tab, name=name).pack(fill="x", pady=(0, 10))
+    create_scan_table(tab)
+    output = create_output_box(tab)
     output = create_output_box(tab)
     append_result(output, "Ожидание сканирования")
     ttk.Button(
