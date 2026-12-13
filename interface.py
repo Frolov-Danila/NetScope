@@ -1,6 +1,7 @@
 import csv
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
+from pathlib import Path
 
 def show_error(message):
     messagebox.showerror("Ошибка", message)
@@ -38,7 +39,15 @@ def export_results(data, filename=None):
 def create_main_window():
     window = tk.Tk()
     window.title("NetScope")
-    window.geometry("900x550")
+    window.geometry("1170x550")
+
+    panel = tk.Frame(window, width=350, bg="#101e39")
+    panel.pack(side="right", fill="y")
+
+    path = Path(__file__).with_name("background.png")
+    window.rebecca = tk.PhotoImage(file=str(path))
+    picture = tk.Label(panel, image=window.rebecca, bd=0)
+    picture.place(relx=1, rely=0.5, anchor="e")
     return window
 
 
