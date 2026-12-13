@@ -174,11 +174,13 @@ def create_analyzer_tab(notebook):
     ttk.Button(tab, text="Сохранить CSV", command=lambda: export_results(table)).pack(anchor="w")
     return tab
 
-
-if __name__ == "__main__":
+def run_app():
     window = create_main_window()
     notebook = ttk.Notebook(window)
     notebook.pack(fill="both", expand=True)
     create_scanner_tab(notebook)
     create_analyzer_tab(notebook)
     window.mainloop()
+
+if __name__ == "__main__":
+    run_app()
