@@ -151,9 +151,23 @@ def create_scanner_tab(notebook):
 
     tab.stop_button = ttk.Button(controls, text="Остановить", state="disabled")
     tab.stop_button.pack(side="left", padx=8)
+    status = ttk.Label(tab, text="Сканер не подключён. Доступна проверка ввода.")
+    status.pack(anchor="w", pady=(0, 6))
+
+    def set_scan_active(active):
+        if active:
+            tab.start_button.config(state="disabled")
+            tab.stop_button.config(state="normal")
+            status.config(text="Идёт сканирование")
+        else:
+            tab.start_button.config(state="normal")
+            tab.stop_button.config(state="disabled")
+            status.config(text="Готово к сканированию")
+
+    tab.set_scan_active = set_scan_active
+
     table = create_scan_table(tab)
     output = create_output_box(tab)
-    append_result(output, "Ожидание сканирования")
 
     def display_scan_results(results):
         clear_results(output)
@@ -241,7 +255,7 @@ def create_analyzer_tab(notebook):
             status.config(text="Готово к захвату")
 
     tab.set_capture_active = set_capture_active
-    
+
     columns = ("time", "src", "dst", "protocol", "size")
     table = ttk.Treeview(tab, columns=columns, show="headings", height=5)
 
