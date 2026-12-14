@@ -6,10 +6,12 @@ import ipaddress
 
 
 def show_error(message):
+    """Показывает сообщение об ошибке в отдельном окне."""
     messagebox.showerror("Ошибка", message)
 
 
 def export_results(data, filename=None):
+    """Сохраняет заголовки и содержимое таблицы в CSV-файл."""
     if filename is None:
         filename = filedialog.asksaveasfilename(
             parent=data,
@@ -39,6 +41,7 @@ def export_results(data, filename=None):
 
 
 def create_main_window():
+    """Создаёт и возвращает главное окно приложения NetScope."""
     window = tk.Tk()
     window.title("NetScope")
     window.geometry("1170x550")
@@ -54,6 +57,7 @@ def create_main_window():
 
 
 def create_output_box(tab):
+    """Создаёт и возвращает поле для вывода сообщений."""
     ttk.Label(tab, text="Результаты").pack(anchor="w")
     output = tk.Text(tab, height=8, state="disabled")
     output.pack(fill="both", expand=True)
@@ -61,6 +65,7 @@ def create_output_box(tab):
 
 
 def append_result(output, message):
+    """Добавляет сообщение в конец поля результатов."""
     output.configure(state="normal")
     output.insert("end", message + "\n")
     output.see("end")
@@ -68,12 +73,14 @@ def append_result(output, message):
 
 
 def clear_results(output):
+    """Очищает текстовое поле результатов."""
     output.configure(state="normal")
     output.delete("1.0", "end")
     output.configure(state="disabled")
 
 
 def create_scan_table(tab):
+    """Создаёт и возвращает таблицу результатов сканирования."""
     columns = ("ip", "port", "status", "service")
     table = ttk.Treeview(tab, columns=columns, show="headings", height=4)
 
@@ -87,6 +94,12 @@ def create_scan_table(tab):
 
 
 def valid_ports(ports):
+    """Проверяет правильность введённых портов и диапазонов.
+
+    Принимает строку с номерами портов через запятую.
+    Возвращает True, если все значения допустимы.
+    В противном случае возвращает False.
+    """
     for item in ports.split(","):
         parts = item.split("-")
         if len(parts) > 2:
@@ -106,6 +119,7 @@ def valid_ports(ports):
 
 
 def create_scanner_tab(notebook):
+    """Создаёт и возвращает вкладку сканирования сети."""
     tab = ttk.Frame(notebook, padding=12)
     notebook.add(tab, text="Сканирование сети")
     fields = [("host", "IP-адрес узла"), ("network", "Подсеть (например: 10.0.32.0/24)"),
@@ -115,6 +129,7 @@ def create_scanner_tab(notebook):
         ttk.Entry(tab, name=name).pack(fill="x", pady=(0, 10))
 
     def on_scan_click():
+        """Проверяет введённые параметры и показывает их или сообщение об ошибке."""
         host = tab.children["host"].get().strip()
         network = tab.children["network"].get().strip()
         ports = tab.children["ports"].get().strip()
@@ -155,6 +170,7 @@ def create_scanner_tab(notebook):
     status.pack(anchor="w", pady=(0, 6))
 
     def set_scan_active(active):
+        """Обновляет состояние кнопок сканирования и текст статуса."""
         if active:
             tab.start_button.config(state="disabled")
             tab.stop_button.config(state="normal")
@@ -170,6 +186,7 @@ def create_scanner_tab(notebook):
     output = create_output_box(tab)
 
     def display_scan_results(results):
+        """Очищает предыдущие результаты и выводит новые данные в таблицу."""
         clear_results(output)
         for row in table.get_children():
             table.delete(row)
@@ -199,6 +216,7 @@ def create_scanner_tab(notebook):
 
 
 def create_analyzer_tab(notebook):
+    """Создаёт и возвращает вкладку анализа трафика."""
     tab = ttk.Frame(notebook, padding=12)
     notebook.add(tab, text="анализ трафика")
     ttk.Label(tab, text="Сетевой интерфейс").pack(anchor="w")
@@ -215,6 +233,7 @@ def create_analyzer_tab(notebook):
     ip_filter.pack(fill="x", pady=(0, 10))
 
     def get_packet_filters(event=None):
+        """Возвращает выбранные фильтры или None при неверном IP-адресе."""
         selected_protocol = protocol.get()
         if selected_protocol == "Все":
             selected_protocol = None
@@ -245,6 +264,7 @@ def create_analyzer_tab(notebook):
     status.pack(side="left")
 
     def set_capture_active(active):
+        """Обновляет состояние кнопок захвата пакетов и текст статуса."""
         if active:
             tab.start_button.config(state="disabled")
             tab.stop_button.config(state="normal")
@@ -271,6 +291,7 @@ def create_analyzer_tab(notebook):
     table.pack(fill="both", expand=True, pady=(10, 0))
 
     def display_packets(packets):
+        """Добавляет сведения о пакетах в таблицу."""
         for packet in packets:
             values = (
                 packet["time"],
@@ -285,6 +306,7 @@ def create_analyzer_tab(notebook):
     label.pack(anchor="w")
 
     def update_statistics(statistics):
+        """Обновляет статистику пакетов по протоколам."""
         text = f"Всего пакетов: {sum(statistics.values())}"
         for protocol, count in statistics.items():
             text += f" | {protocol}: {count}"
@@ -297,6 +319,7 @@ def create_analyzer_tab(notebook):
 
 
 def run_app():
+    """Создаёт окно приложения и запускает обработку событий."""
     window = create_main_window()
     notebook = ttk.Notebook(window)
     notebook.pack(fill="both", expand=True)
