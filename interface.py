@@ -2,7 +2,7 @@ import csv
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 from pathlib import Path
-
+import ipaddress
 def show_error(message):
     messagebox.showerror("Ошибка", message)
 
@@ -81,6 +81,24 @@ def create_scan_table(tab):
     table.pack(fill="x", pady=(0, 10))
     return table
 
+def valid_ports(ports):
+    for item in ports.split(","):
+        parts = item.split("-")
+        if len(parts) > 2:
+            return False
+
+        for part in parts:
+            number = part.strip()
+            if not number.isdecimal() or len(number) > 5:
+                return False
+
+        start = int(parts[0])
+        end = int(parts[-1])
+        if not 1 <= start <= end <= 65535:
+            return False
+
+    return True
+
 def create_scanner_tab(notebook):
     tab = ttk.Frame(notebook, padding=12)
     notebook.add(tab, text="Сканирование сети")
@@ -96,6 +114,22 @@ def create_scanner_tab(notebook):
 
         if not host and not network:
             show_error("Введите IP-адрес или подсеть")
+            return
+        if host:
+            try:
+                ipaddress.ip_address(host)
+            except ValueError:
+                show_error("Проверь IP-адрес. Пример: 10.0.32.2")
+                return
+
+        if network:
+            try:
+                ipaddress.ip_network(network)
+            except ValueError:
+                show_error("Проверь адрес сети и маску. Пример: 10.0.32.0/24")
+                return
+        if ports and not valid_ports(ports):
+            show_error("Введите порты от 1 до 65535")
             return
         messagebox.showinfo(
             "Параметры сканирования",
