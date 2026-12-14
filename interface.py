@@ -89,7 +89,20 @@ def create_scanner_tab(notebook):
     for name, label in fields:
         ttk.Label(tab, text=label).pack(anchor="w")  # w - типо west якорь
         ttk.Entry(tab, name=name).pack(fill="x", pady=(0, 10))
+    def on_scan_click():
+        host = tab.children["host"].get().strip()
+        network = tab.children["network"].get().strip()
+        ports = tab.children["ports"].get().strip()
 
+        if not host and not network:
+            show_error("Введите IP-адрес или подсеть")
+            return
+        messagebox.showinfo(
+            "Параметры сканирования",
+            f"IP: {host}\nПодсеть: {network}\nПорты: {ports}"
+        )
+
+    ttk.Button(tab, text="Сканировать", command=on_scan_click).pack(anchor="w")
     table = create_scan_table(tab)
     output = create_output_box(tab)
     append_result(output, "Ожидание сканирования")
