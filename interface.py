@@ -3,6 +3,8 @@ import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 from pathlib import Path
 import ipaddress
+
+
 def show_error(message):
     messagebox.showerror("Ошибка", message)
 
@@ -59,15 +61,17 @@ def create_output_box(tab):
 
 
 def append_result(output, message):
-    output.configure(state = "normal")
+    output.configure(state="normal")
     output.insert("end", message + "\n")
     output.see("end")
-    output.configure(state = "disabled")
+    output.configure(state="disabled")
+
 
 def clear_results(output):
     output.configure(state="normal")
     output.delete("1.0", "end")
     output.configure(state="disabled")
+
 
 def create_scan_table(tab):
     columns = ("ip", "port", "status", "service")
@@ -80,6 +84,7 @@ def create_scan_table(tab):
 
     table.pack(fill="x", pady=(0, 10))
     return table
+
 
 def valid_ports(ports):
     for item in ports.split(","):
@@ -99,6 +104,7 @@ def valid_ports(ports):
 
     return True
 
+
 def create_scanner_tab(notebook):
     tab = ttk.Frame(notebook, padding=12)
     notebook.add(tab, text="Сканирование сети")
@@ -107,6 +113,7 @@ def create_scanner_tab(notebook):
     for name, label in fields:
         ttk.Label(tab, text=label).pack(anchor="w")  # w - типо west якорь
         ttk.Entry(tab, name=name).pack(fill="x", pady=(0, 10))
+
     def on_scan_click():
         host = tab.children["host"].get().strip()
         network = tab.children["network"].get().strip()
@@ -136,7 +143,14 @@ def create_scanner_tab(notebook):
             f"IP: {host}\nПодсеть: {network}\nПорты: {ports}"
         )
 
-    ttk.Button(tab, text="Сканировать", command=on_scan_click).pack(anchor="w")
+    controls = ttk.Frame(tab)
+    controls.pack(fill="x", pady=(0, 8))
+
+    tab.start_button = ttk.Button(controls, text="Сканировать", command=on_scan_click)
+    tab.start_button.pack(side="left")
+
+    tab.stop_button = ttk.Button(controls, text="Остановить", state="disabled")
+    tab.stop_button.pack(side="left", padx=8)
     table = create_scan_table(tab)
     output = create_output_box(tab)
     append_result(output, "Ожидание сканирования")
@@ -154,12 +168,18 @@ def create_scanner_tab(notebook):
                 result.get("service") or "—",
             )
             table.insert("", "end", values=values)
+
     ttk.Button(
-        tab,
+        controls,
         text="Очистить результаты",
         command=lambda: display_scan_results([]),
-    ).pack(anchor="w")
-    ttk.Button(tab, text="Сохранить CSV", command=lambda: export_results(table)).pack(anchor="w")
+    ).pack(side="left")
+
+    ttk.Button(
+        controls,
+        text="Сохранить CSV",
+        command=lambda: export_results(table),
+    ).pack(side="right")
     tab.display_scan_results = display_scan_results
     return tab
 
@@ -179,6 +199,7 @@ def create_analyzer_tab(notebook):
     ttk.Label(tab, text="Фильтр по IP-адресу").pack(anchor="w")
     ip_filter = ttk.Entry(tab, name="ip_filter")
     ip_filter.pack(fill="x", pady=(0, 10))
+
     def get_packet_filters():
         selected_protocol = protocol.get()
         if selected_protocol == "Все":
@@ -220,6 +241,7 @@ def create_analyzer_tab(notebook):
     tab.display_packets = display_packets
     label = ttk.Label(tab)
     label.pack(anchor="w")
+
     def update_statistics(statistics):
         text = f"Всего пакетов: {sum(statistics.values())}"
         for protocol, count in statistics.items():
@@ -231,6 +253,7 @@ def create_analyzer_tab(notebook):
     ttk.Button(tab, text="Сохранить CSV", command=lambda: export_results(table)).pack(anchor="w")
     return tab
 
+
 def run_app():
     window = create_main_window()
     notebook = ttk.Notebook(window)
@@ -238,6 +261,7 @@ def run_app():
     create_scanner_tab(notebook)
     create_analyzer_tab(notebook)
     window.mainloop()
+
 
 if __name__ == "__main__":
     run_app()
