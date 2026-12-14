@@ -199,16 +199,25 @@ def create_analyzer_tab(notebook):
     ttk.Label(tab, text="Фильтр по IP-адресу").pack(anchor="w")
     ip_filter = ttk.Entry(tab, name="ip_filter")
     ip_filter.pack(fill="x", pady=(0, 10))
-
-    def get_packet_filters():
+    
+    def get_packet_filters(event=None):
         selected_protocol = protocol.get()
         if selected_protocol == "Все":
             selected_protocol = None
 
         ip_address = ip_filter.get().strip() or None
+        if ip_address:
+            try:
+                ipaddress.ip_address(ip_address)
+            except ValueError:
+                show_error("Проверь IP-адрес. Пример: 10.0.32.2")
+                ip_filter.focus_set()
+                return None
+
         return {"protocol": selected_protocol, "ip_address": ip_address}
 
     tab.get_packet_filters = get_packet_filters
+    ip_filter.bind("<Return>", get_packet_filters)
     controls = ttk.Frame(tab, name="controls")
     controls.pack(anchor="w")
 
