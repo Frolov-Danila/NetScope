@@ -8,6 +8,6 @@ class TestPorts(unittest.TestCase):
 
     def test_wrong_port(self):
         self.assertFalse(valid_ports("99999"))
-Ы
+
 if __name__ == '__main__':
     unittest.main()
