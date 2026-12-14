@@ -199,7 +199,7 @@ def create_analyzer_tab(notebook):
     ttk.Label(tab, text="Фильтр по IP-адресу").pack(anchor="w")
     ip_filter = ttk.Entry(tab, name="ip_filter")
     ip_filter.pack(fill="x", pady=(0, 10))
-    
+
     def get_packet_filters(event=None):
         selected_protocol = protocol.get()
         if selected_protocol == "Все":
@@ -221,8 +221,27 @@ def create_analyzer_tab(notebook):
     controls = ttk.Frame(tab, name="controls")
     controls.pack(anchor="w")
 
-    ttk.Button(controls, name="start", text="Начать захват", state="disabled").pack(side="left")
-    ttk.Button(controls, name="stop", text="Остановить", state="disabled").pack(side="left", padx=(10, 0))
+    tab.start_button = ttk.Button(controls, name="start", text="Начать захват", state="disabled")
+    tab.start_button.pack(side="left")
+
+    tab.stop_button = ttk.Button(controls, name="stop", text="Остановить", state="disabled")
+    tab.stop_button.pack(side="left", padx=10)
+
+    status = ttk.Label(controls, text="Захват не подключён")
+    status.pack(side="left")
+
+    def set_capture_active(active):
+        if active:
+            tab.start_button.config(state="disabled")
+            tab.stop_button.config(state="normal")
+            status.config(text="Идёт захват")
+        else:
+            tab.start_button.config(state="normal")
+            tab.stop_button.config(state="disabled")
+            status.config(text="Готово к захвату")
+
+    tab.set_capture_active = set_capture_active
+    
     columns = ("time", "src", "dst", "protocol", "size")
     table = ttk.Treeview(tab, columns=columns, show="headings", height=5)
 
