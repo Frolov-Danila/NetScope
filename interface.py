@@ -113,6 +113,7 @@ def create_scanner_tab(notebook):
         command=lambda: display_scan_results([]),
     ).pack(anchor="w")
     ttk.Button(tab, text="Сохранить CSV", command=lambda: export_results(table)).pack(anchor="w")
+    tab.display_scan_results = display_scan_results
     return tab
 
 
