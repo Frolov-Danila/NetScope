@@ -186,19 +186,29 @@ def create_scanner_tab(notebook):
     output = create_output_box(tab)
 
     def display_scan_results(results):
-        """Очищает предыдущие результаты и выводит новые данные в таблицу."""
+        """Выводит устройства и их открытые порты."""
+        if isinstance(results, dict):
+            results = [results]
+
         clear_results(output)
         for row in table.get_children():
             table.delete(row)
-        for result in results:
-            port = result.get("port")
-            values = (
-                result["ip"],
-                port if port is not None else "—",
-                result["status"],
-                result.get("service") or "—",
-            )
-            table.insert("", "end", values=values)
+
+        for host in results:
+            ip = host["ip"]
+            state = host["status"]
+            ports = host["open_ports"]
+
+            append_result(output, f"{ip} — {state}. Открытых портов: {len(ports)}")
+
+            if not ports:
+                table.insert("", "end", values=(ip, "—", state, "—"))
+                continue
+
+            for port in ports:
+                number = f"{port['port']}/{port['protocol']}"
+                service = port.get("service") or "—"
+                table.insert("", "end", values=(ip, number, state, service))
 
     ttk.Button(
         controls,
