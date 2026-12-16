@@ -4,6 +4,7 @@ import errno
 import platform
 import shutil
 import subprocess
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 
 def get_local_ip(ipv6: bool = False) -> str | None:
@@ -113,3 +114,41 @@ def check_host(ip: str, timeout: float = 0.5) -> bool:
                 continue
 
     return False
+
+
+def scan_hosts(
+    network: ipa.IPv4Network | ipa.IPv6Network,
+    max_workers: int = 50,
+) -> list[str]:
+    """Сканирует сеть и возвращает список активных узлов.
+
+    Перебирает все адреса узлов в заданной сети и параллельно проверяет
+    каждый из них на доступность с помощью :func:`check_host`, используя
+    пул потоков. Найденные активные узлы возвращаются в отсортированном
+    по возрастанию IP-адреса виде.
+
+    Args:
+        network (IPv4Network | IPv6Network): Объект сети, узлы которой
+            необходимо просканировать.
+        max_workers (int): Максимальное число потоков, одновременно
+            выполняющих проверки. По умолчанию ``50``.
+
+    Returns:
+        list[str]: Отсортированный список IP-адресов активных узлов. Пустой
+            список, если в сети нет доступных узлов.
+    """
+    hosts = [str(host) for host in network.hosts()]
+    if not hosts:
+        return []
+
+    active_hosts = []
+    with ThreadPoolExecutor(max_workers=max_workers) as exec:
+        future_to_ip = {exec.submit(check_host, ip): ip for ip in hosts}
+        for future in as_completed(future_to_ip):
+            ip = future_to_ip[future]
+            try:
+                if future.result():
+                    active_hosts.append(ip)
+            except Exception:
+                pass
+    return sorted(active_hosts, key=ipa.ip_address)
