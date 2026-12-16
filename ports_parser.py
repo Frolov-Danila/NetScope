@@ -37,16 +37,18 @@ IANA_URL = (
 
 
 def port_range_check(port: str) -> list[int]:
-    """Parse a port or port range string into a list of integers.
-    
+    """Преобразует строку с номером порта или диапазоном портов в список целых чисел.
+
     Args:
-        port (str): String containing a port number or a port range.
-    
+        port (str): Строка с одиночным номером порта (например, ``"80"``) или
+            диапазоном портов (например, ``"1000-1010"``).
+
     Returns:
-        list[int]: A list of port numbers. A valid single port yields a
-            one-element list, a valid range yields the sequence of all
-            ports in that range. Invalid input or out-of-bounds ports
-            yield an empty list."""
+        list[int]: Список номеров портов. Корректный одиночный порт даёт
+            список из одного элемента, корректный диапазон — последовательность
+            всех портов этого диапазона. Некорректный ввод или порт вне
+            диапазона ``0..65535`` даёт пустой список.
+    """
     if '-' in port:
         start, end = [int(el) for el in port.split('-')]
         if 0 <= start <= end <= 65535:
@@ -60,25 +62,25 @@ def port_range_check(port: str) -> list[int]:
     return []
 
 def create_ports_file(filename: str = "ports.py") -> None:
-    """Build a Python module mapping TCP/UDP ports to service labels.
+    """Формирует Python-модуль, сопоставляющий TCP/UDP-порты и названия сервисов.
 
-    Downloads the IANA "Service Names and Port Numbers" CSV registry,
-    extracts entries for the TCP and UDP transport protocols and merges
-    them with the manually maintained ``EXTRA_PORTS`` mapping. The result
-    is written to a Python source file containing the ``TCP_PORTS``,
-    ``UDP_PORTS`` and ``PORTS_DB`` dictionaries.
+    Скачивает CSV-реестр IANA «Service Names and Port Numbers», извлекает
+    записи для протоколов TCP и UDP и объединяет их с вручную
+    поддерживаемым словарём ``EXTRA_PORTS``. Результат записывается в
+    Python-файл, содержащий словари ``TCP_PORTS``, ``UDP_PORTS`` и
+    ``PORTS_DB``.
 
     Args:
-        filename (str): Path of the Python file to generate.
-            Defaults to ``"ports.py"``.
+        filename (str): Путь к генерируемому Python-файлу.
+            По умолчанию ``"ports.py"``.
 
     Returns:
-        None: The function writes the generated module to ``filename``
-            and does not return any value.
+        None: Функция записывает сгенерированный модуль в ``filename``
+            и не возвращает значения.
 
     Raises:
-        urllib.error.URLError: If the IANA registry cannot be reached.
-        OSError: If the output file cannot be opened for writing.
+        urllib.error.URLError: Если реестр IANA недоступен.
+        OSError: Если выходной файл не удалось открыть для записи.
     """
     with url.urlopen(IANA_URL, timeout=20) as response:
         text = response.read().decode('utf-8')

@@ -5,6 +5,7 @@ import platform
 import shutil
 import subprocess
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from itertools import islice
 
 
 def get_local_ip(ipv6: bool = False) -> str | None:
@@ -83,10 +84,11 @@ def check_host(ip: str, timeout: float = 0.5) -> bool:
     """
     if shutil.which('ping') is not None:
         system_name = platform.system().lower()
+        is_ipv6 = ipa.ip_address(ip).version == 6
         if system_name == 'windows':
-            cmd = ['ping', '-n', '1', '-w', str(int(timeout * 1000)), ip]
+            cmd = ['ping', '-6' if is_ipv6 else '-4', '-n', '1', '-w', str(int(timeout * 1000)), ip]
         else:
-            cmd = ['ping', '-c', '1', '-W', max(1, int(timeout)), ip]
+            cmd = ['ping', '-6' if is_ipv6 else '-4', '-c', '1', '-W', max(1, int(timeout)), ip]
 
         try:
             result = subprocess.run(
@@ -119,6 +121,7 @@ def check_host(ip: str, timeout: float = 0.5) -> bool:
 def scan_hosts(
     network: ipa.IPv4Network | ipa.IPv6Network,
     max_workers: int = 50,
+    max_hosts: int = 1024,
 ) -> list[str]:
     """Сканирует сеть и возвращает список активных узлов.
 
@@ -132,16 +135,18 @@ def scan_hosts(
             необходимо просканировать.
         max_workers (int): Максимальное число потоков, одновременно
             выполняющих проверки. По умолчанию ``50``.
+        max_hosts (int): Максимальное число узлов, которые необходимо
+            проверить. По умолчанию ``1024``.
 
     Returns:
         list[str]: Отсортированный список IP-адресов активных узлов. Пустой
             список, если в сети нет доступных узлов.
     """
-    hosts = [str(host) for host in network.hosts()]
+    hosts = [str(host) for host in islice(network.hosts(), max_hosts)]
     if not hosts:
         return []
 
-    active_hosts = []
+    active_hosts: list[str] = []
     with ThreadPoolExecutor(max_workers=max_workers) as exec:
         future_to_ip = {exec.submit(check_host, ip): ip for ip in hosts}
         for future in as_completed(future_to_ip):
@@ -152,3 +157,130 @@ def scan_hosts(
             except Exception:
                 pass
     return sorted(active_hosts, key=ipa.ip_address)
+
+
+def _create_tcp_socket(ip: str, timeout: float = 0.5) -> socket.socket:
+    """Создаёт TCP-сокет, подходящий для указанного IP-адреса.
+
+    Семейство адресов (``AF_INET`` или ``AF_INET6``) выбирается автоматически
+    в зависимости от версии переданного IP-адреса, после чего для сокета
+    устанавливается заданный тайм-аут.
+
+    Args:
+        ip (str): IPv4- или IPv6-адрес, определяющий семейство адресов сокета.
+        timeout (float): Тайм-аут операций сокета в секундах. По умолчанию ``0.5``.
+
+    Returns:
+        socket.socket: Настроенный потоковый TCP-сокет.
+    """
+    version = ipa.ip_address(ip).version
+    family = socket.AF_INET6 if version == 6 else socket.AF_INET
+    sct = socket.socket(family, socket.SOCK_STREAM)
+    sct.settimeout(timeout)
+    return sct
+
+
+def _check_tcp_port(ip: str, port: int, timeout: float = 0.5) -> bool:
+    """Проверяет, открыт ли TCP-порт на указанном узле.
+
+    Устанавливает TCP-соединение с заданным узлом и портом. Порт считается
+    открытым, если соединение успешно установлено.
+
+    Args:
+        ip (str): IPv4- или IPv6-адрес проверяемого узла.
+        port (int): Номер проверяемого TCP-порта.
+        timeout (float): Тайм-аут установления соединения в секундах.
+            По умолчанию ``0.5``.
+
+    Returns:
+        bool: ``True``, если порт открыт, иначе ``False``.
+    """
+    with _create_tcp_socket(ip, timeout) as sct:
+        try:
+            return sct.connect_ex((ip, port)) == 0
+        except OSError:
+            return False
+
+
+def scan_ports(
+    ip: str,
+    ports: dict[str, dict[int, str]] | list[int] | tuple[int, ...],
+    max_workers: int = 50,
+    timeout: float = 0.5,
+) -> list[int]:
+    """Сканирует TCP-порты указанного узла и возвращает список открытых портов.
+
+    Параллельно проверяет каждый порт на возможность установления
+    TCP-соединения с помощью :func:`_check_tcp_port`. Если передан словарь
+    базы портов (например, ``PORTS_DB``), из него автоматически берётся
+    набор TCP-портов по ключу ``'tcp'``.
+
+    Args:
+        ip (str): IPv4- или IPv6-адрес сканируемого узла.
+        ports (dict[str, dict[int, str]] | list[int] | tuple[int, ...]):
+            Список или кортеж портов, либо словарь базы портов.
+        max_workers (int): Максимальное число потоков, одновременно
+            выполняющих проверки. По умолчанию ``50``.
+        timeout (float): Тайм-аут установления соединения для каждого порта
+            в секундах. По умолчанию ``0.5``.
+
+    Returns:
+        list[int]: Отсортированный список открытых портов. Пустой список,
+            если открытых портов не найдено.
+    """
+    if isinstance(ports, dict):
+        ports = list(ports.get('tcp', {}).keys())
+    else:
+        ports = list(ports)
+
+    if not ports:
+        return []
+
+    open_ports: list[int] = []
+    with ThreadPoolExecutor(max_workers=max_workers) as exec:
+        future_to_port = {exec.submit(_check_tcp_port, ip, port, timeout): port for port in ports}
+        for future in as_completed(future_to_port):
+            port = future_to_port[future]
+            try:
+                if future.result():
+                    open_ports.append(port)
+            except Exception:
+                continue
+
+    return sorted(open_ports)
+
+
+def get_service_name(
+        port: int,
+        ports: dict[str, dict[int, str]] | list[int] | tuple[int, ...],
+        protocol: str = 'tcp',
+) -> str:
+    """Возвращает читаемое имя сервиса, соответствующее порту.
+
+    Имя сначала ищется в переданной базе портов для указанного протокола,
+    затем — по протоколам ``tcp`` и ``udp``. Если совпадений нет,
+    используется системная функция :func:`socket.getservbyport`.
+
+    Args:
+        port (int): Номер порта.
+        ports (dict[str, dict[int, str]] | list[int] | tuple[int, ...]):
+            База портов (например, ``PORTS_DB``).
+        protocol (str): Имя транспортного протокола (``'tcp'`` или ``'udp'``).
+            По умолчанию ``'tcp'``.
+
+    Returns:
+        str: Имя сервиса, например ``'ssh (The Secure Shell (SSH) Protocol)'``,
+            или ``'unknown'``, если имя определить не удалось.
+    """
+    if ports:
+        proto_ports = ports.get(protocol.lower(), {})
+        if port in proto_ports:
+            return proto_ports[port]
+        for other_proto in ('tcp', 'udp'):
+            if port in ports.get(other_proto, {}):
+                return ports[other_proto][port]
+
+        try:
+            return socket.getservbyport(port, protocol.lower())
+        except OSError:
+            return 'unknown'
