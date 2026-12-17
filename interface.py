@@ -1,79 +1,155 @@
 import argparse
 import csv
-import tkinter as tk
-from tkinter import ttk, messagebox, filedialog
-from pathlib import Path
 import ipaddress
+import sys
+import tkinter as tk
+from collections.abc import Callable, Mapping
+from contextlib import suppress
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from tkinter import filedialog, messagebox, ttk
+
+
+class _ActivityTab(ttk.Frame):
+    """Общие кнопки и строка состояния сканера и анализатора.
+
+    Attributes:
+        start_button: Запуск сканирования или захвата пакетов.
+        stop_button: Остановка текущей операции.
+        status_label: Текущее состояние вкладки.
+        save_button: Сохранение строк таблицы в CSV.
+    """
+
+    start_button: ttk.Button
+    stop_button: ttk.Button
+    status_label: ttk.Label
+    save_button: ttk.Button
+
+
+class _ScannerTab(_ActivityTab):
+    """Вкладка сканера с таблицей портов и журналом по узлам.
+
+    Attributes:
+        set_scan_active: Переключает кнопки и статус сканирования.
+        display_scan_results: Заменяет данные в таблице и журнале по
+            результатам одного или нескольких узлов.
+    """
+
+    set_scan_active: Callable[[bool], None]
+    display_scan_results: Callable[[object], None]
+
+
+class _AnalyzerTab(_ActivityTab):
+    """Вкладка анализа трафика с фильтрами и счётчиками пакетов.
+
+    Attributes:
+        get_packet_filters: Читает протокол и IP-адрес. При ошибке
+            возвращает ``None``.
+        set_capture_active: Переключает кнопки и статус захвата.
+        display_packets: Добавляет пакеты в таблицу.
+        update_statistics: Обновляет общее число пакетов и разбивку по
+            протоколам.
+    """
+
+    get_packet_filters: Callable[[], dict[str, str | None] | None]
+    set_capture_active: Callable[[bool], None]
+    display_packets: Callable[[object], None]
+    update_statistics: Callable[[object], None]
 
 
 def show_error(message):
-    """Показывает модальное окно «Ошибка» с текстом сообщения.
+    """Показывает диалог «Ошибка».
 
-    Текст ``message`` отображается без изменений. Пока пользователь
-    не закроет окно, выполнение вызвавшей функции приостановлено.
-    После закрытия окна функция возвращает ``None``.
+    Args:
+        message (str): Текст сообщения для пользователя.
+
+    Returns:
+        None: Если диалог недоступен, сообщение выводится в stderr.
     """
-    messagebox.showerror("Ошибка", message)
-
-
-def export_results(data, filename=None):
-    """Сохраняет заголовки и строки таблицы в CSV-файл.
-
-    Из таблицы ``data`` типа ``ttk.Treeview`` сначала считываются
-    названия столбцов в порядке ``data["columns"]``, затем значения всех
-    строк верхнего уровня. Выделение строк на результат не влияет. Если
-    таблица пуста, файл содержит только заголовки.
-
-    Параметр ``filename`` принимает строку пути или объект ``Path``. При
-    значении ``None`` открывается диалог выбора файла. Если пользователь
-    отменил выбор или передал пустое имя, запись не выполняется.
-
-    Существующий файл перезаписывается в кодировке UTF-8 с меткой
-    BOM. Поля разделяются точкой с запятой. При ошибке
-    ввода-вывода (``OSError``) функция показывает её текст через
-    ``show_error``. Функция возвращает ``None`` и при успешной
-    записи, и при отмене или ошибке.
-    """
-    if filename is None:
-        filename = filedialog.asksaveasfilename(
-            parent=data,
-            defaultextension=".csv",
-            filetypes=[("CSV", "*.csv")],
-        )
-
-    if not filename:
-        return
-
     try:
-        with open(filename, "w", newline="", encoding="utf-8-sig") as file:
-            writer = csv.writer(file, delimiter=";")
+        messagebox.showerror("Ошибка", message)
+    except tk.TclError:
+        print(f"Ошибка: {message}", file=sys.stderr)
 
-            headers = []
-            for column in data["columns"]:
-                title = data.heading(column, "text")
-                headers.append(title)
-            writer.writerow(headers)
 
-            for row in data.get_children():
-                values = data.item(row, "values")
-                writer.writerow(values)
+def export_results(
+    data: ttk.Treeview, filename=None, *, confirm_overwrite=False
+):
+    """Сохраняет таблицу в CSV с разделителем «точка с запятой».
 
-    except OSError as error:
+    В файл попадают заголовки и все строки верхнего уровня независимо от
+    выделения. У пустой таблицы сохраняются только заголовки. Кодировка
+    файла — UTF-8 с BOM.
+
+    Сначала данные записываются во временный файл. Если запись
+    прервётся, предыдущая версия CSV останется на месте.
+
+    Args:
+        data: Таблица для экспорта
+        filename (str | Path | None): Путь к файлу, ``None`` для выбора
+            в диалоге или пустая строка для отмены
+        confirm_overwrite (bool): Запрашивать ли подтверждение замены
+            файла, если путь передан явно.
+
+    Returns:
+        None: При отмене файл не создаётся. При ошибке вызывается
+            ``show_error``.
+    """
+    try:
+        if filename is None:
+            filename = filedialog.asksaveasfilename(
+                parent=data,
+                defaultextension=".csv",
+                filetypes=[("CSV", "*.csv")],
+            )
+            # Диалог сохранения сам спрашивает о замене файла.
+            confirm_overwrite = False
+
+        if not filename:
+            return
+
+        target = Path(filename)
+        if confirm_overwrite and target.is_file():
+            confirmed = messagebox.askyesno(
+                "Замена файла",
+                f"Заменить файл «{target.as_posix()}»?",
+                parent=data,
+            )
+            if not confirmed:
+                return
+
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(dir=target.parent) as folder:
+            temp_path = Path(folder) / "results.csv"
+            with open(temp_path, "w", newline="", encoding="utf-8-sig") as f:
+                writer = csv.writer(f, delimiter=";")
+                columns = data["columns"]
+                headers = [data.heading(key, "text") for key in columns]
+                writer.writerow(headers)
+                for row in data.get_children():
+                    writer.writerow(data.item(row, "values"))
+
+            temp_path.replace(target)
+    except (OSError, csv.Error, tk.TclError, ValueError, TypeError) as error:
         show_error(str(error))
 
 
 def create_main_window(background=None):
-    """Создаёт и возвращает главное окно NetScope типа ``tk.Tk``.
+    """Создаёт главное окно NetScope размером 1170 × 550 пикселей.
 
-    Задаёт начальный размер окна 1170 × 550 пикселей. Справа размещает
-    изображение по пути ``background``. По умолчанию загружает файл
-    ``background.png`` из папки модуля.
-    Ссылка на изображение хранится в ``window.rebecca``, чтобы Python
-    не удалил его после выхода из функции.
+    Фон расположен справа. Ссылка ``window.rebecca`` нужна, чтобы
+    изображение оставалось в памяти, пока открыто окно.
 
-    Вкладки добавляет функция ``run_app``. Она же запускает цикл
-    событий. При ошибке загрузки показывает сообщение и возвращает окно
-    без фона.
+    Args:
+        background (str | Path | None): Путь к фону. По умолчанию
+            берётся файл ``background.png`` рядом с модулем.
+
+    Returns:
+        tk.Tk: Окно, в которое ``run_app`` добавит вкладки. Если
+            картинка не загрузилась, окно откроется без неё.
+
+    Raises:
+        tk.TclError: Не удалось запустить Tk или создать окно.
     """
     window = tk.Tk()
     window.title("NetScope")
@@ -83,7 +159,7 @@ def create_main_window(background=None):
         background = Path(__file__).with_name("background.png")
     path = Path(background).as_posix()
     try:
-        window.rebecca = tk.PhotoImage(master=window, file=path)
+        image = tk.PhotoImage(master=window, file=path)
     except tk.TclError as error:
         show_error(
             f"Не удалось загрузить изображение «{path}».\n"
@@ -93,20 +169,24 @@ def create_main_window(background=None):
 
     panel = tk.Frame(window, width=350, bg="#101e39")
     panel.pack(side="right", fill="y")
-    picture = tk.Label(panel, image=window.rebecca, bd=0)
+    setattr(window, "rebecca", image)
+    picture = tk.Label(panel, image=image, bd=0)
     picture.place(relx=1, rely=0.5, anchor="e")
     return window
 
 
-def create_output_box(tab):
-    """Создаёт на вкладке ``tab`` поле для текстовых результатов.
+def create_output_box(tab) -> tk.Text:
+    """Создаёт журнал под заголовком «Результаты».
 
-    Под заголовком «Результаты» размещает виджет ``tk.Text`` с начальной
-    высотой в восемь строк. Поле расширяется вместе с вкладкой.
+    Args:
+        tab (Misc): Вкладка сканера.
 
-    Возвращает поле в режиме только для чтения. Для добавления и
-    удаления сообщений его можно передать в ``append_result`` и
-    ``clear_results``.
+    Returns:
+        tk.Text: Пустое поле высотой в восемь строк. Пользователю
+            доступно только чтение.
+
+    Raises:
+        tk.TclError: Вкладка закрыта или Tk не смог создать журнал.
     """
     ttk.Label(tab, text="Результаты").pack(anchor="w")
     output = tk.Text(tab, height=8, state="disabled")
@@ -115,66 +195,173 @@ def create_output_box(tab):
 
 
 def append_result(output, message):
-    """Добавляет сообщение в конец журнала и прокручивает его вниз.
+    """Добавляет запись в журнал и прокручивает его до конца.
 
-    Временно разрешает редактирование поля ``output`` типа ``tk.Text``,
-    добавляет текст ``message`` и символ перевода строки. Затем
-    прокручивает поле до последней записи и возвращает его в режим
-    только для чтения. Предыдущие сообщения сохраняются.
+    Args:
+        output (Text): Журнал сканера
+        message (str): Текст записи без завершающего перевода строки.
+
+    Returns:
+        None: После записи поле снова доступно только для чтения.
+
+    Raises:
+        tk.TclError: Не удалось записать сообщение или изменить
+            состояние поля.
     """
     output.configure(state="normal")
-    output.insert("end", message + "\n")
-    output.see("end")
-    output.configure(state="disabled")
+    try:
+        output.insert("end", message + "\n")
+        output.see("end")
+    finally:
+        output.configure(state="disabled")
 
 
 def clear_results(output):
-    """Очищает текстовое поле ``output`` типа ``tk.Text``.
+    """Очищает журнал, сохраняя строки в таблице сканирования.
 
-    Функция временно разрешает редактирование, удаляет текст с первого
-    символа первой строки до конца поля и переводит поле в режим только
-    для чтения. Строки таблицы результатов при этом сохраняются.
+    Args:
+        output (Text): Журнал сканера.
+
+    Returns:
+        None: Поле остаётся доступным только для чтения.
+
+    Raises:
+        tk.TclError: Не удалось очистить журнал или изменить его
+            состояние.
     """
     output.configure(state="normal")
-    output.delete("1.0", "end")
-    output.configure(state="disabled")
+    try:
+        output.delete("1.0", "end")
+    finally:
+        output.configure(state="disabled")
 
 
-def create_scan_table(tab):
-    """Создаёт на вкладке ``tab`` пустую таблицу сканирования.
+def _update_table(
+    table: ttk.Treeview, rows, output: tk.Text | None = None, messages=()
+):
+    """Добавляет пакеты или заменяет результаты сканирования.
 
-    Возвращает виджет ``ttk.Treeview`` с четырьмя столбцами. Значения в
-    каждой строке идут в порядке ``ip``, ``port``, ``status``,
-    ``service``. Для записи данных в этом порядке используется
-    ``display_scan_results``.
+    У сканера таблица и журнал должны описывать одни и те же узлы.
+    Поэтому старые строки удаляются только после обновления журнала. При
+    сбое Tk код пытается восстановить прежние данные.
 
-    Начальная высота рассчитана на четыре видимые строки. Добавлять
-    в таблицу можно и больше строк.
+    Args:
+        table: Таблица сканера или анализатора
+        rows (Iterable): Строки со значениями в порядке столбцов
+        output: Журнал сканера или ``None`` для добавления пакетов
+        messages (Iterable[str]): Сводки по узлам для журнала сканера.
+
+    Returns:
+        None: Ошибки Tk выводятся через ``show_error``.
     """
-    columns = ("ip", "port", "status", "service")
-    table = ttk.Treeview(tab, columns=columns, show="headings", height=4)
+    added = []
+    old_log = None
+    try:
+        old_rows = table.get_children() if output is not None else ()
 
-    table.heading("ip", text="IP-адрес")
-    table.heading("port", text="Порт")
-    table.heading("status", text="Состояние")
-    table.heading("service", text="Служба")
+        # При сбое записи в журнал оставляем прежние строки.
+        for values in rows:
+            row_id = table.insert("", "end", values=values)
+            added.append(row_id)
+
+        if output is None:
+            return
+
+        old_log = output.get("1.0", "end-1c")
+        clear_results(output)
+        if messages:
+            append_result(output, "\n".join(messages))
+        if old_rows:
+            table.delete(*old_rows)
+    except tk.TclError as error:
+        # При закрытии окна виджеты могут быть уже недоступны.
+        if added:
+            with suppress(tk.TclError):
+                table.detach(*added)
+                table.delete(*added)
+        if output is not None and old_log is not None:
+            with suppress(tk.TclError):
+                output.configure(state="normal")
+                try:
+                    output.replace("1.0", "end", old_log)
+                finally:
+                    output.configure(state="disabled")
+        show_error(f"Не удалось обновить результаты. {error}")
+
+
+def _set_activity(tab: _ActivityTab, active, running_text, ready_text):
+    """Переключает кнопки и обновляет строку состояния вкладки.
+
+    Args:
+        tab: Вкладка сканера или анализатора
+        active (bool): При ``True`` доступна остановка, при ``False``
+            доступен запуск
+        running_text (str): Подпись во время работы
+        ready_text (str): Подпись после остановки.
+
+    Returns:
+        None: При ошибке функция пытается вернуть прежние настройки и
+            показывает сообщение.
+    """
+    changed = []
+    try:
+        if not isinstance(active, bool):
+            raise TypeError("Состояние должно быть True или False.")
+
+        changes = (
+            (tab.start_button, "state", "disabled" if active else "normal"),
+            (tab.stop_button, "state", "normal" if active else "disabled"),
+            (tab.status_label, "text", running_text if active else ready_text),
+        )
+        for widget, option, value in changes:
+            previous = widget[option]
+            widget.config(**{option: value})
+            changed.append((widget, option, previous))
+    except (TypeError, tk.TclError) as error:
+        for widget, option, previous in reversed(changed):
+            with suppress(tk.TclError):
+                widget.config(**{option: previous})
+        show_error(f"Не удалось изменить состояние вкладки. {error}")
+
+
+def create_scan_table(tab) -> ttk.Treeview:
+    """Создаёт таблицу открытых портов на четыре видимые строки.
+
+    Args:
+        tab (Misc): Вкладка сканера.
+
+    Returns:
+        ttk.Treeview: Пустая таблица со столбцами ``ip``, ``port``,
+            ``status`` и ``service`` в указанном порядке.
+
+    Raises:
+        tk.TclError: Вкладка закрыта или Tk не смог создать таблицу.
+    """
+    titles = {
+        "ip": "IP-адрес",
+        "port": "Порт",
+        "status": "Состояние",
+        "service": "Служба",
+    }
+    table = ttk.Treeview(tab, columns=tuple(titles), show="headings", height=4)
+    for key, title in titles.items():
+        table.heading(key, text=title)
 
     table.pack(fill="x", pady=(0, 10))
     return table
 
 
 def valid_ports(ports):
-    """Проверяет строку ``ports`` со списком портов и диапазонов.
+    """Проверяет список TCP-портов и диапазонов.
 
-    Элементы разделяются запятыми. Каждый элемент задаёт один порт или
-    диапазон с включёнными границами, например ``"53, 80, 8000-8010"``.
-    Пробелы по краям чисел допускаются. Каждое число должно состоять из
-    1–5 десятичных цифр и находиться в пределах от 1 до 65535. Начало
-    диапазона может совпадать с концом.
+    Args:
+        ports (str): Список портов, например ``"53, 80, 8000-8010"``.
 
-    Возвращает ``True``, если все элементы допустимы. Пустая строка,
-    пропущенное число и обратный диапазон дают ``False``.
-    Например, ``"80,"`` и ``"90-80"`` не пройдут проверку.
+    Returns:
+        bool: ``True``, если каждый номер состоит из 1–5 цифр и лежит в
+            пределах от 1 до 65535. Пустая строка, пропуск номера и
+            диапазон вида ``90-80`` дают ``False``. Границы диапазона
+            включаются. Пробелы вокруг чисел допустимы.
     """
     for item in ports.split(","):
         parts = item.split("-")
@@ -194,71 +381,114 @@ def valid_ports(ports):
     return True
 
 
-def create_scanner_tab(notebook):
-    """Добавляет вкладку сканера в ``notebook`` (``ttk.Notebook``).
+def _validate_ip(address):
+    """Проверяет, что адрес соответствует формату IPv4 или IPv6.
 
-    Размещает поля для адреса узла, подсети и TCP-портов, кнопки
-    управления, строку состояния, таблицу и журнал. Кнопка
-    «Сканировать» проверяет ввод и показывает параметры. Само
-    сканирование пока не подключено.
+    Args:
+        address (str): Адрес узла без маски сети, например
+            ``10.0.32.2``.
 
-    Возвращает вкладку ``ttk.Frame``. Через её метод ``set_scan_active``
-    можно переключать кнопки и менять статус, а через
-    ``display_scan_results`` выводить результаты. Очистка затрагивает
-    таблицу и журнал, экспорт в CSV сохраняет только содержимое таблицы.
+    Returns:
+        None: Проверка завершилась успешно.
+
+    Raises:
+        ValueError: Адрес не удалось разобрать как IPv4 или IPv6.
     """
-    tab = ttk.Frame(notebook, padding=12)
+    try:
+        ipaddress.ip_address(str(address))
+    except ValueError as error:
+        raise ValueError("Проверь IP-адрес. Пример: 10.0.32.2") from error
+
+
+def _validate_scan_input(host, network, ports):
+    """Проверяет поля формы сканирования перед обработкой запроса.
+
+    Достаточно указать узел или подсеть. Если заполнены оба поля, каждое
+    проверяется отдельно. Для подсети требуется адрес сети без
+    установленных битов узла.
+
+    Args:
+        host (str): IP-адрес одного узла или пустая строка
+        network (str): Подсеть, например ``10.0.32.0/24``, или пустая
+            строка
+        ports (str): Порты и диапазоны через запятую. Пустая строка
+            разрешена и пропускает проверку портов.
+
+    Returns:
+        None: Все заполненные поля прошли проверку.
+
+    Raises:
+        ValueError: Оба поля адреса пусты или одно из заполненных полей
+            содержит ошибку.
+    """
+    if not host and not network:
+        raise ValueError("Введите IP-адрес или подсеть")
+    if host:
+        _validate_ip(host)
+    if network:
+        try:
+            ipaddress.ip_network(network)
+        except ValueError as error:
+            raise ValueError(
+                "Проверь адрес сети и маску. Пример: 10.0.32.0/24"
+            ) from error
+    if ports and not valid_ports(ports):
+        raise ValueError(
+            "Проверь порты и диапазоны от 1 до 65535. Пример: 80, 443-445"
+        )
+
+
+def create_scanner_tab(notebook, output_path=None):
+    """Создаёт форму сканирования, таблицу портов и журнал.
+
+    Кнопка «Сканировать» пока проверяет ввод и показывает параметры.
+    Очистка затрагивает таблицу и журнал, а в CSV попадает только
+    таблица.
+
+    Args:
+        notebook (Notebook): Контейнер вкладок
+        output_path (str | Path | None): Путь к CSV. При ``None`` файл
+            выбирают во время сохранения.
+
+    Returns:
+        _ScannerTab: Вкладка с обработчиками ``set_scan_active`` и
+            ``display_scan_results``.
+
+    Raises:
+        tk.TclError: Не удалось создать вкладку или её виджеты.
+    """
+    tab = _ScannerTab(notebook, padding=12)
     notebook.add(tab, text="Сканирование сети")
     fields = [
         ("host", "IP-адрес узла"),
         ("network", "Подсеть (например: 10.0.32.0/24)"),
         ("ports", "TCP-порты (например: 53, 80, 443)"),
     ]
+    entries: dict[str, ttk.Entry] = {}
     for name, label in fields:
-        ttk.Label(tab, text=label).pack(anchor="w")  # По левому краю.
-        ttk.Entry(tab, name=name).pack(fill="x", pady=(0, 10))
+        ttk.Label(tab, text=label).pack(anchor="w")
+        entry = ttk.Entry(tab, name=name)
+        entry.pack(fill="x", pady=(0, 10))
+        entries[name] = entry
 
     def on_scan_click():
-        """Проверяет параметры при нажатии кнопки «Сканировать».
+        """Проверяет адрес, подсеть и порты при нажатии «Сканировать».
 
-        Убирает пробелы по краям значений и проверяет, указан ли адрес
-        узла или подсеть. Можно заполнить оба поля. В этом случае каждый
-        адрес проверяется отдельно. Допускаются IPv4 и IPv6. Для подсети
-        нужен адрес самой сети, например ``10.0.32.0/24``. Поле портов
-        можно оставить пустым, иначе его содержимое проверяет
-        ``valid_ports``.
-
-        При первой ошибке показывает подсказку и завершает обработку.
-        Если все проверки пройдены, выводит введённые параметры в
-        диалоге. Сетевые запросы при этом не отправляются.
+        Returns:
+            None: Диалог показывает введённые параметры или первую
+                ошибку. Сетевые запросы не отправляются.
         """
-        host = tab.children["host"].get().strip()
-        network = tab.children["network"].get().strip()
-        ports = tab.children["ports"].get().strip()
-
-        if not host and not network:
-            show_error("Введите IP-адрес или подсеть")
-            return
-        if host:
-            try:
-                ipaddress.ip_address(host)
-            except ValueError:
-                show_error("Проверь IP-адрес. Пример: 10.0.32.2")
-                return
-
-        if network:
-            try:
-                ipaddress.ip_network(network)
-            except ValueError:
-                show_error("Проверь адрес сети и маску. Пример: 10.0.32.0/24")
-                return
-        if ports and not valid_ports(ports):
-            show_error("Введите порты от 1 до 65535")
-            return
-        messagebox.showinfo(
-            "Параметры сканирования",
-            f"IP: {host}\nПодсеть: {network}\nПорты: {ports}",
-        )
+        try:
+            host = entries["host"].get().strip()
+            network = entries["network"].get().strip()
+            ports = entries["ports"].get().strip()
+            _validate_scan_input(host, network, ports)
+            messagebox.showinfo(
+                "Параметры сканирования",
+                f"IP: {host}\nПодсеть: {network}\nПорты: {ports}",
+            )
+        except (ValueError, tk.TclError) as error:
+            show_error(str(error))
 
     controls = ttk.Frame(tab)
     controls.pack(fill="x", pady=(0, 8))
@@ -277,31 +507,26 @@ def create_scanner_tab(notebook):
     )
     tab.stop_button.pack(side="left", padx=8)
 
-    status = ttk.Label(
+    tab.status_label = ttk.Label(
         tab,
         text="Сканер не подключён. Доступна проверка ввода.",
     )
-    status.pack(anchor="w", pady=(0, 6))
+    tab.status_label.pack(anchor="w", pady=(0, 6))
 
     def set_scan_active(active):
-        """Обновляет кнопки и строку состояния сканера.
+        """Отображает состояние сканера на вкладке.
 
-        При ``active=True`` блокирует повторный запуск, разрешает
-        остановку и показывает «Идёт сканирование». При ``active=False``
-        снова разрешает запуск, блокирует остановку и показывает
-        «Готово к сканированию».
+        Args:
+            active (bool): ``True`` во время сканирования, ``False``
+                после остановки.
 
-        Вызов меняет только интерфейс. Таблица и журнал сохраняют
-        содержимое.
+        Returns:
+            None: Меняются кнопки и статус. Результаты остаются на
+                экране.
         """
-        if active:
-            tab.start_button.config(state="disabled")
-            tab.stop_button.config(state="normal")
-            status.config(text="Идёт сканирование")
-        else:
-            tab.start_button.config(state="normal")
-            tab.stop_button.config(state="disabled")
-            status.config(text="Готово к сканированию")
+        _set_activity(
+            tab, active, "Идёт сканирование", "Готово к сканированию"
+        )
 
     tab.set_scan_active = set_scan_active
 
@@ -311,20 +536,23 @@ def create_scanner_tab(notebook):
     def display_scan_results(results):
         """Заменяет результаты сканирования в таблице и журнале.
 
-        Параметр ``results`` принимает словарь узла или
-        последовательность словарей. Для каждого узла нужны адрес
-        ``ip``, состояние ``status`` и список ``open_ports``. Каждый
-        порт задаётся словарём с номером ``port``, протоколом
-        ``protocol`` и необязательным полем ``service``.
+        В журнал попадает одна сводка на узел, а в таблицу одна строка
+        на каждый открытый порт. Номер и протокол отображаются вместе,
+        например ``80/TCP``. Если у узла нет открытых портов или служба
+        неизвестна, соответствующие ячейки содержат прочерк.
 
-        В журнал попадает одна сводка на узел, а в таблицу —
-        строка на каждый открытый порт. Номер и протокол выводятся
-        вместе, например ``80/TCP``. Для узла без открытых портов
-        и для неизвестной службы в соответствующих столбцах
-        выводятся прочерки.
+        Args:
+            results (dict | Iterable[dict]): Один узел или
+                последовательность узлов. Для каждого узла нужны адрес
+                ``ip``, непустое состояние ``status`` и список или
+                кортеж ``open_ports``. Запись порта содержит номер
+                ``port``, протокол ``protocol`` и необязательное
+                название службы ``service``. Пустой список узлов очищает
+                таблицу и журнал.
 
-        При ошибке в данных сохраняет прежнюю таблицу и журнал.
-        Вызов с пустым списком очищает оба поля.
+        Returns:
+            None: При ошибке в данных функция показывает сообщение и
+                сохраняет результаты предыдущего сканирования.
         """
         if isinstance(results, dict):
             results = [results]
@@ -338,6 +566,9 @@ def create_scanner_tab(notebook):
                 ip = host["ip"]
                 state = host["status"]
                 ports = host["open_ports"]
+                _validate_ip(ip)
+                if not isinstance(state, str) or not state.strip():
+                    raise ValueError(f"Не указано состояние узла {ip}.")
                 if not isinstance(ports, (list, tuple)):
                     raise TypeError("Ожидался список портов")
 
@@ -348,25 +579,25 @@ def create_scanner_tab(notebook):
                     rows.append((ip, "—", state, "—"))
 
                 for port in ports:
-                    number = f"{port['port']}/{port['protocol']}"
+                    if not isinstance(port, Mapping):
+                        raise ValueError(f"Неверные данные порта у узла {ip}.")
+                    number = str(port["port"]).strip()
+                    protocol = port["protocol"]
+                    if not number.isdecimal() or not valid_ports(number):
+                        raise ValueError(f"Неверный номер порта у узла {ip}.")
+                    if not isinstance(protocol, str) or not protocol.strip():
+                        raise ValueError(f"Не указан протокол у узла {ip}.")
                     service = port.get("service") or "—"
-                    rows.append((ip, number, state, service))
+                    port_label = f"{number}/{protocol}"
+                    rows.append((ip, port_label, state, service))
         except KeyError as error:
-            show_error(
-                f"В результатах сканирования нет поля «{error.args[0]}»."
-            )
-            return
+            show_error(f"В результатах сканирования нет поля {error}.")
         except TypeError:
             show_error("Неверный формат результатов сканирования.")
-            return
-
-        clear_results(output)
-        for row in table.get_children():
-            table.delete(row)
-        for values in rows:
-            table.insert("", "end", values=values)
-        for message in messages:
-            append_result(output, message)
+        except ValueError as error:
+            show_error(str(error))
+        else:
+            _update_table(table, rows, output, messages)
 
     ttk.Button(
         controls,
@@ -374,80 +605,91 @@ def create_scanner_tab(notebook):
         command=lambda: display_scan_results([]),
     ).pack(side="left")
 
-    ttk.Button(
+    tab.save_button = ttk.Button(
         controls,
         text="Сохранить CSV",
-        command=lambda: export_results(table),
-    ).pack(side="right")
+        command=lambda: export_results(
+            table, output_path, confirm_overwrite=True
+        ),
+    )
+    tab.save_button.pack(side="right")
     tab.display_scan_results = display_scan_results
     return tab
 
 
-def create_analyzer_tab(notebook):
-    """Добавляет вкладку анализа в ``notebook`` (``ttk.Notebook``).
+def create_analyzer_tab(notebook, output_path=None):
+    """Создаёт вкладку анализа трафика с фильтрами и таблицей пакетов.
 
-    Создаёт поле сетевого интерфейса, фильтры по протоколу и IP-адресу,
-    кнопки управления, таблицу пакетов и строку статистики. При создании
-    обе кнопки захвата отключены, а счётчик пакетов равен нулю.
+    При открытии счётчики равны нулю, обе кнопки захвата отключены.
 
-    Возвращает вкладку ``ttk.Frame``. Метод ``get_packet_filters``
-    читает фильтры, ``set_capture_active`` меняет состояние элементов
-    управления, ``display_packets`` добавляет пакеты, а
-    ``update_statistics`` обновляет счётчики. Кнопка «Сохранить CSV»
-    экспортирует строки таблицы.
+    Args:
+        notebook (Notebook): Контейнер вкладок
+        output_path (str | Path | None): Путь к CSV. При ``None`` файл
+            выбирают во время сохранения.
+
+    Returns:
+        _AnalyzerTab: Вкладка с фильтрами, кнопками захвата, таблицей и
+            статистикой.
+
+    Raises:
+        tk.TclError: Не удалось создать вкладку или её виджеты.
     """
-    tab = ttk.Frame(notebook, padding=12)
+    tab = _AnalyzerTab(notebook, padding=12)
     notebook.add(tab, text="анализ трафика")
+
     ttk.Label(tab, text="Сетевой интерфейс").pack(anchor="w")
-
     ttk.Entry(tab, name="interface").pack(fill="x", pady=(0, 10))
-    ttk.Label(tab, text="Фильтр по протоколу").pack(anchor="w")
 
-    protocol = ttk.Combobox(
+    ttk.Label(tab, text="Фильтр по протоколу").pack(anchor="w")
+    protocol_filter = ttk.Combobox(
         tab,
         name="protocol",
         values=["Все", "TCP", "UDP", "ICMP"],
         state="readonly",
     )
-    protocol.current(0)
-    protocol.pack(anchor="w", pady=(0, 10))
+    protocol_filter.current(0)
+    protocol_filter.pack(anchor="w", pady=(0, 10))
 
     ttk.Label(tab, text="Фильтр по IP-адресу").pack(anchor="w")
     ip_filter = ttk.Entry(tab, name="ip_filter")
     ip_filter.pack(fill="x", pady=(0, 10))
 
     def get_packet_filters(event=None):
-        """Читает фильтры по протоколу и IP-адресу и проверяет адрес.
+        """Читает протокол и проверяет IP-адрес в фильтре.
 
-        Функцию можно вызвать напрямую или нажать Enter в поле
-        IP-адреса. Во втором случае Tkinter передаёт событие ``event``,
-        которое функция не использует.
+        Args:
+            event (Event | None): Событие нажатия Enter в поле адреса.
+                При прямом вызове можно опустить.
 
-        Возвращает словарь с ключами ``protocol`` и ``ip_address``.
-        Выбор «Все» и пустое поле адреса дают ``None`` в соответствующих
-        полях словаря. Указанный адрес IPv4 или IPv6 возвращается
-        строкой без крайних пробелов.
-
-        Если адрес неверен, показывает ошибку, возвращает фокус в поле
-        ввода и вместо словаря возвращает ``None``.
+        Returns:
+            dict | None: Словарь с ключами ``protocol`` и
+                ``ip_address``. Если фильтр не задан, его значение
+                равно ``None``. При ошибке ввода или чтения полей
+                функция возвращает ``None`` вместо словаря.
         """
-        selected_protocol = protocol.get()
-        if selected_protocol == "Все":
-            selected_protocol = None
+        try:
+            protocol = protocol_filter.get()
+            if protocol == "Все":
+                protocol = None
 
-        ip_address = ip_filter.get().strip() or None
-        if ip_address:
-            try:
-                ipaddress.ip_address(ip_address)
-            except ValueError:
-                show_error("Проверь IP-адрес. Пример: 10.0.32.2")
-                ip_filter.focus_set()
-                return None
+            ip_address = ip_filter.get().strip() or None
+            if ip_address:
+                _validate_ip(ip_address)
+        except ValueError as error:
+            show_error(str(error))
+            if getattr(event, "widget", None) is not ip_filter:
+                with suppress(tk.TclError):
+                    ip_filter.focus_set()
+            return None
+        except tk.TclError as error:
+            show_error(f"Не удалось прочитать фильтры. {error}")
+            return None
 
-        return {"protocol": selected_protocol, "ip_address": ip_address}
+        return {"protocol": protocol, "ip_address": ip_address}
 
     tab.get_packet_filters = get_packet_filters
     ip_filter.bind("<Return>", get_packet_filters)
+
     controls = ttk.Frame(tab, name="controls")
     controls.pack(anchor="w")
 
@@ -467,54 +709,55 @@ def create_analyzer_tab(notebook):
     )
     tab.stop_button.pack(side="left", padx=10)
 
-    status = ttk.Label(controls, text="Захват не подключён")
-    status.pack(side="left")
+    tab.status_label = ttk.Label(controls, text="Захват не подключён")
+    tab.status_label.pack(side="left")
 
     def set_capture_active(active):
-        """Обновляет кнопки и статус на вкладке анализа трафика.
+        """Отображает состояние захвата пакетов на вкладке.
 
-        При ``active=True`` блокирует запуск, разрешает остановку и
-        показывает «Идёт захват». При ``active=False`` разрешает запуск,
-        блокирует остановку и показывает «Готово к захвату».
+        Args:
+            active (bool): ``True`` во время захвата, ``False`` после
+                остановки.
 
-        Функция отражает состояние захвата в интерфейсе. Запуск и
-        остановку получения пакетов должен выполнять вызывающий код.
+        Returns:
+            None: Меняются только кнопки и статус. Самим захватом
+                управляет вызывающий код.
         """
-        if active:
-            tab.start_button.config(state="disabled")
-            tab.stop_button.config(state="normal")
-            status.config(text="Идёт захват")
-        else:
-            tab.start_button.config(state="normal")
-            tab.stop_button.config(state="disabled")
-            status.config(text="Готово к захвату")
+        _set_activity(tab, active, "Идёт захват", "Готово к захвату")
 
     tab.set_capture_active = set_capture_active
 
-    columns = ("time", "src", "dst", "protocol", "size")
-    table = ttk.Treeview(tab, columns=columns, show="headings", height=5)
-
-    table.heading("time", text="Время")
-    table.heading("src", text="Отправитель")
-    table.heading("dst", text="Получатель")
-    table.heading("protocol", text="Протокол")
-    table.heading("size", text="Размер, байт")
-
-    for column in columns:
-        table.column(column, width=140)
+    titles = {
+        "time": "Время",
+        "src": "Отправитель",
+        "dst": "Получатель",
+        "protocol": "Протокол",
+        "size": "Размер, байт",
+    }
+    table = ttk.Treeview(tab, columns=tuple(titles), show="headings", height=5)
+    for key, title in titles.items():
+        table.heading(key, text=title)
+        table.column(key, width=140)
 
     table.pack(fill="both", expand=True, pady=(10, 0))
 
     def display_packets(packets):
-        """Добавляет пакеты в конец таблицы в порядке их поступления.
+        """Добавляет пакеты в таблицу в порядке поступления.
 
-        Каждый словарь в ``packets`` содержит время ``time``, адреса
-        ``src`` и ``dst``, протокол ``protocol`` и размер ``size`` в
-        байтах. Размер должен быть целым неотрицательным числом.
+        Сначала проверяется вся группа. При пропущенном или неверном
+        поле функция показывает сообщение и отклоняет всю группу. Пустая
+        последовательность оставляет таблицу без изменений.
 
-        Если хотя бы один пакет содержит ошибку, вся новая группа
-        отклоняется. Пустая последовательность не меняет таблицу.
-        Счётчики обновляются отдельно через ``update_statistics``.
+        Args:
+            packets (Iterable[dict]): Словари пакетов с полями ``time``
+                (время), ``src`` (отправитель), ``dst`` (получатель),
+                ``protocol`` (протокол) и ``size`` (размер в байтах).
+                Все поля обязательны. Размер должен быть целым
+                неотрицательным числом. Логические значения недопустимы.
+
+        Returns:
+            None: Строки добавляются в таблицу. Для обновления счётчиков
+                отдельно вызывается ``update_statistics``.
         """
         rows = []
         try:
@@ -526,7 +769,7 @@ def create_analyzer_tab(notebook):
                     raise ValueError(f"Пакет №{index} должен быть словарём.")
 
                 row = []
-                for field in columns:
+                for field in titles:
                     value = packet[field]
                     if value is None or not str(value).strip():
                         raise ValueError(
@@ -546,29 +789,30 @@ def create_analyzer_tab(notebook):
                     )
                 rows.append(row)
         except KeyError as error:
-            show_error(f"В пакете №{index} нет поля «{error.args[0]}».")
-            return
+            show_error(f"В пакете №{len(rows) + 1} нет поля {error}.")
         except TypeError:
             show_error("Ожидалась последовательность пакетов.")
-            return
         except ValueError as error:
             show_error(str(error))
-            return
-
-        for values in rows:
-            table.insert("", "end", values=values)
+        else:
+            _update_table(table, rows)
 
     tab.display_packets = display_packets
-    label = ttk.Label(tab)
-    label.pack(anchor="w")
 
-    def update_statistics(statistics):
-        """Показывает общее число пакетов и их количество по протоколам.
+    stats_label = ttk.Label(tab)
+    stats_label.pack(anchor="w")
 
-        Словарь ``statistics`` сопоставляет непустые названия протоколов
-        с целыми неотрицательными счётчиками. Порядок ключей
-        сохраняется. Пустой словарь сбрасывает счётчики. При неверных
-        данных функция показывает ошибку и оставляет прежнюю сводку.
+    def update_statistics(statistics: object) -> None:
+        """Показывает общее число пакетов и разбивку по протоколам.
+
+        Args:
+            statistics: Словарь вида ``{"TCP": 3, "UDP": 2}``. Имена
+                протоколов должны быть непустыми строками, а счётчики —
+                целыми числами от нуля. Логические значения недопустимы.
+
+        Returns:
+            None: Пустой словарь сбрасывает счётчики. При ошибке прежняя
+                сводка остаётся на экране.
         """
         try:
             if not isinstance(statistics, dict):
@@ -590,32 +834,38 @@ def create_analyzer_tab(notebook):
                     )
                 total += count
                 details.append(f"{name}: {count}")
-        except (TypeError, ValueError) as error:
-            show_error(str(error))
-            return
 
-        label.config(text=" | ".join([f"Всего пакетов: {total}", *details]))
+            text = " | ".join([f"Всего пакетов: {total}", *details])
+            stats_label.config(text=text)
+        except (TypeError, ValueError, tk.TclError) as error:
+            show_error(str(error))
 
     tab.update_statistics = update_statistics
     update_statistics({})
-    ttk.Button(
+
+    tab.save_button = ttk.Button(
         tab,
         text="Сохранить CSV",
-        command=lambda: export_results(table),
-    ).pack(anchor="w")
+        command=lambda: export_results(
+            table, output_path, confirm_overwrite=True
+        ),
+    )
+    tab.save_button.pack(anchor="w")
     return tab
 
 
 def run_app():
-    """Собирает интерфейс NetScope и запускает цикл событий Tkinter.
+    """Создаёт обе вкладки и запускает цикл событий Tkinter.
 
-    Создаёт главное окно и размещает в нём контейнер
-    ``ttk.Notebook`` с вкладками сканирования сети и анализа
-    трафика. Затем передаёт управление циклу ``mainloop``, который
-    обрабатывает действия пользователя.
+    Аргумент ``--background`` задаёт путь к фону. Путь из ``--output``
+    используется на обеих вкладках при нажатии «Сохранить CSV».
 
-    Выполнение вызывающего кода продолжается после выхода из цикла,
-    обычно при закрытии главного окна. Функция возвращает ``None``.
+    Returns:
+        None: Управление возвращается после закрытия окна.
+
+    Raises:
+        SystemExit: Код 0 при выводе справки, 2 при ошибке в аргументах
+            командной строки и 1 при сбое запуска Tk.
     """
     parser = argparse.ArgumentParser(description="NetScope")
     parser.add_argument(
@@ -624,13 +874,22 @@ def run_app():
         metavar="PATH",
         help="Путь к фоновой картинке (по умолчанию background.png)",
     )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        metavar="CSV",
+        help="Путь для кнопки «Сохранить CSV» на обеих вкладках",
+    )
     args = parser.parse_args()
-    window = create_main_window(args.background)
-    notebook = ttk.Notebook(window)
-    notebook.pack(fill="both", expand=True)
-    create_scanner_tab(notebook)
-    create_analyzer_tab(notebook)
-    window.mainloop()
+    try:
+        window = create_main_window(args.background)
+        notebook = ttk.Notebook(window)
+        notebook.pack(fill="both", expand=True)
+        create_scanner_tab(notebook, output_path=args.output)
+        create_analyzer_tab(notebook, output_path=args.output)
+        window.mainloop()
+    except tk.TclError as error:
+        parser.exit(1, f"Ошибка интерфейса NetScope: {error}\n")
 
 
 if __name__ == "__main__":
