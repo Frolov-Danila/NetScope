@@ -1,4 +1,5 @@
-TCP_PORTS: dict[int, str] = {   1: 'tcpmux (TCP Port Service Multiplexer)',
+TCP_PORTS: dict[int, str] = {
+    1: 'tcpmux (TCP Port Service Multiplexer)',
     5: 'rje (Remote Job Entry)',
     7: 'echo (Echo)',
     9: 'discard (Discard)',
@@ -3850,8 +3851,8 @@ TCP_PORTS: dict[int, str] = {   1: 'tcpmux (TCP Port Service Multiplexer)',
     4329: 'publiqare-sync (PubliQare Distributed Environment Synchronisation '
           'Engine)',
     4330: 'dey-sapi (DEY Storage Administration REST API)',
-    4331: 'ktickets-rest (ktickets REST API for event management and ticketing '
-          'systems (embedded POS devices))',
+    4331: 'ktickets-rest (ktickets REST API for event management and '
+          'ticketing systems (embedded POS devices))',
     4332: 'getty-focus (Getty Images FOCUS service)',
     4333: 'ahsp (ArrowHead Service Protocol (AHSP))',
     4334: 'netconf-ch-ssh (NETCONF Call Home (SSH))',
@@ -3914,7 +3915,8 @@ TCP_PORTS: dict[int, str] = {   1: 'tcpmux (TCP Port Service Multiplexer)',
     4417: 'workflowdir (Workflow Director Communication)',
     4419: 'cbp (Colnod Binary Protocol)',
     4420: 'nvme (NVM Express over Fabrics storage access)',
-    4421: 'scaleft (Multi-Platform Remote Management for Cloud Infrastructure)',
+    4421: 'scaleft (Multi-Platform Remote Management for Cloud '
+          'Infrastructure)',
     4422: 'tsepisp (TSEP Installation Service Protocol)',
     4423: 'thingkit (thingkit secure mesh)',
     4425: 'netrockey6 (NetROCKEY6 SMART Plus Service)',
@@ -4064,7 +4066,8 @@ TCP_PORTS: dict[int, str] = {   1: 'tcpmux (TCP Port Service Multiplexer)',
     4774: 'converge (Converge RPC)',
     4784: 'bfd-multi-ctl (BFD Multihop Control)',
     4786: 'smart-install (Smart Install Service)',
-    4787: 'sia-ctrl-plane (Service Insertion Architecture (SIA) Control-Plane)',
+    4787: 'sia-ctrl-plane (Service Insertion Architecture (SIA) '
+          'Control-Plane)',
     4788: 'xmcp (eXtensible Messaging Client Protocol)',
     4792: 'unified-bus (IP Routable Unified Bus)',
     4800: 'iims (Icona Instant Messenging System)',
@@ -4243,10 +4246,10 @@ TCP_PORTS: dict[int, str] = {   1: 'tcpmux (TCP Port Service Multiplexer)',
     5193: 'aol-3 (AmericaOnline3)',
     5194: 'cpscomm (CipherPoint Config Service)',
     5195: 'ampl-lic (The protocol is used by a license server and client '
-          'programs to control use of program licenses that float to networked '
-          'machines)',
-    5196: 'ampl-tableproxy (The protocol is used by two programs that exchange '
-          '"table" data used in the AMPL modeling language)',
+          'programs to control use of program licenses that float to '
+          'networked machines)',
+    5196: 'ampl-tableproxy (The protocol is used by two programs that '
+          'exchange "table" data used in the AMPL modeling language)',
     5197: 'tunstall-lwp (Tunstall Lone worker device interface)',
     5200: 'targus-getdata (TARGUS GetData)',
     5201: 'targus-getdata1 (TARGUS GetData 1)',
@@ -4379,10 +4382,10 @@ TCP_PORTS: dict[int, str] = {   1: 'tcpmux (TCP Port Service Multiplexer)',
     5463: 'ttlpriceproxy (TTL Price Proxy)',
     5464: 'quailnet (Quail Networks Object Broker)',
     5465: 'netops-broker (NETOPS-BROKER)',
-    5470: "apsolab-col (The Apsolab company's data collection protocol (native "
-          'api))',
-    5471: "apsolab-cols (The Apsolab company's secure data collection protocol "
+    5470: "apsolab-col (The Apsolab company's data collection protocol "
           '(native api))',
+    5471: "apsolab-cols (The Apsolab company's secure data collection "
+          'protocol (native api))',
     5472: "apsolab-tag (The Apsolab company's dynamic tag protocol)",
     5473: "apsolab-tags (The Apsolab company's secure dynamic tag protocol)",
     5475: "apsolab-data (The Apsolab company's data retrieval protocol)",
@@ -4406,8 +4409,8 @@ TCP_PORTS: dict[int, str] = {   1: 'tcpmux (TCP Port Service Multiplexer)',
     5566: 'westec-connect (Westec Connect)',
     5567: 'dof-dps-mc-sec (DOF Protocol Stack Multicast/Secure Transport)',
     5568: 'sdt (Session Data Transport Multicast)',
-    5569: 'rdmnet-ctrl (PLASA E1.33, Remote Device Management (RDM) controller '
-          'status notifications)',
+    5569: 'rdmnet-ctrl (PLASA E1.33, Remote Device Management (RDM) '
+          'controller status notifications)',
     5573: 'sdmmp (SAS Domain Management Messaging Protocol)',
     5574: 'lsi-bobcat (SAS IO Forwarding)',
     5575: 'ora-oap (Oracle Access Protocol)',
@@ -4441,7 +4444,8 @@ TCP_PORTS: dict[int, str] = {   1: 'tcpmux (TCP Port Service Multiplexer)',
     5635: 'sfmsso (SFM Authentication Subsystem)',
     5636: 'sfm-db-server (SFMdb - SFM DB server)',
     5637: 'cssc (Symantec CSSC)',
-    5638: 'flcrs (Symantec Fingerprint Lookup and Container Reference Service)',
+    5638: 'flcrs (Symantec Fingerprint Lookup and Container Reference '
+          'Service)',
     5639: 'ics (Symantec Integrity Checking Service)',
     5646: 'vfmobile (Ventureforth Mobile)',
     5666: 'nrpe (Nagios Remote Plugin Executor)',
@@ -4780,7 +4784,8 @@ TCP_PORTS: dict[int, str] = {   1: 'tcpmux (TCP Port Service Multiplexer)',
     6627: 'nexgen (Allied Electronics NeXGen)',
     6628: 'afesc-mc (AFE Stock Channel M/C)',
     6629: 'nexgen-aux (Secondary, (non ANDI) multi-protocol multi-function '
-          'interface to the Allied ANDI-based family of forecourt controllers)',
+          'interface to the Allied ANDI-based family of forecourt '
+          'controllers)',
     6632: 'mxodbc-connect (eGenix mxODBC Connect)',
     6640: 'ovsdb (Open vSwitch Database protocol)',
     6653: 'openflow (OpenFlow)',
@@ -5052,8 +5057,8 @@ TCP_PORTS: dict[int, str] = {   1: 'tcpmux (TCP Port Service Multiplexer)',
     7913: 'qo-secure (QuickObjects secure port)',
     7932: 't2-drm (Tier 2 Data Resource Manager)',
     7933: 't2-brm (Tier 2 Business Rules Manager)',
-    7962: 'generalsync (Encrypted, extendable, general-purpose synchronization '
-          'protocol)',
+    7962: 'generalsync (Encrypted, extendable, general-purpose '
+          'synchronization protocol)',
     7967: 'supercell (Supercell)',
     7979: 'micromuse-ncps (Micromuse-ncps)',
     7980: 'quest-vista (Quest Vista)',
@@ -5065,8 +5070,8 @@ TCP_PORTS: dict[int, str] = {   1: 'tcpmux (TCP Port Service Multiplexer)',
     8001: 'vcom-tunnel (VCOM Tunnel)',
     8002: 'teradataordbms (Teradata ORDBMS)',
     8003: 'mcreport (Mulberry Connect Reporting Service)',
-    8004: 'p2pevolvenet (Opensource Evolv Enterprise Platform P2P Network Node '
-          'Connection Protocol)',
+    8004: 'p2pevolvenet (Opensource Evolv Enterprise Platform P2P Network '
+          'Node Connection Protocol)',
     8005: 'mxi (MXI Generation II for z/OS)',
     8006: 'wpl-analytics (World Programming analytics)',
     8007: 'warppipe (I/O oriented cluster computing software)',
@@ -5623,7 +5628,6 @@ TCP_PORTS: dict[int, str] = {   1: 'tcpmux (TCP Port Service Multiplexer)',
     15363: '3link (3Link Negotiation)',
     15555: 'cisco-snat (Cisco Stateful NAT)',
     15660: 'bex-xr (Backup Express Restore Server)',
-    15672: 'rabbitmq-mgmt (RabbitMQ Management UI)',
     15740: 'ptp (Picture Transfer Protocol)',
     15999: 'programmar (ProGrammar Enterprise)',
     16000: 'fmsas (Administration Server Access)',
@@ -5643,7 +5647,8 @@ TCP_PORTS: dict[int, str] = {   1: 'tcpmux (TCP Port Service Multiplexer)',
     16384: 'connected (Connected Corp)',
     16385: 'rdgs (Reliable Datagram Sockets)',
     16619: 'xoms (X509 Objects Management Service)',
-    16665: 'axon-tunnel (Reliable multipath data transport for high latencies)',
+    16665: 'axon-tunnel (Reliable multipath data transport for high '
+           'latencies)',
     16789: 'cadsisvr (This server provides callable services to mainframe '
            'External Security Managers from any TCP/IP platform)',
     16900: 'newbay-snc-mc (Newbay Mobile Client Update Service)',
@@ -5802,8 +5807,8 @@ TCP_PORTS: dict[int, str] = {   1: 'tcpmux (TCP Port Service Multiplexer)',
     24465: 'tonidods (Tonido Domain Server)',
     24554: 'binkp (BINKP)',
     24577: 'bilobit (bilobit Service)',
-    24666: 'sdtvwcam (Service used by SmarDTV to communicate between a CAM and '
-           'a second screen application)',
+    24666: 'sdtvwcam (Service used by SmarDTV to communicate between a CAM '
+           'and a second screen application)',
     24676: 'canditv (Canditv Message Service)',
     24677: 'flashfiler (FlashFiler)',
     24678: 'proactivate (Turbopower Proactivate)',
@@ -5821,7 +5826,6 @@ TCP_PORTS: dict[int, str] = {   1: 'tcpmux (TCP Port Service Multiplexer)',
     25008: 'icl-twobase9 (icl-twobase9)',
     25009: 'icl-twobase10 (icl-twobase10)',
     25100: 'db2c-tls (IBM Db2 Client Interface - Encrypted)',
-    25565: 'minecraft (Minecraft Server)',
     25576: 'sauterdongle (Sauter Dongle)',
     25604: 'idtp (Identifier Tracing Protocol)',
     25793: 'vocaltec-hos (Vocaltec Address Server)',
@@ -5993,7 +5997,8 @@ TCP_PORTS: dict[int, str] = {   1: 'tcpmux (TCP Port Service Multiplexer)',
     44818: 'EtherNet-IP-2 (EtherNet/IP messaging)',
     44900: 'm3da (M3DA is used for efficient machine-to-machine '
            'communications)',
-    45000: 'asmp (Nuance AutoStore Status Monitoring Protocol (data transfer))',
+    45000: 'asmp (Nuance AutoStore Status Monitoring Protocol (data '
+           'transfer))',
     45001: 'asmps (Nuance AutoStore Status Monitoring Protocol (secure data '
            'transfer))',
     45002: 'rs-status (Redspeed Status Monitor)',
@@ -6031,8 +6036,12 @@ TCP_PORTS: dict[int, str] = {   1: 'tcpmux (TCP Port Service Multiplexer)',
     48653: 'robotraconteur (Robot Raconteur transport)',
     49000: 'matahari (Matahari Broker)',
     49001: 'nusrp (Nuance Unity Service Request Protocol)',
-    49150: 'inspider (InSpider System)'}
-UDP_PORTS: dict[int, str] = {   1: 'tcpmux (TCP Port Service Multiplexer)',
+    49150: 'inspider (InSpider System)',
+    15672: 'rabbitmq-mgmt (RabbitMQ Management UI)',
+    25565: 'minecraft (Minecraft Server)'
+}
+UDP_PORTS: dict[int, str] = {
+    1: 'tcpmux (TCP Port Service Multiplexer)',
     5: 'rje (Remote Job Entry)',
     7: 'echo (Echo)',
     9: 'discard (Discard)',
@@ -10527,7 +10536,8 @@ UDP_PORTS: dict[int, str] = {   1: 'tcpmux (TCP Port Service Multiplexer)',
     6147: 'montage-lm (Montage License Manager)',
     6148: 'ricardo-lm (Ricardo North America License Manager)',
     6149: 'tal-pod (tal-pod)',
-    6160: 'ecmp-data (Emerson Extensible Control and Management Protocol Data)',
+    6160: 'ecmp-data (Emerson Extensible Control and Management Protocol '
+          'Data)',
     6161: 'patrol-ism (PATROL Internet Srv Mgr)',
     6162: 'patrol-coll (PATROL Collector)',
     6163: 'pscribe (Precision Scribe Cnx Port)',
@@ -10628,7 +10638,8 @@ UDP_PORTS: dict[int, str] = {   1: 'tcpmux (TCP Port Service Multiplexer)',
     6627: 'nexgen (Allied Electronics NeXGen)',
     6628: 'afesc-mc (AFE Stock Channel M/C)',
     6629: 'nexgen-aux (Secondary, (non ANDI) multi-protocol multi-function '
-          'interface to the Allied ANDI-based family of forecourt controllers)',
+          'interface to the Allied ANDI-based family of forecourt '
+          'controllers)',
     6633: 'cisco-vpath-tun (Cisco vPath Services Overlay)',
     6634: 'mpls-pm (MPLS Performance Measurement out-of-band response)',
     6635: 'mpls-udp (Encapsulate MPLS packets in UDP tunnels.)',
@@ -10853,8 +10864,8 @@ UDP_PORTS: dict[int, str] = {   1: 'tcpmux (TCP Port Service Multiplexer)',
     7913: 'qo-secure (QuickObjects secure port)',
     7932: 't2-drm (Tier 2 Data Resource Manager)',
     7933: 't2-brm (Tier 2 Business Rules Manager)',
-    7962: 'generalsync (Encrypted, extendable, general-purpose synchronization '
-          'protocol)',
+    7962: 'generalsync (Encrypted, extendable, general-purpose '
+          'synchronization protocol)',
     7967: 'supercell (Supercell)',
     7979: 'micromuse-ncps (Micromuse-ncps)',
     7980: 'quest-vista (Quest Vista)',
@@ -11612,8 +11623,8 @@ UDP_PORTS: dict[int, str] = {   1: 'tcpmux (TCP Port Service Multiplexer)',
     44553: 'rbr-debug (REALbasic Remote Debug)',
     44600: 'asihpi (AudioScience HPI)',
     44818: 'EtherNet-IP-2 (EtherNet/IP messaging)',
-    44900: 'm3da-disc (M3DA Discovery is used for efficient machine-to-machine '
-           'communications)',
+    44900: 'm3da-disc (M3DA Discovery is used for efficient '
+           'machine-to-machine communications)',
     45000: 'asmp-mon (Nuance AutoStore Status Monitoring Protocol (device '
            'monitoring))',
     45054: 'invision-ag (InVision AG)',
@@ -11641,7 +11652,8 @@ UDP_PORTS: dict[int, str] = {   1: 'tcpmux (TCP Port Service Multiplexer)',
     48619: 'iqobject (iqobject)',
     48653: 'robotraconteur (Robot Raconteur transport)',
     49001: 'nusdp-disc (Nuance Unity Service Discovery Protocol)',
-    51820: 'wireguard (WireGuard VPN)'}
+    51820: 'wireguard (WireGuard VPN)'
+}
 PORTS_DB: dict[str, dict[int, str]] = {
     "tcp": TCP_PORTS,
     "udp": UDP_PORTS,

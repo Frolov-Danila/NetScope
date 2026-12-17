@@ -31,13 +31,14 @@ EXTRA_PORTS = {
     },
 }
 IANA_URL = (
-        'https://www.iana.org/assignments/service-names-port-numbers/'
-        'service-names-port-numbers.csv'
-    )
+    'https://www.iana.org/assignments/service-names-port-numbers/'
+    'service-names-port-numbers.csv'
+)
 
 
 def port_range_check(port: str) -> list[int]:
-    """Преобразует строку с номером порта или диапазоном портов в список целых чисел.
+    """Преобразует строку с номером порта или диапазоном портов
+    в список целых чисел.
 
     Args:
         port (str): Строка с одиночным номером порта (например, ``"80"``) или
@@ -61,8 +62,34 @@ def port_range_check(port: str) -> list[int]:
         return []
     return []
 
+
+def _format_ports(name: str, mapping: dict[int, str]) -> str:
+    """Форматирует словарь портов в PEP8-совместимый литерал.
+
+    Открывающая и закрывающая фигурные скобки размещаются на отдельных
+    строках, а элементы словаря получают отступ в четыре пробела. Длинные
+    строковые значения переносятся средствами :func:`pprint.pformat` с
+    сохранением корректного синтаксиса.
+
+    Args:
+        name (str): Имя переменной, которой присваивается словарь.
+        mapping (dict[int, str]): Словарь соответствия «порт — сервис».
+
+    Returns:
+        str: Готовая строка с присваиванием словаря.
+    """
+    if not mapping:
+        return f'{name}: dict[int, str] = {{}}\n'
+    body = pprint.pformat(mapping, indent=4, width=79, sort_dicts=False)
+    lines = body[1:-1].split('\n')
+    lines[0] = '    ' + lines[0].lstrip()
+    literal = '{\n' + '\n'.join(lines) + '\n}'
+    return f'{name}: dict[int, str] = {literal}\n'
+
+
 def create_ports_file(filename: str = "ports.py") -> None:
-    """Формирует Python-модуль, сопоставляющий TCP/UDP-порты и названия сервисов.
+    """Формирует Python-модуль, сопоставляющий TCP/UDP-порты и названия
+    сервисов.
 
     Скачивает CSV-реестр IANA «Service Names and Port Numbers», извлекает
     записи для протоколов TCP и UDP и объединяет их с вручную
@@ -98,7 +125,7 @@ def create_ports_file(filename: str = "ports.py") -> None:
         description = row.get('Description', '').strip()
         if not service:
             continue
-        
+
         ports = port_range_check(row.get('Port Number', '').strip())
         if not ports:
             continue
@@ -113,7 +140,9 @@ def create_ports_file(filename: str = "ports.py") -> None:
             if description:
                 description = ' '.join(description.split()).strip()
                 if 'IANA assigned this' in description:
-                    description = description.split('IANA assigned this')[0].strip()
+                    description = (
+                        description.split('IANA assigned this')[0].strip()
+                    )
                 label += f' ({description})'
             target.setdefault(port, label)
 
@@ -127,9 +156,9 @@ def create_ports_file(filename: str = "ports.py") -> None:
             target.setdefault(port, label)
 
     content = (
-        f'TCP_PORTS: dict[int, str] = {pprint.pformat(tcp_ports, indent=4)}\n'
-        f'UDP_PORTS: dict[int, str] = {pprint.pformat(udp_ports, indent=4)}\n'
-        'PORTS_DB: dict[str, dict[int, str]] = {\n'
+        _format_ports('TCP_PORTS', tcp_ports)
+        + _format_ports('UDP_PORTS', udp_ports)
+        + 'PORTS_DB: dict[str, dict[int, str]] = {\n'
         '    "tcp": TCP_PORTS,\n'
         '    "udp": UDP_PORTS,\n'
         '}\n'
@@ -138,4 +167,6 @@ def create_ports_file(filename: str = "ports.py") -> None:
     with open(filename, 'w', encoding='utf-8') as file:
         file.write(content)
 
-create_ports_file()
+
+if __name__ == '__main__':
+    create_ports_file()

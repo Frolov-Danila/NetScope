@@ -7,6 +7,11 @@ import subprocess
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from itertools import islice
 
+from ports import PORTS_DB
+
+
+DEFAULT_PORTS = (80, 443, 445, 22, 135)
+
 
 def get_local_ip(ipv6: bool = False) -> str | None:
     """Определяет локальный IP-адрес машины.
@@ -22,7 +27,8 @@ def get_local_ip(ipv6: bool = False) -> str | None:
             локальный IPv4-адрес.
 
     Returns:
-        str | None: Локальный IP-адрес.``None`` если адрес не удалось определить (например, нет маршрута к сети).
+        str | None: Локальный IP-адрес. ``None``, если адрес не удалось
+            определить (например, нет маршрута к сети).
     """
     ipv = socket.AF_INET6 if ipv6 else socket.AF_INET
     target = '2001:4860:4860::8888' if ipv6 else '8.8.8.8'
@@ -35,9 +41,12 @@ def get_local_ip(ipv6: bool = False) -> str | None:
     return local_ip
 
 
-def get_network_range(ip: str | None = None, mask: str = '255.255.255.0') -> ipa.IPv4Network | ipa.IPv6Network:
+def get_network_range(
+    ip: str | None = None,
+    mask: str = '255.255.255.0',
+) -> ipa.IPv4Network | ipa.IPv6Network:
     """Строит диапазон сети (подсеть), содержащий заданный IP-адрес.
-    
+
     Args:
         ip (str | None): IPv4- или IPv6-адрес, на основе которого строится
             сеть. Если ``None``, локальный IP-адрес определяется через
@@ -45,17 +54,17 @@ def get_network_range(ip: str | None = None, mask: str = '255.255.255.0') -> ipa
         mask (str): Маска сети в точечно-десятичной нотации или длина
             префикса, при необходимости с ведущим слешем. По умолчанию
             ``'255.255.255.0'``.
-    
+
     Returns:
         IPv4Network | IPv6Network: Объект сети, построенный по определённому
             адресу и маске.
-    
+
     Raises:
         RuntimeError: Если ``ip`` не задан и локальный IP-адрес не удалось
             определить.
         ValueError: Если переданный IP-адрес или маска некорректны.
     """
-    target_ip = ip if ip != None else get_local_ip()
+    target_ip = ip if ip is not None else get_local_ip()
     if not target_ip:
         raise RuntimeError('Could not determine local IP address')
     mask = str(mask).lstrip('/')
@@ -86,9 +95,21 @@ def check_host(ip: str, timeout: float = 0.5) -> bool:
         system_name = platform.system().lower()
         is_ipv6 = ipa.ip_address(ip).version == 6
         if system_name == 'windows':
-            cmd = ['ping', '-6' if is_ipv6 else '-4', '-n', '1', '-w', str(int(timeout * 1000)), ip]
+            cmd = [
+                'ping',
+                '-6' if is_ipv6 else '-4',
+                '-n', '1',
+                '-w', str(int(timeout * 1000)),
+                ip,
+            ]
         else:
-            cmd = ['ping', '-6' if is_ipv6 else '-4', '-c', '1', '-W', max(1, int(timeout)), ip]
+            cmd = [
+                'ping',
+                '-6' if is_ipv6 else '-4',
+                '-c', '1',
+                '-W', max(1, int(timeout)),
+                ip,
+            ]
 
         try:
             result = subprocess.run(
@@ -103,9 +124,8 @@ def check_host(ip: str, timeout: float = 0.5) -> bool:
             pass
 
     refused_codes = {errno.ECONNREFUSED, 111, 10061}
-    test_ports = (80, 443, 445, 22, 135)
 
-    for port in test_ports:
+    for port in DEFAULT_PORTS:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sct:
             sct.settimeout(timeout)
             try:
@@ -168,7 +188,8 @@ def _create_tcp_socket(ip: str, timeout: float = 0.5) -> socket.socket:
 
     Args:
         ip (str): IPv4- или IPv6-адрес, определяющий семейство адресов сокета.
-        timeout (float): Тайм-аут операций сокета в секундах. По умолчанию ``0.5``.
+        timeout (float): Тайм-аут операций сокета в секундах.
+            По умолчанию ``0.5``.
 
     Returns:
         socket.socket: Настроенный потоковый TCP-сокет.
@@ -238,7 +259,10 @@ def scan_ports(
 
     open_ports: list[int] = []
     with ThreadPoolExecutor(max_workers=max_workers) as exec:
-        future_to_port = {exec.submit(_check_tcp_port, ip, port, timeout): port for port in ports}
+        future_to_port = {
+            exec.submit(_check_tcp_port, ip, port, timeout): port
+            for port in ports
+        }
         for future in as_completed(future_to_port):
             port = future_to_port[future]
             try:
@@ -284,3 +308,110 @@ def get_service_name(
             return socket.getservbyport(port, protocol.lower())
         except OSError:
             return 'unknown'
+
+
+def _scan_host_details(
+        ip: str,
+        ports_map: dict[str, dict[int, str]] | list[int],
+        port_workers: int,
+        timeout: float,
+) -> dict[str, object]:
+    """Собирает подробную информацию об одном узле.
+
+    Сканирует TCP-порты указанного узла с помощью :func:`scan_ports` и для
+    каждого открытого порта определяет имя соответствующего сервиса через
+    :func:`get_service_name`. Результат оформляется в виде словаря, готового
+    к использованию в итоговом отчёте сканирования.
+
+    Args:
+        ip (str): IPv4- или IPv6-адрес сканируемого узла.
+        ports_map (dict[str, dict[int, str]] | list[int]): Список портов либо
+            словарь базы портов (например, ``PORTS_DB``).
+        port_workers (int): Максимальное число потоков, одновременно
+            проверяющих порты.
+        timeout (float): Тайм-аут установления соединения для каждого порта
+            в секундах.
+
+    Returns:
+        dict[str, object]: Словарь с ключами ``'ip'`` (адрес узла),
+            ``'status'`` (строка ``'online'``) и ``'open_ports'`` (список
+            словарей с ключами ``'port'``, ``'protocol'`` и ``'service'``).
+    """
+    open_ports = scan_ports(
+        ip, ports_map, max_workers=port_workers, timeout=timeout,
+    )
+    service_names = [
+        {
+            'port': port,
+            'protocol': 'tcp',
+            'service': get_service_name(port, ports_map),
+        }
+        for port in open_ports
+    ]
+    return {
+        'ip': ip,
+        'status': 'online',
+        'open_ports': service_names,
+    }
+
+
+def get_scan_result(
+        ip: str | None = None,
+        mask: str | int = 24,
+        ports: dict[str, dict[int, str]] = PORTS_DB,
+        host_workers: int = 50,
+        port_workers: int = 50,
+        timeout: float = 0.5,
+) -> list[dict[str, object]]:
+    """Выполняет полное сканирование сети и возвращает сведения об узлах.
+
+    Строит диапазон сети по заданным адресу и маске с помощью
+    :func:`get_network_range`, находит активные узлы через :func:`scan_hosts`,
+    а затем параллельно собирает подробности о каждом из них с помощью
+    :func:`_scan_host_details`. Итоговый список сортируется по возрастанию
+    IP-адреса.
+
+    Args:
+        ip (str | None): IPv4- или IPv6-адрес, на основе которого строится
+            сеть. Если ``None``, используется локальный IP-адрес. По умолчанию
+            ``None``.
+        mask (str | int): Маска сети в точечно-десятичной нотации или длина
+            префикса. По умолчанию ``24``.
+        ports (dict[str, dict[int, str]]): База портов для сканирования
+            (например, ``PORTS_DB``). По умолчанию ``PORTS_DB``.
+        host_workers (int): Максимальное число потоков, одновременно
+            проверяющих узлы. По умолчанию ``50``.
+        port_workers (int): Максимальное число потоков, одновременно
+            проверяющих порты каждого узла. По умолчанию ``50``.
+        timeout (float): Тайм-аут установления соединения для каждого порта
+            в секундах. По умолчанию ``0.5``.
+
+    Returns:
+        list[dict[str, object]]: Список словарей с информацией об активных
+            узлах (см. :func:`_scan_host_details`), отсортированный по
+            возрастанию IP-адреса. Пустой список, если сеть определить не
+            удалось или активных узлов не найдено.
+    """
+    network = get_network_range(ip, mask)
+    if network is None:
+        return []
+
+    active_hosts = scan_hosts(network, max_workers=host_workers)
+
+    hosts_data: list[dict[str, object]] = []
+    if active_hosts:
+        parallel_hosts = min(len(active_hosts), 10)
+        with ThreadPoolExecutor(max_workers=parallel_hosts) as exec:
+            futures = {
+                exec.submit(
+                    _scan_host_details, host_ip, ports, port_workers, timeout,
+                ): host_ip
+                for host_ip in active_hosts
+            }
+            for future in as_completed(futures):
+                try:
+                    hosts_data.append(future.result())
+                except Exception:
+                    continue
+    hosts_data.sort(key=lambda item: ipa.ip_address(str(item['ip'])))
+    return hosts_data
