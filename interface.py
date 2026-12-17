@@ -1,3 +1,4 @@
+import argparse
 import csv
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
@@ -60,26 +61,36 @@ def export_results(data, filename=None):
         show_error(str(error))
 
 
-def create_main_window():
+def create_main_window(background=None):
     """Создаёт и возвращает главное окно NetScope типа ``tk.Tk``.
 
-    Задаёт начальный размер окна 1170 × 550 пикселей и размещает справа
-    панель с изображением из файла ``background.png`` рядом с модулем.
+    Задаёт начальный размер окна 1170 × 550 пикселей. Справа размещает
+    изображение по пути ``background``. По умолчанию загружает файл
+    ``background.png`` из папки модуля.
     Ссылка на изображение хранится в ``window.rebecca``, чтобы Python
     не удалил его после выхода из функции.
 
     Вкладки добавляет функция ``run_app``. Она же запускает цикл событий.
-    Если Tk не может загрузить изображение, возникает ``tk.TclError``.
+    При ошибке загрузки показывает сообщение и возвращает окно без фона.
     """
     window = tk.Tk()
     window.title("NetScope")
     window.geometry("1170x550")
 
+    if background is None:
+        background = Path(__file__).with_name("background.png")
+    path = Path(background).as_posix()
+    try:
+        window.rebecca = tk.PhotoImage(master=window, file=path)
+    except tk.TclError as error:
+        show_error(
+            f"Не удалось загрузить изображение «{path}».\n"
+            f"NetScope продолжит работу без фона.\n{error}",
+        )
+        return window
+
     panel = tk.Frame(window, width=350, bg="#101e39")
     panel.pack(side="right", fill="y")
-
-    path = Path(__file__).with_name("background.png")
-    window.rebecca = tk.PhotoImage(file=str(path))
     picture = tk.Label(panel, image=window.rebecca, bd=0)
     picture.place(relx=1, rely=0.5, anchor="e")
     return window
@@ -193,8 +204,10 @@ def create_scanner_tab(notebook):
     """
     tab = ttk.Frame(notebook, padding=12)
     notebook.add(tab, text="Сканирование сети")
-    fields = [("host", "IP-адрес узла"), ("network", "Подсеть (например: 10.0.32.0/24)"),
-              ("ports", "TCP-порты (например: 53, 80, 443)"), ]
+    fields = [
+        ("host", "IP-адрес узла"), ("network", "Подсеть (например: 10.0.32.0/24)"),
+        ("ports", "TCP-порты (например: 53, 80, 443)"),
+    ]
     for name, label in fields:
         ttk.Label(tab, text=label).pack(anchor="w")  # w - типо west якорь
         ttk.Entry(tab, name=name).pack(fill="x", pady=(0, 10))
@@ -237,7 +250,7 @@ def create_scanner_tab(notebook):
             return
         messagebox.showinfo(
             "Параметры сканирования",
-            f"IP: {host}\nПодсеть: {network}\nПорты: {ports}"
+            f"IP: {host}\nПодсеть: {network}\nПорты: {ports}",
         )
 
     controls = ttk.Frame(tab)
@@ -347,7 +360,12 @@ def create_analyzer_tab(notebook):
     ttk.Entry(tab, name="interface").pack(fill="x", pady=(0, 10))
     ttk.Label(tab, text="Фильтр по протоколу").pack(anchor="w")
 
-    protocol = ttk.Combobox(tab, name="protocol", values=["Все", "TCP", "UDP", "ICMP"], state="readonly")
+    protocol = ttk.Combobox(
+        tab,
+        name="protocol",
+        values=["Все", "TCP", "UDP", "ICMP"],
+        state="readonly",
+    )
     protocol.current(0)
     protocol.pack(anchor="w", pady=(0, 10))
 
@@ -389,10 +407,20 @@ def create_analyzer_tab(notebook):
     controls = ttk.Frame(tab, name="controls")
     controls.pack(anchor="w")
 
-    tab.start_button = ttk.Button(controls, name="start", text="Начать захват", state="disabled")
+    tab.start_button = ttk.Button(
+        controls,
+        name="start",
+        text="Начать захват",
+        state="disabled",
+    )
     tab.start_button.pack(side="left")
 
-    tab.stop_button = ttk.Button(controls, name="stop", text="Остановить", state="disabled")
+    tab.stop_button = ttk.Button(
+        controls,
+        name="stop",
+        text="Остановить",
+        state="disabled",
+    )
     tab.stop_button.pack(side="left", padx=10)
 
     status = ttk.Label(controls, text="Захват не подключён")
@@ -450,7 +478,8 @@ def create_analyzer_tab(notebook):
                 packet["src"],
                 packet["dst"],
                 packet["protocol"],
-                packet["size"],)
+                packet["size"],
+            )
             table.insert("", "end", values=values)
 
     tab.display_packets = display_packets
@@ -475,7 +504,9 @@ def create_analyzer_tab(notebook):
 
     tab.update_statistics = update_statistics
     update_statistics({})
-    ttk.Button(tab, text="Сохранить CSV", command=lambda: export_results(table)).pack(anchor="w")
+    ttk.Button(tab, text="Сохранить CSV", command=lambda: export_results(table)).pack(
+        anchor="w",
+    )
     return tab
 
 
@@ -489,7 +520,15 @@ def run_app():
     Выполнение вызывающего кода продолжается после выхода из цикла,
     обычно при закрытии главного окна. Функция возвращает ``None``.
     """
-    window = create_main_window()
+    parser = argparse.ArgumentParser(description="NetScope")
+    parser.add_argument(
+        "--background",
+        type=Path,
+        metavar="PATH",
+        help="Путь к фоновой картинке (по умолчанию background.png)",
+    )
+    args = parser.parse_args()
+    window = create_main_window(args.background)
     notebook = ttk.Notebook(window)
     notebook.pack(fill="both", expand=True)
     create_scanner_tab(notebook)

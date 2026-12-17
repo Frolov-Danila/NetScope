@@ -1,9 +1,52 @@
 import unittest
 from pathlib import Path
+from shutil import copyfile
 from tempfile import TemporaryDirectory
 from tkinter import Tk, ttk
 from unittest.mock import patch
-from interface import valid_ports, create_analyzer_tab, create_scan_table, export_results
+
+from interface import (
+    create_analyzer_tab,
+    create_main_window,
+    create_scan_table,
+    export_results,
+    valid_ports,
+)
+
+
+class TestBackground(unittest.TestCase):
+    def test_default_background(self):
+        """Проверяет загрузку стандартного фона из папки проекта."""
+        with patch("interface.show_error") as error:
+            window = create_main_window()
+        self.addCleanup(window.destroy)
+        error.assert_not_called()
+        expected = Path(__file__).with_name("background.png")
+        self.assertEqual(Path(window.rebecca["file"]), expected)
+
+    def test_custom_background(self):
+        """Проверяет выбор файла с пробелами и кириллицей в имени."""
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "мой фон.png"
+            copyfile(Path(__file__).with_name("background.png"), path)
+            with patch("interface.show_error") as error:
+                window = create_main_window(path)
+            self.addCleanup(window.destroy)
+            error.assert_not_called()
+            self.assertEqual(Path(window.rebecca["file"]), path)
+
+    def test_missing_background(self):
+        """Проверяет, что без картинки окно остаётся доступным."""
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "missing.png"
+            with patch("interface.show_error") as error:
+                window = create_main_window(path)
+            self.addCleanup(window.destroy)
+            error.assert_called_once()
+            self.assertIn(path.as_posix(), error.call_args.args[0])
+            self.assertTrue(window.winfo_exists())
+
+
 class TestPorts(unittest.TestCase):
     def test_correct_port(self):
         """Проверяет, что ``valid_ports`` принимает одиночный номер порта.
