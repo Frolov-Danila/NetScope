@@ -975,7 +975,7 @@ def create_scanner_tab(
                     rows.append((ip, port_label, state, service))
         except KeyError as error:
             show_error(f"В результатах сканирования нет поля {error}.")
-        except OSError as error:
+        except (OSError, RuntimeError) as error:
             show_error(f"Ошибка чтения результатов сканирования. {error}")
         except TypeError:
             show_error("Неверный формат результатов сканирования.")
@@ -1244,7 +1244,7 @@ def create_analyzer_tab(notebook, output_path=None):
                 batch[protocol] += 1
         except KeyError as error:
             show_error(f"В пакете №{len(rows) + 1} нет поля {error}.")
-        except OSError as error:
+        except (OSError, RuntimeError) as error:
             show_error(f"Не удалось прочитать пакеты. {error}")
         except TypeError:
             show_error("Ожидался пакет или последовательность пакетов.")

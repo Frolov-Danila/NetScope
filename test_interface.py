@@ -69,20 +69,22 @@ def delayed_scan(started, **_options):
     return []
 
 
-def interrupted_stream(*items):
+def interrupted_stream(*items, error_type=OSError):
     """Имитирует обрыв при чтении результатов из модуля.
 
     Args:
         *items: Записи, которые модуль успел передать до сбоя.
+        error_type: Класс исключения, которое возникнет при чтении.
 
     Yields:
         dict: Очередной узел или пакет.
 
     Raises:
-        OSError: Следующую запись получить не удалось.
+        OSError: Прервалась связь с модулем.
+        RuntimeError: Модуль завершил работу с ошибкой.
     """
     yield from items
-    raise OSError("Связь с модулем потеряна")
+    raise error_type("Связь с модулем потеряна")
 
 
 class GuiTestCase(unittest.TestCase):
@@ -1199,7 +1201,7 @@ class TestScanResults(GuiTestCase):
         values = self.table.item(rows[0], "values")
         self.assertTrue(log)
         with patch("interface.show_error") as error:
-            self.tab.display_scan_results(results)
+            self.assertFalse(self.tab.display_scan_results(results))
         error.assert_called_once()
         if message:
             self.assertIn(message, error.call_args.args[0])
@@ -1230,6 +1232,13 @@ class TestScanResults(GuiTestCase):
                 self.assert_scan_rejected(
                     interrupted_stream(*items), "Связь с модулем потеряна"
                 )
+
+    def test_scan_runtime_error(self):
+        """Сбой сканера не заменяет прежние результаты неполными."""
+        other = {**self.host, "ip": "10.0.32.2"}
+        results = interrupted_stream(other, error_type=RuntimeError)
+        self.assert_scan_rejected(results, "Связь с модулем потеряна")
+        self.assertTrue(self.tab.display_scan_results(other))
 
     def test_invalid_scan_results(self):
         """Ошибочные данные не затирают результаты сканирования."""
@@ -1423,6 +1432,17 @@ class TestAnalyzerResults(GuiTestCase):
                 self.assert_invalid_packets(
                     interrupted_stream(*items), "Связь с модулем потеряна"
                 )
+
+        self.tab.display_packets(self.packet)
+        self.assertEqual(len(self.table.get_children()), 2)
+        self.assertEqual(self.stats["text"], "Всего пакетов: 2 | TCP: 2")
+
+    def test_packet_runtime_error(self):
+        """Пакет из прерванной группы не попадает в таблицу и сводку."""
+        self.tab.display_packets(self.packet)
+        udp = {**self.packet, "protocol": "UDP"}
+        packets = interrupted_stream(udp, error_type=RuntimeError)
+        self.assert_invalid_packets(packets, "Связь с модулем потеряна")
 
         self.tab.display_packets(self.packet)
         self.assertEqual(len(self.table.get_children()), 2)
