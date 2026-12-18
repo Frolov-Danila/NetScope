@@ -17,6 +17,8 @@ from typing import TypedDict
 
 from PIL import Image, ImageOps, ImageTk
 
+from scan_adapter import MAX_PORTS, parse_ports, scan_from_form
+
 
 ScanTask = Callable[[dict[str, str], Event], list[dict]]
 
@@ -156,7 +158,7 @@ class _ScannerTab(_ActivityTab):
             status = "Ошибка"
             show_error(f"Ошибка выполнения задачи. {result}")
         elif self.display_scan_results(result):
-            status = "Завершено"
+            status = "Завершено" if result else "Доступных узлов не найдено"
         else:
             status = "Ошибка данных"
         # Во время показа ошибки пользователь мог закрыть окно.
@@ -744,24 +746,12 @@ def valid_ports(ports):
         bool: ``True``, если каждый номер состоит из 1–5 цифр и лежит в
             пределах от 1 до 65535. Пустая строка, пропуск номера и
             диапазон вида ``90-80`` дают ``False``. Границы диапазона
-            включаются. Пробелы вокруг чисел допустимы.
+            включаются. Число разных портов ограничено MAX_PORTS.
     """
-    for item in ports.split(","):
-        parts = item.split("-")
-        if len(parts) > 2:
-            return False
-
-        for part in parts:
-            number = part.strip()
-            if not number.isdecimal() or len(number) > 5:
-                return False
-
-        start = int(parts[0])
-        end = int(parts[-1])
-        if not 1 <= start <= end <= 65535:
-            return False
-
-    return True
+    try:
+        return bool(parse_ports(ports))
+    except ValueError:
+        return False
 
 
 def _validate_ip(address):
@@ -815,10 +805,7 @@ def _validate_scan_input(host, network, ports):
             raise ValueError(
                 "Проверь адрес сети и маску. Пример: 10.0.32.0/24"
             ) from error
-    if ports and not valid_ports(ports):
-        raise ValueError(
-            "Проверь порты и диапазоны от 1 до 65535. Пример: 80, 443-445"
-        )
+    parse_ports(ports)
 
 
 def create_scanner_tab(
@@ -848,9 +835,9 @@ def create_scanner_tab(
     tab = _ScannerTab(notebook, padding=12)
     notebook.add(tab, text="Сканирование сети")
     fields = [
-        ("host", "IP-адрес узла"),
-        ("network", "Подсеть (например: 10.0.32.0/24)"),
-        ("ports", "TCP-порты (например: 53, 80, 443)"),
+        ("host", "IP-адрес одного узла"),
+        ("network", "Локальная подсеть (например, 10.0.32.0/24)"),
+        ("ports", f"TCP-порты (до {MAX_PORTS}, например 53, 80, 443-445)"),
     ]
     entries: dict[str, ttk.Entry] = {}
     for name, label in fields:
@@ -900,7 +887,7 @@ def create_scanner_tab(
     )
     tab.stop_button.pack(side="left", padx=6)
 
-    status = "Готово к сканированию"
+    status = "Без списка портов проверяется только доступность узлов."
     if task is None:
         status = "Сканер не подключён. Доступны проверка ввода и демо."
     tab.status_label = ttk.Label(tab, text=status)
@@ -940,8 +927,9 @@ def create_scanner_tab(
                 ``ip``, непустое состояние ``status`` и список или
                 кортеж ``open_ports``. Запись порта содержит номер
                 ``port``, протокол ``protocol`` и необязательное
-                название службы ``service``. Пустой список узлов очищает
-                таблицу и журнал.
+                название службы ``service``. При ``ports_checked=False``
+                проверялась только доступность узла. Пустой список
+                узлов очищает таблицу и журнал.
 
         Returns:
             bool: Возвращает ``True`` после обновления. При ошибке
@@ -966,9 +954,10 @@ def create_scanner_tab(
                 if not isinstance(ports, (list, tuple)):
                     raise TypeError("Ожидался список портов")
 
-                messages.append(
-                    f"{ip} — {state}. Открытых портов: {len(ports)}"
-                )
+                summary = f"Открытых портов: {len(ports)}"
+                if host.get("ports_checked") is False:
+                    summary = "Порты не проверялись"
+                messages.append(f"{ip} — {state}. {summary}")
                 if not ports:
                     rows.append((ip, "—", state, "—"))
 
@@ -982,7 +971,7 @@ def create_scanner_tab(
                     if not isinstance(protocol, str) or not protocol.strip():
                         raise ValueError(f"Не указан протокол у узла {ip}.")
                     service = port.get("service") or "—"
-                    port_label = f"{number}/{protocol}"
+                    port_label = f"{number}/{protocol.upper()}"
                     rows.append((ip, port_label, state, service))
         except KeyError as error:
             show_error(f"В результатах сканирования нет поля {error}.")
@@ -1328,15 +1317,16 @@ def create_analyzer_tab(notebook, output_path=None):
     return tab
 
 
-def run_app(*, task: ScanTask | None = None):
+def run_app(*, task: ScanTask | None = scan_from_form):
     """Создаёт обе вкладки и запускает цикл событий Tkinter.
 
     Аргумент ``--background`` задаёт путь к фону. Путь из ``--output``
     используется на обеих вкладках при нажатии «Сохранить CSV».
+    Аргумент ``--demo`` отключает сетевые операции.
 
     Args:
-        task: Фоновая функция вкладки сканера. Если её нет, доступны
-            проверка формы и демонстрация без сети.
+        task: Фоновая функция вкладки сканера. По умолчанию вызывается
+            модуль scanner. При None доступна демонстрация без сети.
 
     Returns:
         None: Управление возвращается после закрытия окна.
@@ -1346,6 +1336,9 @@ def run_app(*, task: ScanTask | None = None):
             командной строки и 1 при сбое запуска Tk.
     """
     parser = argparse.ArgumentParser(description="NetScope")
+    parser.add_argument(
+        "--demo", action="store_true", help="Демонстрация без сети",
+    )
     parser.add_argument(
         "--background",
         type=Path,
@@ -1363,7 +1356,9 @@ def run_app(*, task: ScanTask | None = None):
         window = create_main_window(args.background)
         notebook = ttk.Notebook(window)
         notebook.pack(fill="both", expand=True)
-        create_scanner_tab(notebook, output_path=args.output, task=task)
+        create_scanner_tab(
+            notebook, output_path=args.output, task=None if args.demo else task
+        )
         create_analyzer_tab(notebook, output_path=args.output)
         window.mainloop()
     except tk.TclError as error:

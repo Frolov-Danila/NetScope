@@ -1,6 +1,8 @@
 import csv
+import multiprocessing
 import unittest
 from datetime import datetime
+from functools import partial
 from io import StringIO
 from pathlib import Path
 from shutil import copyfile
@@ -27,6 +29,44 @@ from interface import (
     show_error,
     valid_ports,
 )
+from scan_adapter import (
+    MAX_PORTS,
+    _collect_results,
+    _scan_options,
+    parse_ports,
+    scan_from_form,
+)
+
+
+def offline_scan(**options):
+    """Запускает код сканера в дочернем процессе без сетевых операций.
+
+    Args:
+        **options: Параметры, которые были собраны из формы.
+
+    Returns:
+        list[dict]: Результаты для учебного узла с одной службой.
+    """
+    with (
+        patch("scanner.check_host", return_value=True),
+        patch("scanner._check_tcp_port", side_effect=lambda ip, p, t: p == 80),
+    ):
+        return _collect_results(**options)
+
+
+def delayed_scan(started, **_options):
+    """Сообщает о запуске и ждёт отмены без обращения к сети.
+
+    Args:
+        started: Межпроцессное событие начала работы.
+        **_options: Параметры формы, которые не влияют на ожидание.
+
+    Returns:
+        list: Пустой ответ, если остановка не сработала.
+    """
+    started.set()
+    sleep(8)
+    return []
 
 
 def interrupted_stream(*items):
@@ -133,6 +173,9 @@ class TestBackground(GuiTestCase):
         """Обе вкладки готовы до начала обработки событий."""
         with (
             patch("sys.argv", ["main.py"]),
+            patch(
+                "interface.create_scanner_tab", wraps=create_scanner_tab
+            ) as build,
             patch("tkinter.Misc.mainloop", autospec=True) as loop,
             patch("interface.show_error") as error,
         ):
@@ -145,6 +188,19 @@ class TestBackground(GuiTestCase):
             if isinstance(widget, ttk.Notebook)
         )
         self.assertEqual(len(tabs.tabs()), 2)
+        build.assert_called_once_with(
+            tabs, output_path=None, task=scan_from_form
+        )
+
+    def test_demo_argument(self):
+        """С ключом --demo приложение не передаёт задачу сканеру."""
+        with (
+            patch("sys.argv", ["main.py", "--demo"]),
+            patch("tkinter.Misc.mainloop"),
+            patch("interface.create_scanner_tab") as create_tab,
+        ):
+            run_app()
+        self.assertIsNone(create_tab.call_args.kwargs["task"])
 
     def test_widget_startup_errors(self):
         """При сбое виджета программа выходит до запуска цикла Tk.
@@ -643,6 +699,98 @@ class TestScannerWidgets(GuiTestCase):
             create_output_box(tab)
 
 
+class TestScanAdapter(unittest.TestCase):
+    """Проверяет параметры сканера и управление процессом."""
+
+    def test_single_host(self):
+        """Сеть не расширяет одиночный запрос до всей подсети."""
+        for host, network, mask in (
+            ("10.0.32.2", "10.0.32.0/24", 32),
+            ("127.0.0.1", "", 32),
+            ("::1", "", 128),
+        ):
+            with self.subTest(host=host):
+                options = _scan_options({
+                    "host": host, "network": network, "ports": "",
+                })
+                self.assertEqual(options["ip"], host)
+                self.assertEqual(options["mask"], mask)
+                self.assertEqual(options["ports"], {"tcp": {}})
+
+    def test_network_and_ports(self):
+        """Передаются указанные сеть и службы без повторных портов."""
+        options = _scan_options({
+            "host": "", "network": "10.0.32.0/24", "ports": "80, 80, 443-445",
+        })
+        self.assertEqual(options["ip"], "10.0.32.0")
+        self.assertEqual(options["mask"], 24)
+        services = options["ports"]["tcp"]
+        self.assertEqual(set(services), {80, 443, 444, 445})
+        self.assertTrue(services[80].startswith("http"))
+        self.assertEqual(parse_ports(" 80 - 82, 81 "), {80, 81, 82})
+
+    def test_invalid_options(self):
+        """Неверные параметры отклоняются до создания процесса."""
+        for host, network, ports in (
+            ("", "", ""),
+            ("10.0.32.2", "192.168.32.0/24", "80"),
+            ("", "10.0.32.0/20", ""),
+            ("", "10.0.32.5/24", ""),
+            ("", "0.0.0.0/0", "80"),
+            ("::1", "", "2-1"),
+            ("::1", "", f"1-{MAX_PORTS + 1}"),
+        ):
+            with self.subTest(host=host, network=network, ports=ports):
+                params = {"host": host, "network": network, "ports": ports}
+                with patch("scan_adapter.multiprocessing.get_context") as ctx:
+                    with self.assertRaises(ValueError):
+                        scan_from_form(params, Event())
+                    ctx.assert_not_called()
+
+    def test_no_ports_requested(self):
+        """Проверка доступности не запускает весь справочник служб."""
+        params = {"host": "127.0.0.1", "network": "", "ports": ""}
+        host, = scan_from_form(params, Event())
+        self.assertFalse(host["ports_checked"])
+        self.assertEqual(host["open_ports"], [])
+
+    def test_local_ports_without_ping(self):
+        """Для своего компьютера хватает локальной проверки портов."""
+        ports = {"tcp": {80: "http", 443: "https"}}
+        with (
+            patch("scanner.scan_ports", return_value=[80]) as check,
+            patch("scanner.get_scan_result") as network,
+        ):
+            host, = _collect_results("::1", 128, ports)
+        network.assert_not_called()
+        check.assert_called_once_with("::1", ports)
+        self.assertEqual(host["status"], "Локальный")
+        self.assertEqual(host["open_ports"][0]["service"], "http")
+
+    def test_network_module_contract(self):
+        """Сканер получает маску и словарь TCP-служб из формы."""
+        params = {"host": "", "network": "10.0.32.0/30", "ports": "80"}
+        options = _scan_options(params)
+        with patch("scanner.get_scan_result", return_value=[]) as scan:
+            self.assertEqual(_collect_results(**options), [])
+        scan.assert_called_once_with(**options)
+
+    def test_child_error(self):
+        """Ошибка внутри процесса передаётся рабочему потоку."""
+        params = {"host": "::1", "network": "", "ports": ""}
+        with patch("scan_adapter._collect_results", dict):
+            with self.assertRaisesRegex(RuntimeError, "список узлов"):
+                scan_from_form(params, Event())
+
+    def test_cancel_before_start(self):
+        """Отмена до запуска не создаёт дочерний процесс."""
+        stop = Event()
+        stop.set()
+        with patch("scan_adapter.multiprocessing.get_context") as ctx:
+            self.assertEqual(scan_from_form({}, stop), [])
+        ctx.assert_not_called()
+
+
 class TestScannerTask(GuiTestCase):
     """Проверяет фоновую работу вкладки без обращения к сети.
 
@@ -680,7 +828,7 @@ class TestScannerTask(GuiTestCase):
         """
         if tab is None:
             tab = self.tab
-        deadline = monotonic() + 3
+        deadline = monotonic() + 5
         while tab.stop_event is not None:
             if monotonic() > deadline:
                 self.fail("Вкладка не вернулась в состояние ожидания")
@@ -727,6 +875,45 @@ class TestScannerTask(GuiTestCase):
         row, = self.table.get_children()
         self.assertEqual(self.table.item(row, "values")[0], "10.0.32.1")
         self.assertEqual(self.tab.status_label["text"], "Завершено")
+
+    def test_scanner_to_csv(self):
+        """Проверяет путь от кнопки запуска до строки в CSV."""
+        with TemporaryDirectory() as folder:
+            target = Path(folder) / "результат.csv"
+            tab = create_scanner_tab(
+                ttk.Notebook(self.window), target, task=scan_from_form
+            )
+            for name, value in (("host", "10.0.32.1"), ("ports", "80,443")):
+                field = tab.children[name]
+                self.assertIsInstance(field, ttk.Entry)
+                field.insert(0, value)
+            with patch("scan_adapter._collect_results", offline_scan):
+                tab.start_button.invoke()
+                self.wait_for_finish(tab)
+            self.error.assert_not_called()
+            tab.save_button.invoke()
+            with target.open(encoding="utf-8-sig", newline="") as stream:
+                _, row = csv.reader(stream, delimiter=";")
+            self.assertEqual(row[:3], ["10.0.32.1", "80/TCP", "online"])
+            self.assertTrue(row[3].startswith("http"))
+
+    def test_stop_running_process(self):
+        """Остановка завершает уже запущенный процесс сканера."""
+        started = multiprocessing.get_context("spawn").Event()
+        tab = create_scanner_tab(
+            ttk.Notebook(self.window), task=scan_from_form
+        )
+        field = tab.children["host"]
+        self.assertIsInstance(field, ttk.Entry)
+        field.insert(0, "127.0.0.1")
+        slow_task = partial(delayed_scan, started)
+        with patch("scan_adapter._collect_results", slow_task):
+            tab.start_button.invoke()
+            self.assertTrue(started.wait(5))
+            tab.stop_button.invoke()
+            self.wait_for_finish(tab)
+        self.assertEqual(tab.status_label["text"], "Остановлено")
+        self.error.assert_not_called()
 
     def test_stop_and_restart(self):
         """Отмена отклоняет поздний ответ и допускает новый запуск."""
@@ -802,7 +989,9 @@ class TestScannerTask(GuiTestCase):
         self.tab.start_button.invoke()
         self.wait_for_finish()
         self.error.assert_not_called()
-        self.assertEqual(self.tab.status_label["text"], "Завершено")
+        self.assertEqual(
+            self.tab.status_label["text"], "Доступных узлов не найдено"
+        )
 
     def test_thread_start_error(self):
         """Сбой запуска снимает таймер и разблокирует форму."""
@@ -983,6 +1172,14 @@ class TestScanResults(GuiTestCase):
                 "10.0.32.2 — up. Открытых портов: 1",
                 "10.0.32.1 — up. Открытых портов: 0",
             ],
+        )
+
+    def test_reachability_only(self):
+        """Журнал отмечает пропуск проверки портов."""
+        self.tab.display_scan_results({**self.host, "ports_checked": False})
+        self.assertEqual(
+            self.output.get("1.0", "end-1c"),
+            "10.0.32.1 — up. Порты не проверялись\n",
         )
 
     def assert_scan_rejected(self, results: Any, message: str = ""):
