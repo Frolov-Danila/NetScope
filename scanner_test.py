@@ -96,9 +96,9 @@ class CheckHostTests(unittest.TestCase):
     def _tcp_socket(connect_result=None, side_effect=None):
         sock = MagicMock()
         if side_effect is not None:
-            sock.connect.side_effect = side_effect
+            sock.connect_ex.side_effect = side_effect
         else:
-            sock.connect.return_value = connect_result
+            sock.connect_ex.return_value = connect_result
         ctx = MagicMock()
         ctx.__enter__.return_value = sock
         return ctx

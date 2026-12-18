@@ -129,7 +129,7 @@ def check_host(ip: str, timeout: float = 0.5) -> bool:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sct:
             sct.settimeout(timeout)
             try:
-                code = sct.connect((ip, port))
+                code = sct.connect_ex((ip, port))
                 if code == 0 or code in refused_codes:
                     return True
             except OSError:
