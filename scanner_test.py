@@ -116,6 +116,7 @@ class CheckHostTests(unittest.TestCase):
     def test_ping_failure_falls_back_to_tcp_success(self):
         ctx = self._tcp_socket(connect_result=0)
         with patch('scanner.shutil.which', return_value='ping'), \
+                patch('scanner.platform.system', return_value='Windows'), \
                 patch('scanner.subprocess.run') as mock_run, \
                 patch('scanner.socket.socket', return_value=ctx):
             mock_run.return_value = MagicMock(returncode=1)
