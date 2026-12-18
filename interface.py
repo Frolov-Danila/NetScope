@@ -3,11 +3,40 @@ import csv
 import ipaddress
 import sys
 import tkinter as tk
-from collections.abc import Callable, Mapping
+from collections import Counter
+from collections.abc import Callable, Iterable, Mapping
 from contextlib import suppress
+from datetime import datetime
 from pathlib import Path
+from queue import Empty, SimpleQueue
 from tempfile import TemporaryDirectory
+from threading import Event, Thread
 from tkinter import filedialog, messagebox, ttk
+from typing import TypedDict
+
+from PIL import Image, ImageOps, ImageTk
+
+
+ScanTask = Callable[[dict[str, str], Event], list[dict]]
+
+
+class TrafficPacket(TypedDict):
+    """Данные одного пакета, которые анализатор передаёт интерфейсу.
+
+    Attributes:
+        time: Время получения пакета в виде объекта ``datetime`` или
+            строки формата ``ДД.ММ.ГГГГ ЧЧ:ММ``.
+        protocol: Название протокола, например ``TCP``.
+        src: Адрес отправителя.
+        dst: Адрес получателя.
+        size: Размер пакета в байтах, целое число от нуля.
+    """
+
+    time: datetime | str
+    protocol: str
+    src: str
+    dst: str
+    size: int
 
 
 class _ActivityTab(ttk.Frame):
@@ -18,12 +47,14 @@ class _ActivityTab(ttk.Frame):
         stop_button: Остановка текущей операции.
         status_label: Текущее состояние вкладки.
         save_button: Сохранение строк таблицы в CSV.
+        locked_controls: Виджеты, недоступные до завершения операции.
     """
 
     start_button: ttk.Button
     stop_button: ttk.Button
     status_label: ttk.Label
     save_button: ttk.Button
+    locked_controls: tuple[ttk.Widget, ...] = ()
 
 
 class _ScannerTab(_ActivityTab):
@@ -32,28 +63,148 @@ class _ScannerTab(_ActivityTab):
     Attributes:
         set_scan_active: Переключает кнопки и статус сканирования.
         display_scan_results: Заменяет данные в таблице и журнале по
-            результатам одного или нескольких узлов.
+            результатам одного или нескольких узлов. Возвращает
+            ``True``, если обновление прошло успешно.
+        stop_event: Сигнал отмены или ``None``, если задачи нет.
+        poll_id: Идентификатор отложенной проверки результата в Tk.
     """
 
     set_scan_active: Callable[[bool], None]
-    display_scan_results: Callable[[object], None]
+    display_scan_results: Callable[[dict | Iterable[dict]], bool]
+    stop_event: Event | None = None
+    poll_id: str | None = None
+
+    def start_task(self, task: ScanTask, params: dict[str, str]) -> None:
+        """Запускает одну задачу и оставляет обработку событий в Tk.
+
+        Args:
+            task: Функция, получающая параметры формы и сигнал отмены.
+            params: Значения полей на момент запуска.
+
+        Returns:
+            None: Повторный запуск до завершения задачи игнорируется.
+        """
+        if self.stop_event is not None:
+            return
+        status = "Выполняется…"
+        if task is _demo_results:
+            status = "Выполняется… Демо без сети, 5 секунд."
+        if not _set_activity(self, True, status, ""):
+            return
+
+        stop = Event()
+        self.stop_event = stop
+        replies = SimpleQueue()
+        try:
+            self.poll_id = self.after(40, self._poll, replies)
+            worker = Thread(
+                target=_run_task,
+                args=(task, params.copy(), stop, replies),
+                daemon=True,
+            )
+            worker.start()
+        except (RuntimeError, OSError, tk.TclError) as error:
+            self._cancel_poll()
+            self.stop_event = None
+            _set_activity(self, False, "", "Ошибка запуска")
+            show_error(f"Не удалось запустить задачу. {error}")
+
+    def request_stop(self) -> None:
+        """Просит задачу завершиться и блокирует повторную остановку.
+
+        Returns:
+            None: Запуск станет доступен после ответа рабочего потока.
+        """
+        if self.stop_event is None or self.stop_event.is_set():
+            return
+        self.stop_event.set()
+        try:
+            self.stop_button.config(state="disabled")
+            self.status_label.config(text="Останавливается…")
+        except tk.TclError as error:
+            show_error(str(error))
+
+    def _poll(self, replies: SimpleQueue) -> None:
+        """Проверяет ответ без ожидания и обновляет виджеты в потоке Tk.
+
+        Args:
+            replies: Очередь одной задачи с результатом или исключением.
+
+        Returns:
+            None: После отмены ответ отбрасывается, прежние строки
+                остаются в таблице.
+        """
+        self.poll_id = None
+        if self.stop_event is None:
+            return
+        try:
+            result = replies.get_nowait()
+        except Empty:
+            try:
+                self.poll_id = self.after(40, self._poll, replies)
+            except tk.TclError as error:
+                self.stop_event.set()
+                self.stop_event = None
+                _set_activity(self, False, "", "Ошибка")
+                show_error(f"Не удалось получить ответ задачи. {error}")
+            return
+
+        if self.stop_event.is_set():
+            status = "Остановлено"
+        elif isinstance(result, Exception):
+            status = "Ошибка"
+            show_error(f"Ошибка выполнения задачи. {result}")
+        elif self.display_scan_results(result):
+            status = "Завершено"
+        else:
+            status = "Ошибка данных"
+        # Во время показа ошибки пользователь мог закрыть окно.
+        if self.stop_event is not None:
+            self.stop_event = None
+            _set_activity(self, False, "", status)
+
+    def _cancel_poll(self) -> None:
+        """Снимает отложенный вызов при закрытии или ошибке запуска.
+
+        Returns:
+            None: Повторный вызов безопасен.
+        """
+        if self.poll_id is not None:
+            with suppress(tk.TclError):
+                self.after_cancel(self.poll_id)
+            self.poll_id = None
+
+    def destroy(self) -> None:
+        """Останавливает обновления перед уничтожением вкладки.
+
+        Returns:
+            None: Окно закрывается без ожидания рабочего потока.
+        """
+        if self.stop_event is not None:
+            self.stop_event.set()
+            self.stop_event = None
+        self._cancel_poll()
+        super().destroy()
 
 
 class _AnalyzerTab(_ActivityTab):
     """Вкладка анализа трафика с фильтрами и счётчиками пакетов.
 
     Attributes:
+        get_network_interface: Читает имя сетевого интерфейса.
+            При ошибке чтения возвращает ``None``.
         get_packet_filters: Читает протокол и IP-адрес. При ошибке
             возвращает ``None``.
         set_capture_active: Переключает кнопки и статус захвата.
-        display_packets: Добавляет пакеты в таблицу.
-        update_statistics: Обновляет общее число пакетов и разбивку по
-            протоколам.
+        display_packets: Добавляет пакеты в таблицу и учитывает их
+            в статистике по протоколам.
+        update_statistics: Заменяет текущие счётчики готовой сводкой.
     """
 
+    get_network_interface: Callable[[], str | None]
     get_packet_filters: Callable[[], dict[str, str | None] | None]
     set_capture_active: Callable[[bool], None]
-    display_packets: Callable[[object], None]
+    display_packets: Callable[[TrafficPacket | Iterable[TrafficPacket]], None]
     update_statistics: Callable[[object], None]
 
 
@@ -135,10 +286,11 @@ def export_results(
 
 
 def create_main_window(background=None):
-    """Создаёт главное окно NetScope размером 1170 × 550 пикселей.
+    """Создаёт окно NetScope с масштабируемым фоном справа.
 
-    Фон расположен справа. Ссылка ``window.rebecca`` нужна, чтобы
-    изображение оставалось в памяти, пока открыто окно.
+    При запуске видно правые 350 пикселей исходного фона. При изменении
+    размеров окна пропорции рисунка сохраняются. Ссылка
+    ``window.rebecca`` удерживает текущую картинку в памяти.
 
     Args:
         background (str | Path | None): Путь к фону. По умолчанию
@@ -153,25 +305,78 @@ def create_main_window(background=None):
     """
     window = tk.Tk()
     window.title("NetScope")
-    window.geometry("1170x550")
+    start_width, start_height = 1170, 550
+    start_panel_width = 350
+    min_controls_width = 500
+    window.geometry(f"{start_width}x{start_height}")
 
     if background is None:
         background = Path(__file__).with_name("background.png")
-    path = Path(background).as_posix()
+    path = Path(background)
     try:
-        image = tk.PhotoImage(master=window, file=path)
-    except tk.TclError as error:
+        with Image.open(path) as image:
+            original = image.copy()
+    except (OSError, ValueError, Image.DecompressionBombError) as error:
         show_error(
-            f"Не удалось загрузить изображение «{path}».\n"
+            f"Не удалось загрузить изображение «{path.as_posix()}».\n"
             f"NetScope продолжит работу без фона.\n{error}",
         )
         return window
 
-    panel = tk.Frame(window, width=350, bg="#101e39")
-    panel.pack(side="right", fill="y")
-    setattr(window, "rebecca", image)
-    picture = tk.Label(panel, image=image, bd=0)
-    picture.place(relx=1, rely=0.5, anchor="e")
+    picture = tk.Label(window, bg="#101e39", bd=0, highlightthickness=0)
+    picture.pack(side="right", fill="y")
+    last_size = None
+
+    def resize_background(event: tk.Event | None = None):
+        """Подгоняет картинку под размер окна, сохраняя правый край.
+
+        Args:
+            event: Событие изменения геометрии окна. При первом показе
+                используются стартовые размеры.
+
+        Returns:
+            None: При перемещении окна картинка не пересчитывается.
+        """
+        nonlocal last_size
+        width, height = start_width, start_height
+        if event is not None:
+            if event.widget is not window:
+                return
+            width, height = event.width, event.height
+            if width < 1 or height < 1:
+                return
+
+        scale = max(width / start_width, height / start_height)
+        panel_width = round(start_panel_width * scale)
+        panel_height = height
+        # На узком экране оставляем место кнопкам обеих вкладок.
+        if width - panel_width < min_controls_width:
+            panel_width = max(1, width - min_controls_width)
+            panel_height = min(
+                height, round(panel_width * start_height / start_panel_width)
+            )
+
+        size = (panel_width, panel_height)
+        if size == last_size:
+            return
+
+        # Tk может несколько раз прислать событие с тем же размером.
+        last_size = size
+        try:
+            scaled = ImageOps.fit(
+                original,
+                size,
+                method=Image.Resampling.LANCZOS,
+                centering=(1.0, 0.5),
+            )
+            photo = ImageTk.PhotoImage(scaled, master=window)
+            picture.configure(image=photo)
+            setattr(window, "rebecca", photo)
+        except (tk.TclError, ValueError, OSError) as resize_error:
+            show_error(f"Не удалось изменить размер фона. {resize_error}")
+
+    resize_background()
+    window.bind("<Configure>", resize_background, add="+")
     return window
 
 
@@ -238,7 +443,7 @@ def clear_results(output):
 
 def _update_table(
     table: ttk.Treeview, rows, output: tk.Text | None = None, messages=()
-):
+) -> bool:
     """Добавляет пакеты или заменяет результаты сканирования.
 
     У сканера таблица и журнал должны описывать одни и те же узлы.
@@ -252,7 +457,8 @@ def _update_table(
         messages (Iterable[str]): Сводки по узлам для журнала сканера.
 
     Returns:
-        None: Ошибки Tk выводятся через ``show_error``.
+        bool: ``True`` при успешной записи. При ошибке Tk функция
+            показывает сообщение и возвращает ``False``.
     """
     added = []
     old_log = None
@@ -265,7 +471,7 @@ def _update_table(
             added.append(row_id)
 
         if output is None:
-            return
+            return True
 
         old_log = output.get("1.0", "end-1c")
         clear_results(output)
@@ -273,6 +479,7 @@ def _update_table(
             append_result(output, "\n".join(messages))
         if old_rows:
             table.delete(*old_rows)
+        return True
     except tk.TclError as error:
         # При закрытии окна виджеты могут быть уже недоступны.
         if added:
@@ -287,9 +494,57 @@ def _update_table(
                 finally:
                     output.configure(state="disabled")
         show_error(f"Не удалось обновить результаты. {error}")
+        return False
 
 
-def _set_activity(tab: _ActivityTab, active, running_text, ready_text):
+def _run_task(
+    task: ScanTask, params: dict[str, str], stop: Event, replies: SimpleQueue
+) -> None:
+    """Выполняет задачу без доступа к виджетам Tkinter.
+
+    Args:
+        task: Функция, которая возвращает готовый список результатов.
+        params: Копия полей формы.
+        stop: Сигнал отмены для этого запуска.
+        replies: Очередь для передачи ответа в главное окно.
+
+    Returns:
+        None: Помещает в очередь результат или исключение.
+    """
+    try:
+        result = [] if stop.is_set() else task(params, stop)
+        if not isinstance(result, list):
+            raise TypeError("Ожидался список результатов.")
+    except Exception as error:
+        # Окну нужна сама ошибка без стека вызовов рабочего потока.
+        replies.put(error.with_traceback(None))
+    else:
+        replies.put(result)
+
+
+def _demo_results(_params: dict[str, str], stop: Event) -> list[dict]:
+    """Имитирует долгую операцию на примере без сетевых обращений.
+
+    Args:
+        _params: Параметры формы. Для демо используется готовый пример.
+        stop: Прерывает ожидание по нажатию кнопки остановки.
+
+    Returns:
+        list[dict]: Один демонстрационный узел или пустой список при
+            отмене.
+    """
+    if stop.wait(5):
+        return []
+    return [{
+        "ip": "10.0.32.1",
+        "status": "Демо",
+        "open_ports": [
+            {"port": 80, "protocol": "TCP", "service": "HTTP"},
+        ],
+    }]
+
+
+def _set_activity(tab: _ActivityTab, active, running_text, ready_text) -> bool:
     """Переключает кнопки и обновляет строку состояния вкладки.
 
     Args:
@@ -300,28 +555,33 @@ def _set_activity(tab: _ActivityTab, active, running_text, ready_text):
         ready_text (str): Подпись после остановки.
 
     Returns:
-        None: При ошибке функция пытается вернуть прежние настройки и
-            показывает сообщение.
+        bool: При успехе возвращает ``True``. При ошибке восстанавливает
+            настройки, сообщает об ошибке и возвращает ``False``.
     """
     changed = []
     try:
         if not isinstance(active, bool):
             raise TypeError("Состояние должно быть True или False.")
 
-        changes = (
-            (tab.start_button, "state", "disabled" if active else "normal"),
+        changes = [
+            (widget, "state", "disabled" if active else "normal")
+            for widget in (tab.start_button, *tab.locked_controls)
+        ]
+        changes.extend([
             (tab.stop_button, "state", "normal" if active else "disabled"),
             (tab.status_label, "text", running_text if active else ready_text),
-        )
+        ])
         for widget, option, value in changes:
             previous = widget[option]
             widget.config(**{option: value})
             changed.append((widget, option, previous))
+        return True
     except (TypeError, tk.TclError) as error:
         for widget, option, previous in reversed(changed):
             with suppress(tk.TclError):
                 widget.config(**{option: previous})
         show_error(f"Не удалось изменить состояние вкладки. {error}")
+        return False
 
 
 def create_scan_table(tab) -> ttk.Treeview:
@@ -438,17 +698,22 @@ def _validate_scan_input(host, network, ports):
         )
 
 
-def create_scanner_tab(notebook, output_path=None):
+def create_scanner_tab(
+    notebook, output_path=None, *, task: ScanTask | None = None
+):
     """Создаёт форму сканирования, таблицу портов и журнал.
 
-    Кнопка «Сканировать» пока проверяет ввод и показывает параметры.
-    Очистка затрагивает таблицу и журнал, а в CSV попадает только
-    таблица.
+    Без подключённого модуля можно проверить ввод и отдельно запустить
+    демо. В CSV попадает только таблица.
 
     Args:
         notebook (Notebook): Контейнер вкладок
         output_path (str | Path | None): Путь к CSV. При ``None`` файл
             выбирают во время сохранения.
+        task: Фоновая функция. Принимает словарь строк ``host``,
+            ``network``, ``ports`` и событие отмены. Возвращает список
+            узлов для ``display_scan_results``. Виджеты доступны только
+            в главном потоке.
 
     Returns:
         _ScannerTab: Вкладка с обработчиками ``set_scan_active`` и
@@ -472,17 +737,20 @@ def create_scanner_tab(notebook, output_path=None):
         entries[name] = entry
 
     def on_scan_click():
-        """Проверяет адрес, подсеть и порты при нажатии «Сканировать».
+        """Проверяет поля и передаёт их значения фоновой задаче.
 
         Returns:
-            None: Диалог показывает введённые параметры или первую
-                ошибку. Сетевые запросы не отправляются.
+            None: Без подключённой задачи показывает параметры.
         """
         try:
             host = entries["host"].get().strip()
             network = entries["network"].get().strip()
             ports = entries["ports"].get().strip()
             _validate_scan_input(host, network, ports)
+            if task is not None:
+                params = {"host": host, "network": network, "ports": ports}
+                tab.start_task(task, params)
+                return
             messagebox.showinfo(
                 "Параметры сканирования",
                 f"IP: {host}\nПодсеть: {network}\nПорты: {ports}",
@@ -503,14 +771,15 @@ def create_scanner_tab(notebook, output_path=None):
     tab.stop_button = ttk.Button(
         controls,
         text="Остановить",
+        command=tab.request_stop,
         state="disabled",
     )
     tab.stop_button.pack(side="left", padx=8)
 
-    tab.status_label = ttk.Label(
-        tab,
-        text="Сканер не подключён. Доступна проверка ввода.",
-    )
+    status = "Готово к сканированию"
+    if task is None:
+        status = "Сканер не подключён. Доступны проверка ввода и демо."
+    tab.status_label = ttk.Label(tab, text=status)
     tab.status_label.pack(anchor="w", pady=(0, 6))
 
     def set_scan_active(active):
@@ -521,19 +790,19 @@ def create_scanner_tab(notebook, output_path=None):
                 после остановки.
 
         Returns:
-            None: Меняются кнопки и статус. Результаты остаются на
-                экране.
+            None: Во время фоновой задачи её статус имеет приоритет.
         """
-        _set_activity(
-            tab, active, "Идёт сканирование", "Готово к сканированию"
-        )
+        if tab.stop_event is None:
+            _set_activity(
+                tab, active, "Идёт сканирование", "Готово к сканированию"
+            )
 
     tab.set_scan_active = set_scan_active
 
     table = create_scan_table(tab)
     output = create_output_box(tab)
 
-    def display_scan_results(results):
+    def display_scan_results(results) -> bool:
         """Заменяет результаты сканирования в таблице и журнале.
 
         В журнал попадает одна сводка на узел, а в таблицу одна строка
@@ -551,8 +820,9 @@ def create_scanner_tab(notebook, output_path=None):
                 таблицу и журнал.
 
         Returns:
-            None: При ошибке в данных функция показывает сообщение и
-                сохраняет результаты предыдущего сканирования.
+            bool: Возвращает ``True`` после обновления. При ошибке
+                сообщает причину, сохраняет предыдущие результаты
+                и возвращает ``False``.
         """
         if isinstance(results, dict):
             results = [results]
@@ -592,18 +862,22 @@ def create_scanner_tab(notebook, output_path=None):
                     rows.append((ip, port_label, state, service))
         except KeyError as error:
             show_error(f"В результатах сканирования нет поля {error}.")
+        except OSError as error:
+            show_error(f"Ошибка чтения результатов сканирования. {error}")
         except TypeError:
             show_error("Неверный формат результатов сканирования.")
         except ValueError as error:
             show_error(str(error))
         else:
-            _update_table(table, rows, output, messages)
+            return _update_table(table, rows, output, messages)
+        return False
 
-    ttk.Button(
+    clear_button = ttk.Button(
         controls,
-        text="Очистить результаты",
+        text="Очистить",
         command=lambda: display_scan_results([]),
-    ).pack(side="left")
+    )
+    clear_button.pack(side="left")
 
     tab.save_button = ttk.Button(
         controls,
@@ -613,8 +887,48 @@ def create_scanner_tab(notebook, output_path=None):
         ),
     )
     tab.save_button.pack(side="right")
+    tab.locked_controls = (*entries.values(), clear_button, tab.save_button)
+    if task is None:
+        demo = ttk.Button(
+            controls,
+            name="demo",
+            text="Демо без сети",
+            command=lambda: tab.start_task(_demo_results, {}),
+        )
+        demo.pack(side="left", padx=8)
+        tab.locked_controls += (demo,)
     tab.display_scan_results = display_scan_results
     return tab
+
+
+def _format_packet_time(value: datetime | str) -> str:
+    """Приводит время пакета к общему формату таблицы и CSV.
+
+    Args:
+        value: Дата и время получения пакета, например
+            ``"18.12.2026 09:05"`` или объект ``datetime``.
+
+    Returns:
+        str: Дата и время с точностью до минуты без округления.
+
+    Raises:
+        ValueError: Неверный тип, формат или несуществующая дата.
+    """
+    time_format = "%d.%m.%Y %H:%M"
+    if isinstance(value, datetime):
+        return value.strftime(time_format)
+
+    if isinstance(value, str):
+        try:
+            parsed = datetime.strptime(value, time_format)
+        except ValueError as error:
+            raise ValueError(
+                "Проверьте дату и время. Пример: 18.12.2026 09:05."
+            ) from error
+        if parsed.strftime(time_format) == value:
+            return value
+
+    raise ValueError("Ожидались дата и время в формате ДД.ММ.ГГГГ ЧЧ:ММ.")
 
 
 def create_analyzer_tab(notebook, output_path=None):
@@ -635,10 +949,27 @@ def create_analyzer_tab(notebook, output_path=None):
         tk.TclError: Не удалось создать вкладку или её виджеты.
     """
     tab = _AnalyzerTab(notebook, padding=12)
-    notebook.add(tab, text="анализ трафика")
+    notebook.add(tab, text="Анализ трафика")
 
     ttk.Label(tab, text="Сетевой интерфейс").pack(anchor="w")
-    ttk.Entry(tab, name="interface").pack(fill="x", pady=(0, 10))
+    interface_entry = ttk.Entry(tab, name="interface")
+    interface_entry.pack(fill="x", pady=(0, 10))
+
+    def get_network_interface() -> str | None:
+        """Читает введённое имя сетевого интерфейса.
+
+        Returns:
+            str | None: Имя без пробелов по краям или пустая строка,
+                если имя не задано. При ошибке чтения поля показывает
+                сообщение и возвращает ``None``.
+        """
+        try:
+            return interface_entry.get().strip()
+        except tk.TclError as error:
+            show_error(f"Не удалось прочитать сетевой интерфейс. {error}")
+            return None
+
+    tab.get_network_interface = get_network_interface
 
     ttk.Label(tab, text="Фильтр по протоколу").pack(anchor="w")
     protocol_filter = ttk.Combobox(
@@ -654,11 +985,11 @@ def create_analyzer_tab(notebook, output_path=None):
     ip_filter = ttk.Entry(tab, name="ip_filter")
     ip_filter.pack(fill="x", pady=(0, 10))
 
-    def get_packet_filters(event=None):
+    def get_packet_filters(event: "tk.Event[ttk.Entry] | None" = None):
         """Читает протокол и проверяет IP-адрес в фильтре.
 
         Args:
-            event (Event | None): Событие нажатия Enter в поле адреса.
+            event: Событие нажатия Enter в поле адреса.
                 При прямом вызове можно опустить.
 
         Returns:
@@ -737,45 +1068,53 @@ def create_analyzer_tab(notebook, output_path=None):
     table = ttk.Treeview(tab, columns=tuple(titles), show="headings", height=5)
     for key, title in titles.items():
         table.heading(key, text=title)
-        table.column(key, width=140)
+        table.column(key, width=170 if key == "time" else 140)
 
     table.pack(fill="both", expand=True, pady=(10, 0))
 
-    def display_packets(packets):
-        """Добавляет пакеты в таблицу в порядке поступления.
+    counts: Counter[str] = Counter()
 
-        Сначала проверяется вся группа. При пропущенном или неверном
-        поле функция показывает сообщение и отклоняет всю группу. Пустая
-        последовательность оставляет таблицу без изменений.
+    def display_packets(
+        packets: TrafficPacket | Iterable[TrafficPacket],
+    ) -> None:
+        """Добавляет пакеты и обновляет счётчики протоколов.
+
+        Время в таблице и CSV отображается с точностью до минуты.
+        Порядок ключей в словаре пакета не влияет на порядок столбцов.
 
         Args:
-            packets (Iterable[dict]): Словари пакетов с полями ``time``
-                (время), ``src`` (отправитель), ``dst`` (получатель),
-                ``protocol`` (протокол) и ``size`` (размер в байтах).
-                Все поля обязательны. Размер должен быть целым
-                неотрицательным числом. Логические значения недопустимы.
+            packets: Один словарь ``TrafficPacket`` или группа таких
+                словарей. Обязательные поля каждого пакета —
+                ``time``, ``protocol``, ``src``, ``dst`` и ``size``.
 
         Returns:
-            None: Строки добавляются в таблицу. Для обновления счётчиков
-                отдельно вызывается ``update_statistics``.
+            None: При сбое чтения или ошибке в одном пакете вся группа
+                отклоняется. Таблица и счётчики остаются прежними.
         """
+        if isinstance(packets, dict):
+            packets = [packets]
+
         rows = []
+        batch: Counter[str] = Counter()
         try:
-            if isinstance(packets, (str, bytes, dict)):
-                raise ValueError("Ожидалась последовательность пакетов.")
+            if isinstance(packets, (str, bytes)):
+                raise TypeError
 
-            for index, packet in enumerate(packets, start=1):
+            for packet in packets:
                 if not isinstance(packet, dict):
-                    raise ValueError(f"Пакет №{index} должен быть словарём.")
+                    raise ValueError("Ожидался словарь с данными пакета.")
 
-                row = []
-                for field in titles:
-                    value = packet[field]
-                    if value is None or not str(value).strip():
+                time = _format_packet_time(packet["time"])
+                protocol = packet["protocol"]
+                src = packet["src"]
+                dst = packet["dst"]
+                for field, value in (
+                    ("protocol", protocol), ("src", src), ("dst", dst)
+                ):
+                    if not isinstance(value, str) or not value.strip():
                         raise ValueError(
-                            f"В пакете №{index} пустое поле «{field}»."
+                            f"Поле «{field}» должно быть непустой строкой."
                         )
-                    row.append(value)
 
                 size = packet["size"]
                 if (
@@ -784,18 +1123,23 @@ def create_analyzer_tab(notebook, output_path=None):
                     or size < 0
                 ):
                     raise ValueError(
-                        f"Размер пакета №{index} должен быть целым "
+                        "Размер должен быть целым "
                         "неотрицательным числом байт."
                     )
-                rows.append(row)
+                rows.append((time, src, dst, protocol, size))
+                batch[protocol] += 1
         except KeyError as error:
             show_error(f"В пакете №{len(rows) + 1} нет поля {error}.")
+        except OSError as error:
+            show_error(f"Не удалось прочитать пакеты. {error}")
         except TypeError:
-            show_error("Ожидалась последовательность пакетов.")
+            show_error("Ожидался пакет или последовательность пакетов.")
         except ValueError as error:
-            show_error(str(error))
+            show_error(f"Пакет №{len(rows) + 1}. {error}")
         else:
-            _update_table(table, rows)
+            if rows and _update_table(table, rows):
+                counts.update(batch)
+                update_statistics(counts)
 
     tab.display_packets = display_packets
 
@@ -803,7 +1147,10 @@ def create_analyzer_tab(notebook, output_path=None):
     stats_label.pack(anchor="w")
 
     def update_statistics(statistics: object) -> None:
-        """Показывает общее число пакетов и разбивку по протоколам.
+        """Заменяет счётчики протоколов и пересчитывает общее число.
+
+        Новые пакеты прибавляются к этой сводке. После вызова
+        ``display_packets`` отдельно обновлять статистику не нужно.
 
         Args:
             statistics: Словарь вида ``{"TCP": 3, "UDP": 2}``. Имена
@@ -811,9 +1158,10 @@ def create_analyzer_tab(notebook, output_path=None):
                 целыми числами от нуля. Логические значения недопустимы.
 
         Returns:
-            None: Пустой словарь сбрасывает счётчики. При ошибке прежняя
-                сводка остаётся на экране.
+            None: Пустой словарь сбрасывает только счётчики. При ошибке
+                прежняя сводка остаётся на экране.
         """
+        nonlocal counts
         try:
             if not isinstance(statistics, dict):
                 raise TypeError("Ожидался словарь статистики по протоколам.")
@@ -837,6 +1185,7 @@ def create_analyzer_tab(notebook, output_path=None):
 
             text = " | ".join([f"Всего пакетов: {total}", *details])
             stats_label.config(text=text)
+            counts = Counter(statistics)
         except (TypeError, ValueError, tk.TclError) as error:
             show_error(str(error))
 
@@ -854,11 +1203,15 @@ def create_analyzer_tab(notebook, output_path=None):
     return tab
 
 
-def run_app():
+def run_app(*, task: ScanTask | None = None):
     """Создаёт обе вкладки и запускает цикл событий Tkinter.
 
     Аргумент ``--background`` задаёт путь к фону. Путь из ``--output``
     используется на обеих вкладках при нажатии «Сохранить CSV».
+
+    Args:
+        task: Фоновая функция вкладки сканера. Если её нет, доступны
+            проверка формы и демонстрация без сети.
 
     Returns:
         None: Управление возвращается после закрытия окна.
@@ -885,7 +1238,7 @@ def run_app():
         window = create_main_window(args.background)
         notebook = ttk.Notebook(window)
         notebook.pack(fill="both", expand=True)
-        create_scanner_tab(notebook, output_path=args.output)
+        create_scanner_tab(notebook, output_path=args.output, task=task)
         create_analyzer_tab(notebook, output_path=args.output)
         window.mainloop()
     except tk.TclError as error:

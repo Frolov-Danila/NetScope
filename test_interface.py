@@ -1,13 +1,20 @@
 import csv
 import unittest
+from datetime import datetime
 from io import StringIO
 from pathlib import Path
 from shutil import copyfile
 from tempfile import TemporaryDirectory
-from tkinter import PhotoImage, TclError, Text, Tk, Toplevel, ttk
+from threading import Event, get_ident
+from time import monotonic, sleep
+from tkinter import TclError, Text, Tk, Toplevel, ttk
+from typing import Any
 from unittest.mock import ANY, MagicMock, mock_open, patch
 
+from PIL import Image, ImageTk
+
 from interface import (
+    TrafficPacket,
     clear_results,
     create_analyzer_tab,
     create_main_window,
@@ -19,6 +26,22 @@ from interface import (
     show_error,
     valid_ports,
 )
+
+
+def interrupted_stream(*items):
+    """Имитирует обрыв при чтении результатов из модуля.
+
+    Args:
+        *items: Записи, которые модуль успел передать до сбоя.
+
+    Yields:
+        dict: Очередной узел или пакет.
+
+    Raises:
+        OSError: Следующую запись получить не удалось.
+    """
+    yield from items
+    raise OSError("Связь с модулем потеряна")
 
 
 class GuiTestCase(unittest.TestCase):
@@ -191,26 +214,114 @@ class TestBackground(GuiTestCase):
                 error.assert_not_called()
 
     def test_default_background(self):
-        """По умолчанию фон загружается из папки проекта."""
+        """При запуске видна правая часть фона из папки проекта."""
         with patch("interface.show_error") as error:
             window = create_main_window()
         error.assert_not_called()
-        expected = Path(__file__).with_name("background.png")
         image = getattr(window, "rebecca", None)
-        self.assertIsInstance(image, PhotoImage)
-        self.assertEqual(Path(image["file"]), expected)
+        self.assertIsInstance(image, ImageTk.PhotoImage)
+        self.assertEqual((image.width(), image.height()), (350, 550))
+        with Image.open(Path(__file__).with_name("background.png")) as source:
+            right = source.crop((source.width - 350, 0, source.width, 550))
+        self.assertEqual(
+            ImageTk.getimage(image).tobytes(), right.convert("RGBA").tobytes()
+        )
 
     def test_custom_background(self):
         """В пути к фону допустимы пробелы и кириллица."""
         with TemporaryDirectory() as folder:
             path = Path(folder) / "мой фон.png"
             copyfile(Path(__file__).with_name("background.png"), path)
-            with patch("interface.show_error") as error:
+            with (
+                patch("interface.Image.open", wraps=Image.open) as load,
+                patch("interface.show_error") as error,
+            ):
                 window = create_main_window(path)
             error.assert_not_called()
+            load.assert_called_once_with(path)
             image = getattr(window, "rebecca", None)
-            self.assertIsInstance(image, PhotoImage)
-            self.assertEqual(Path(image["file"]), path)
+            self.assertIsInstance(image, ImageTk.PhotoImage)
+
+    def test_resize_background(self):
+        """После масштабирования исходный вид картинки сохраняется."""
+        window = create_main_window()
+        window.attributes("-alpha", 0.0)
+        window.deiconify()
+        window.update()
+        first = ImageTk.getimage(getattr(window, "rebecca"))
+        with patch("interface.show_error") as error:
+            for geometry, expected in (
+                ("1280x660", (420, 660)),
+                ("936x440", (280, 440)),
+                ("1170x440", (350, 440)),
+                ("700x550", (200, 314)),
+                ("1170x550", (350, 550)),
+            ):
+                with self.subTest(geometry=geometry):
+                    window.geometry(geometry)
+                    window.update()
+                    photo = getattr(window, "rebecca")
+                    self.assertEqual((photo.width(), photo.height()), expected)
+        error.assert_not_called()
+        last = ImageTk.getimage(getattr(window, "rebecca"))
+        self.assertEqual(first.tobytes(), last.tobytes())
+
+    def test_resize_background_error(self):
+        """При сбое масштабирования остаётся предыдущая картинка."""
+        window = create_main_window()
+        window.attributes("-alpha", 0.0)
+        window.deiconify()
+        window.update()
+        previous = getattr(window, "rebecca")
+        with (
+            patch("interface.ImageOps.fit", side_effect=ValueError),
+            patch("interface.show_error") as error,
+        ):
+            window.geometry("936x440")
+            window.update()
+        error.assert_called_once()
+        self.assertIs(getattr(window, "rebecca"), previous)
+        window.geometry("1060x660")
+        window.update()
+        self.assertEqual(getattr(window, "rebecca").height(), 660)
+
+    def test_zero_size_background(self):
+        """При нулевой ширине или высоте окна фон остаётся прежним."""
+        window = create_main_window()
+        window.attributes("-alpha", 0.0)
+        window.deiconify()
+        window.update()
+        previous = getattr(window, "rebecca")
+
+        # Оконный менеджер может заменить нулевой размер на единицу.
+        for width, height in ((0, 550), (1170, 0), (0, 0)):
+            with self.subTest(width=width, height=height):
+                with (
+                    patch("interface.ImageOps.fit") as fit,
+                    patch("interface.show_error") as error,
+                ):
+                    window.event_generate(
+                        "<Configure>", width=width, height=height
+                    )
+                fit.assert_not_called()
+                error.assert_not_called()
+                self.assertIs(getattr(window, "rebecca"), previous)
+
+        window.event_generate("<Configure>", width=936, height=440)
+        photo = getattr(window, "rebecca")
+        self.assertEqual((photo.width(), photo.height()), (280, 440))
+
+    def test_corrupt_background(self):
+        """При повреждённом PNG окно открывается без фона."""
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "broken.png"
+            path.write_bytes(b"\x89PNG\r\n\x1a\n")
+            with patch("interface.show_error") as error:
+                window = create_main_window(path)
+            error.assert_called_once()
+            self.assertIn(path.as_posix(), error.call_args.args[0])
+            self.assertTrue(window.winfo_exists())
+            self.assertFalse(hasattr(window, "rebecca"))
 
     def test_missing_background(self):
         """Если файл фона не найден, окно всё равно открывается."""
@@ -233,6 +344,23 @@ class TestPorts(unittest.TestCase):
     def test_wrong_port(self):
         """Порт 99999 выходит за верхнюю границу 65535."""
         self.assertFalse(valid_ports("99999"))
+
+    def test_port_boundaries(self):
+        """Порты 1 и 65535 допустимы, а 0 и 65536 выходят за границы."""
+        for port, expected in (
+            ("0", False),
+            ("1", True),
+            ("65535", True),
+            ("65536", False),
+        ):
+            with self.subTest(port=port):
+                self.assertIs(valid_ports(port), expected)
+
+    def test_invalid_port_syntax(self):
+        """Буквы, пропуск порта и лишний дефис делают ввод неверным."""
+        for ports in ("abc", "80,,443", "80-90-100"):
+            with self.subTest(ports=ports):
+                self.assertFalse(valid_ports(ports))
 
 
 class TestGUI(GuiTestCase):
@@ -259,6 +387,37 @@ class TestGUI(GuiTestCase):
         with self.assertRaises(TclError):
             create_analyzer_tab(notebook)
 
+    def test_network_interface(self):
+        """Имя читается заново, пробелы внутри названия сохраняются."""
+        tab = create_analyzer_tab(ttk.Notebook(self.window))
+        entry = tab.children["interface"]
+        self.assertIsInstance(entry, ttk.Entry)
+        entry.insert(0, "  Ethernet 2  ")
+        self.assertEqual(tab.get_network_interface(), "Ethernet 2")
+        entry.delete(0, "end")
+        entry.insert(0, "Wi-Fi")
+        self.assertEqual(tab.get_network_interface(), "Wi-Fi")
+
+    def test_empty_network_interface(self):
+        """Пустое поле и одни пробелы означают, что имя не задано."""
+        tab = create_analyzer_tab(ttk.Notebook(self.window))
+        entry = tab.children["interface"]
+        self.assertIsInstance(entry, ttk.Entry)
+        with patch("interface.show_error") as error:
+            self.assertEqual(tab.get_network_interface(), "")
+            entry.insert(0, "   ")
+            self.assertEqual(tab.get_network_interface(), "")
+        error.assert_not_called()
+
+    def test_network_interface_read_error(self):
+        """При сбое чтения поля функция возвращает ``None``."""
+        tab = create_analyzer_tab(ttk.Notebook(self.window))
+        tab.children["interface"].destroy()
+        with patch("interface.show_error") as error:
+            self.assertIsNone(tab.get_network_interface())
+        error.assert_called_once()
+        self.assertIn("сетевой интерфейс", error.call_args.args[0])
+
     def test_empty_filters(self):
         """По умолчанию нет ограничений по протоколу и адресу."""
         tab = create_analyzer_tab(ttk.Notebook(self.window))
@@ -279,6 +438,26 @@ class TestGUI(GuiTestCase):
             result,
             {"protocol": "TCP", "ip_address": "10.0.32.2"},
         )
+
+    def test_filter_enter(self):
+        """Enter вызывает проверку корректного и ошибочного IP."""
+        with patch("tkinter.Misc.bind", autospec=True) as bind:
+            tab = create_analyzer_tab(ttk.Notebook(self.window))
+        address = tab.children["ip_filter"]
+        self.assertIsInstance(address, ttk.Entry)
+        bind.assert_called_once_with(address, "<Return>", ANY)
+        handler = bind.call_args.args[2]
+        event = MagicMock(widget=address)
+        with patch("interface.show_error") as error:
+            address.insert(0, "10.0.32.2")
+            self.assertEqual(
+                handler(event), {"protocol": None, "ip_address": "10.0.32.2"}
+            )
+            error.assert_not_called()
+            address.delete(0, "end")
+            address.insert(0, "999.0.32.2")
+            self.assertIsNone(handler(event))
+            error.assert_called_once()
 
     def test_wrong_ip(self):
         """При неверном IP фильтр возвращает ``None``.
@@ -420,6 +599,249 @@ class TestScannerWidgets(GuiTestCase):
             create_output_box(tab)
 
 
+class TestScannerTask(GuiTestCase):
+    """Проверяет фоновую работу вкладки без обращения к сети.
+
+    Attributes:
+        host: Пример данных для таблицы.
+        task: Подмена долгой операции.
+        tab: Вкладка с подключённой тестовой задачей.
+        table: Таблица с результатами.
+        field: Поле адреса узла.
+        error: Подмена диалога ошибок.
+    """
+
+    def setUp(self):
+        """Создаёт форму и подставляет локальную задачу."""
+        super().setUp()
+        self.host = {"ip": "10.0.32.1", "status": "Демо", "open_ports": []}
+        self.task = MagicMock(return_value=[self.host])
+        self.tab = create_scanner_tab(
+            ttk.Notebook(self.window), task=self.task
+        )
+        self.table = next(
+            w for w in self.tab.winfo_children() if isinstance(w, ttk.Treeview)
+        )
+        field = self.tab.children["host"]
+        self.assertIsInstance(field, ttk.Entry)
+        self.field = field
+        self.field.insert(0, " 10.0.32.1 ")
+        self.error = self.enterContext(patch("interface.show_error"))
+
+    def wait_for_finish(self, tab=None):
+        """Обрабатывает события Tk до ответа задачи или тайм-аута.
+
+        Args:
+            tab: Проверяемая вкладка. По умолчанию берётся self.tab.
+        """
+        if tab is None:
+            tab = self.tab
+        deadline = monotonic() + 3
+        while tab.stop_event is not None:
+            if monotonic() > deadline:
+                self.fail("Вкладка не вернулась в состояние ожидания")
+            self.window.update()
+            sleep(0.005)
+        self.assertIsNone(tab.poll_id)
+        self.assertFalse(tab.start_button.instate(["disabled"]))
+        self.assertTrue(tab.stop_button.instate(["disabled"]))
+        for control in tab.locked_controls:
+            self.assertFalse(control.instate(["disabled"]))
+
+    def test_background_result(self):
+        """Окно отвечает, а таблицу обновляет главный поток."""
+        gui_thread = get_ident()
+        ready = Event()
+        threads = []
+        display = self.tab.display_scan_results
+
+        def delayed_result(_params, _stop):
+            """Ждёт сигнала из цикла событий Tk перед возвратом узла."""
+            threads.append(get_ident())
+            if not ready.wait(2):
+                raise TimeoutError("Главное окно не обработало событие")
+            return [self.host]
+
+        def record_display(results):
+            """Запоминает поток вывода и передаёт узлы в таблицу."""
+            threads.append(get_ident())
+            return display(results)
+
+        self.task.side_effect = delayed_result
+        self.tab.display_scan_results = record_display
+        self.tab.start_button.invoke()
+        self.assertTrue(self.field.instate(["disabled"]))
+        self.assertEqual(self.tab.status_label["text"], "Выполняется…")
+        self.window.after_idle(ready.set)
+        self.wait_for_finish()
+        self.error.assert_not_called()
+        self.assertNotEqual(threads[0], gui_thread)
+        self.assertEqual(threads[1], gui_thread)
+        self.task.assert_called_once_with(
+            {"host": "10.0.32.1", "network": "", "ports": ""}, ANY
+        )
+        row, = self.table.get_children()
+        self.assertEqual(self.table.item(row, "values")[0], "10.0.32.1")
+        self.assertEqual(self.tab.status_label["text"], "Завершено")
+
+    def test_stop_and_restart(self):
+        """Отмена отклоняет поздний ответ и допускает новый запуск."""
+        self.tab.display_scan_results(self.host)
+        previous = self.table.get_children()
+        started = Event()
+        release = Event()
+        self.addCleanup(release.set)
+
+        def late_result(_params, _stop):
+            """Задерживает ответ до нажатия «Остановить»."""
+            started.set()
+            release.wait(2)
+            return []
+
+        self.task.side_effect = late_result
+        self.tab.start_button.invoke()
+        self.assertTrue(started.wait(1))
+        stop = self.task.call_args.args[1]
+        self.assertFalse(stop.is_set())
+        self.tab.stop_button.invoke()
+        self.tab.stop_button.invoke()
+        self.assertTrue(stop.is_set())
+        self.assertTrue(self.tab.stop_button.instate(["disabled"]))
+        self.assertTrue(self.tab.start_button.instate(["disabled"]))
+        self.assertEqual(self.tab.status_label["text"], "Останавливается…")
+        self.tab.start_button.invoke()
+        self.tab.start_task(self.task, {})
+        self.task.assert_called_once()
+        release.set()
+        self.wait_for_finish()
+        self.assertEqual(self.table.get_children(), previous)
+        self.assertEqual(self.tab.status_label["text"], "Остановлено")
+
+        self.task.side_effect = None
+        self.tab.start_button.invoke()
+        self.wait_for_finish()
+        self.assertIsNot(self.task.call_args.args[1], stop)
+        self.assertFalse(self.task.call_args.args[1].is_set())
+        self.assertEqual(self.tab.status_label["text"], "Завершено")
+        self.error.assert_not_called()
+
+    def test_task_error(self):
+        """После сбоя таблица сохранена и форма доступна."""
+        self.tab.display_scan_results(self.host)
+        previous = self.table.get_children()
+        self.task.side_effect = OSError("Сбой чтения")
+        self.tab.start_button.invoke()
+        self.wait_for_finish()
+        self.error.assert_called_once()
+        self.assertIn("Сбой чтения", self.error.call_args.args[0])
+        self.assertEqual(self.tab.status_label["text"], "Ошибка")
+        self.assertEqual(self.table.get_children(), previous)
+
+    def test_invalid_result(self):
+        """Некорректный узел приводит к ошибке данных."""
+        self.task.return_value = [{"status": "Демо"}]
+        self.tab.start_button.invoke()
+        self.wait_for_finish()
+        self.error.assert_called_once()
+        self.assertEqual(self.tab.status_label["text"], "Ошибка данных")
+        self.assertFalse(self.table.get_children())
+
+    def test_missing_result(self):
+        """Отсутствие ответа отличается от пустого списка узлов."""
+        self.task.return_value = None
+        self.tab.start_button.invoke()
+        self.wait_for_finish()
+        self.error.assert_called_once()
+        self.assertIn("список результатов", self.error.call_args.args[0])
+        self.error.reset_mock()
+        self.task.return_value = []
+        self.tab.start_button.invoke()
+        self.wait_for_finish()
+        self.error.assert_not_called()
+        self.assertEqual(self.tab.status_label["text"], "Завершено")
+
+    def test_thread_start_error(self):
+        """Сбой запуска снимает таймер и разблокирует форму."""
+        with patch("interface.Thread.start", side_effect=RuntimeError):
+            self.tab.start_button.invoke()
+        self.task.assert_not_called()
+        self.error.assert_called_once()
+        self.assertEqual(self.tab.status_label["text"], "Ошибка запуска")
+        self.assertIsNone(self.tab.stop_event)
+        self.wait_for_finish()
+
+    def test_close_during_task(self):
+        """Закрытие окна посылает сигнал и снимает таймер проверки."""
+        window = Toplevel(self.window)
+        window.withdraw()
+        tab = create_scanner_tab(ttk.Notebook(window))
+        started = Event()
+        stopped = Event()
+
+        def wait_for_stop(_params, stop):
+            """Подтверждает выход из ожидания по сигналу отмены."""
+            started.set()
+            if stop.wait(2):
+                stopped.set()
+            return []
+
+        tab.start_task(wait_for_stop, {})
+        self.assertTrue(started.wait(1))
+        timer = tab.poll_id
+        self.assertIsNotNone(timer)
+        window.tk.call(window.protocol("WM_DELETE_WINDOW"))
+        self.assertTrue(stopped.wait(1))
+        self.assertIsNone(tab.poll_id)
+        self.assertNotIn(timer, self.window.tk.call("after", "info"))
+        self.assertFalse(window.winfo_exists())
+        self.error.assert_not_called()
+
+    def test_demo_button(self):
+        """Демо доступно только без модуля и прерывается кнопкой."""
+        self.assertNotIn("demo", self.tab.start_button.master.children)
+        tab = create_scanner_tab(ttk.Notebook(self.window))
+        demo = tab.start_button.master.children["demo"]
+        self.assertIsInstance(demo, ttk.Button)
+        demo.invoke()
+        self.assertTrue(demo.instate(["disabled"]))
+        self.assertIn("Демо без сети", tab.status_label["text"])
+        tab.stop_button.invoke()
+        self.wait_for_finish(tab)
+        self.assertEqual(tab.status_label["text"], "Остановлено")
+        self.error.assert_not_called()
+
+    def test_completed_demo(self):
+        """После ожидания в таблице появляется учебная строка."""
+        tab = create_scanner_tab(ttk.Notebook(self.window))
+        demo = tab.start_button.master.children["demo"]
+        self.assertIsInstance(demo, ttk.Button)
+        stop = Event()
+        with patch("interface.Event", return_value=stop), patch.object(
+            stop, "wait", return_value=False
+        ) as wait:
+            demo.invoke()
+            self.wait_for_finish(tab)
+        wait.assert_called_once_with(5)
+        table = next(
+            w for w in tab.winfo_children() if isinstance(w, ttk.Treeview)
+        )
+        row, = table.get_children()
+        self.assertEqual(
+            table.item(row, "values"), ("10.0.32.1", "80/TCP", "Демо", "HTTP")
+        )
+        self.assertEqual(tab.status_label["text"], "Завершено")
+        self.error.assert_not_called()
+
+    def test_validation_precedes_task(self):
+        """Ошибочный адрес не передаётся фоновой задаче."""
+        self.field.delete(0, "end")
+        self.field.insert(0, "999.0.32.1")
+        self.tab.start_button.invoke()
+        self.task.assert_not_called()
+        self.error.assert_called_once()
+        self.assertIsNone(self.tab.stop_event)
+
+
 class TestScanResults(GuiTestCase):
     """Проверяет форму сканирования, таблицу и журнал результатов.
 
@@ -519,11 +941,57 @@ class TestScanResults(GuiTestCase):
             ],
         )
 
-    def test_invalid_scan_results(self):
-        """Ошибочные данные не затирают результаты сканирования."""
+    def assert_scan_rejected(self, results: Any, message: str = ""):
+        """Проверяет, что ошибка не меняет таблицу и журнал сканера.
+
+        Args:
+            results: Некорректные данные сканирования.
+            message: Ожидаемый фрагмент сообщения об ошибке, если задан.
+
+        Returns:
+            None: Сравнивает состояние виджетов до и после вызова.
+        """
         self.tab.display_scan_results(self.host)
         rows = self.table.get_children()
         log = self.output.get("1.0", "end-1c")
+        self.assertEqual(len(rows), 1)
+        values = self.table.item(rows[0], "values")
+        self.assertTrue(log)
+        with patch("interface.show_error") as error:
+            self.tab.display_scan_results(results)
+        error.assert_called_once()
+        if message:
+            self.assertIn(message, error.call_args.args[0])
+        self.assertEqual(self.table.get_children(), rows)
+        self.assertEqual(self.table.item(rows[0], "values"), values)
+        self.assertEqual(self.output.get("1.0", "end-1c"), log)
+
+    def test_string_scan_results(self):
+        """Даже пустая строка не должна очищать данные сканирования."""
+        for text in ("10.0.32.1", ""):
+            with self.subTest(text=text):
+                self.assert_scan_rejected(
+                    text, "Неверный формат результатов сканирования"
+                )
+
+    def test_numeric_port_record(self):
+        """Число вместо словаря порта отменяет вывод всей группы."""
+        other = {**self.host, "ip": "10.0.32.2", "open_ports": [80]}
+        self.assert_scan_rejected(
+            [self.host, other], "Неверные данные порта у узла 10.0.32.2"
+        )
+
+    def test_scan_read_error(self):
+        """Обрыв чтения оставляет прежние строки и журнал сканера."""
+        other = {**self.host, "ip": "10.0.32.2"}
+        for items in ((), (other,)):
+            with self.subTest(received=len(items)):
+                self.assert_scan_rejected(
+                    interrupted_stream(*items), "Связь с модулем потеряна"
+                )
+
+    def test_invalid_scan_results(self):
+        """Ошибочные данные не затирают результаты сканирования."""
         invalid = [
             {"ip": "10.0.32.2"},
             {**self.host, "ip": ""},
@@ -537,11 +1005,7 @@ class TestScanResults(GuiTestCase):
         ]
         for results in invalid:
             with self.subTest(results=results):
-                with patch("interface.show_error") as error:
-                    self.tab.display_scan_results(results)
-                error.assert_called_once()
-                self.assertEqual(self.table.get_children(), rows)
-                self.assertEqual(self.output.get("1.0", "end-1c"), log)
+                self.assert_scan_rejected(results)
 
     def test_scan_widget_errors(self):
         """После сбоя Tk остаются прежние строки и записи журнала."""
@@ -625,25 +1089,113 @@ class TestAnalyzerResults(GuiTestCase):
             if isinstance(w, ttk.Label)
             and w["text"].startswith("Всего пакетов")
         )
-        self.packet = {
-            "time": "12:00",
+        self.packet: TrafficPacket = {
+            "time": "18.12.2026 12:00",
+            "protocol": "TCP",
             "src": "10.0.32.1",
             "dst": "10.0.32.2",
-            "protocol": "TCP",
             "size": 60,
         }
 
     def test_display_packets(self):
-        """Новые пакеты добавляются в порядке поступления."""
-        self.tab.display_packets([self.packet])
+        """Один словарь и группа пакетов попадают в общую сводку."""
+        self.tab.display_packets(self.packet)
         self.tab.display_packets([])
-        self.tab.display_packets([{**self.packet, "protocol": "UDP"}])
-        first, second = self.table.get_children()
+        udp: TrafficPacket = {
+            "time": "18.12.2026 12:00",
+            "protocol": "UDP",
+            "src": "10.0.32.2",
+            "dst": "10.0.32.1",
+            "size": 72,
+        }
+        self.tab.display_packets([udp, self.packet])
+        first, second, third = self.table.get_children()
         self.assertEqual(
             self.table.item(first, "values"),
-            ("12:00", "10.0.32.1", "10.0.32.2", "TCP", "60"),
+            ("18.12.2026 12:00", "10.0.32.1", "10.0.32.2", "TCP", "60"),
         )
-        self.assertEqual(self.table.item(second, "values")[3], "UDP")
+        self.assertEqual(
+            self.table.item(second, "values"),
+            ("18.12.2026 12:00", "10.0.32.2", "10.0.32.1", "UDP", "72"),
+        )
+        self.assertEqual(self.table.item(third, "values")[3], "TCP")
+        self.assertEqual(
+            self.stats["text"], "Всего пакетов: 3 | TCP: 2 | UDP: 1"
+        )
+
+    def test_packet_time_in_csv(self):
+        """В таблице и CSV время из datetime выводится без секунд."""
+        timestamp = datetime(2024, 2, 29, 9, 5, 59)
+        self.packet["time"] = timestamp
+        self.packet["size"] = 0
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "пакеты.csv"
+            with (
+                patch("interface.show_error") as error,
+                patch(
+                    "interface.filedialog.asksaveasfilename",
+                    return_value=str(path),
+                ),
+            ):
+                self.tab.display_packets(self.packet)
+                self.tab.save_button.invoke()
+            error.assert_not_called()
+            with path.open(encoding="utf-8-sig", newline="") as file:
+                header, row = csv.reader(file, delimiter=";")
+
+        self.assertEqual(
+            header,
+            ["Время", "Отправитель", "Получатель", "Протокол", "Размер, байт"],
+        )
+        self.assertEqual(
+            row, ["29.02.2024 09:05", "10.0.32.1", "10.0.32.2", "TCP", "0"]
+        )
+        item, = self.table.get_children()
+        self.assertEqual(self.table.item(item, "values"), tuple(row))
+        self.assertIs(self.packet["time"], timestamp)
+
+    def assert_invalid_packets(self, packets: Any, message: str = ""):
+        """Проверяет реакцию на ошибку при получении пакетов.
+
+        Args:
+            packets: Значение произвольного типа для проверки отказа.
+            message: Ожидаемый фрагмент сообщения об ошибке, если задан.
+
+        Returns:
+            None: Таблица и статистика должны остаться прежними.
+        """
+        rows = self.table.get_children()
+        stats = self.stats["text"]
+        with patch("interface.show_error") as error:
+            self.tab.display_packets(packets)
+        error.assert_called_once()
+        if message:
+            self.assertIn(message, error.call_args.args[0])
+        self.assertEqual(self.table.get_children(), rows)
+        self.assertEqual(self.stats["text"], stats)
+
+    def test_packet_read_error(self):
+        """После обрыва счётчик учитывает только принятые группы."""
+        self.tab.display_packets(self.packet)
+        for items in ((), (self.packet,)):
+            with self.subTest(received=len(items)):
+                self.assert_invalid_packets(
+                    interrupted_stream(*items), "Связь с модулем потеряна"
+                )
+
+        self.tab.display_packets(self.packet)
+        self.assertEqual(len(self.table.get_children()), 2)
+        self.assertEqual(self.stats["text"], "Всего пакетов: 2 | TCP: 2")
+
+    def test_invalid_packet_time(self):
+        """Неверные дата, время и тип поля отклоняются до вставки."""
+        for value in (
+            "12:00", "29.02.2025 09:05", "18.12.2026 24:00",
+            "18.12.2026 09:60", "18.12.2026 9:05", "18.12.2026 09:05:01",
+            123, None,
+        ):
+            with self.subTest(value=value):
+                self.assert_invalid_packets({**self.packet, "time": value})
 
     def test_packet_insert_error(self):
         """Сбой на втором пакете отменяет вставку всей группы."""
@@ -676,25 +1228,46 @@ class TestAnalyzerResults(GuiTestCase):
 
         error.assert_called_once()
         self.assertEqual(self.table.get_children(), rows)
+        self.assertEqual(self.stats["text"], "Всего пакетов: 1 | TCP: 1")
 
     def test_invalid_packets(self):
         """Один неверный пакет отменяет добавление всей группы."""
         self.tab.display_packets([self.packet])
-        rows = self.table.get_children()
+        missing = dict(self.packet)
+        del missing["dst"]
         invalid = [
-            [self.packet, {"time": "12:01"}],
+            [self.packet, missing],
             [None],
             None,
+            {},
+            "TCP",
             [{**self.packet, "src": ""}],
+            [{**self.packet, "src": 123}],
+            [{**self.packet, "dst": b"10.0.32.2"}],
+            [{**self.packet, "protocol": "  "}],
+            [{**self.packet, "protocol": 6}],
             [{**self.packet, "size": -1}],
             [{**self.packet, "size": True}],
+            [{**self.packet, "size": "60"}],
+            [{**self.packet, "size": 60.5}],
         ]
         for packets in invalid:
             with self.subTest(packets=packets):
-                with patch("interface.show_error") as error:
-                    self.tab.display_packets(packets)
-                error.assert_called_once()
-                self.assertEqual(self.table.get_children(), rows)
+                self.assert_invalid_packets(packets)
+
+    def test_statistics_after_snapshot(self):
+        """Сводка заменяет счётчики, новые пакеты прибавляются к ней."""
+        self.tab.display_packets(self.packet)
+        snapshot = {"TCP": 3, "UDP": 2}
+        self.tab.update_statistics(snapshot)
+        self.tab.display_packets(self.packet)
+        self.assertEqual(
+            self.stats["text"], "Всего пакетов: 6 | TCP: 4 | UDP: 2"
+        )
+        self.assertEqual(snapshot, {"TCP": 3, "UDP": 2})
+        self.tab.update_statistics({})
+        self.tab.display_packets(self.packet)
+        self.assertEqual(self.stats["text"], "Всего пакетов: 1 | TCP: 1")
 
     def test_update_statistics(self):
         """Пустой словарь сбрасывает сумму и счётчики протоколов."""
