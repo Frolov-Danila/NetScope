@@ -15,6 +15,7 @@ from PIL import Image, ImageTk
 
 from interface import (
     TrafficPacket,
+    _color_title_bar,
     clear_results,
     create_analyzer_tab,
     create_main_window,
@@ -152,6 +153,7 @@ class TestBackground(GuiTestCase):
         списка протоколов анализатора. Причина должна попасть в stderr.
         """
         for widget in (
+            "interface.ttk.Style",
             "interface.ttk.Treeview",
             "interface.tk.Text",
             "interface.ttk.Combobox",
@@ -212,6 +214,47 @@ class TestBackground(GuiTestCase):
                 self.assertTrue(second.startswith("Время;Отправитель;"))
                 dialog.assert_not_called()
                 error.assert_not_called()
+
+    def test_dark_theme(self):
+        """Обе вкладки, журнал и список используют тёмную палитру."""
+        window = create_main_window()
+        style = ttk.Style(window)
+        book = ttk.Notebook(window)
+        scan = create_scanner_tab(book)
+        analyzer = create_analyzer_tab(book)
+        output = next(
+            w for w in scan.winfo_children() if isinstance(w, Text)
+        )
+        field = style.lookup("TEntry", "fieldbackground")
+        self.assertEqual(style.lookup("TFrame", "background"), window["bg"])
+        self.assertEqual(output["background"], field)
+        self.assertEqual(style.lookup("Treeview", "background"), field)
+        self.assertEqual(
+            style.lookup("TCombobox", "fieldbackground", ("readonly",)),
+            field,
+        )
+        self.assertLess(max(window.winfo_rgb(field)), 32768)
+        self.assertGreater(min(window.winfo_rgb(output["fg"])), 32768)
+        self.assertNotEqual(
+            style.lookup("Treeview", "background", ("selected",)), field
+        )
+        self.assertEqual(
+            scan.start_button["style"], analyzer.start_button["style"]
+        )
+
+    def test_title_bar_fallback(self):
+        """Сбой оформления рамки Windows не мешает работе приложения."""
+        window = create_main_window()
+        event = MagicMock(widget=window)
+        with patch("interface.ctypes.windll", create=True) as libraries:
+            apply_color = libraries.dwmapi.DwmSetWindowAttribute
+            _color_title_bar(event)
+            self.assertEqual(apply_color.call_count, 2)
+            apply_color.reset_mock()
+            apply_color.side_effect = OSError("Недоступно")
+            _color_title_bar(event)
+            apply_color.assert_called_once()
+        self.assertTrue(window.winfo_exists())
 
     def test_default_background(self):
         """При запуске видна правая часть фона из папки проекта."""
@@ -332,6 +375,7 @@ class TestBackground(GuiTestCase):
             error.assert_called_once()
             self.assertIn(path.as_posix(), error.call_args.args[0])
             self.assertTrue(window.winfo_exists())
+            self.assertLess(max(window.winfo_rgb(window["bg"])), 32768)
 
 
 class TestPorts(unittest.TestCase):

@@ -1,5 +1,6 @@
 import argparse
 import csv
+import ctypes
 import ipaddress
 import sys
 import tkinter as tk
@@ -285,8 +286,126 @@ def export_results(
         show_error(str(error))
 
 
+def _color_title_bar(event: tk.Event) -> None:
+    """Подбирает цвет заголовка Windows при появлении окна.
+
+    Args:
+        event: Событие показа окна или одного из его виджетов.
+
+    Returns:
+        None: Если система не поддерживает настройку, остаётся
+            стандартный заголовок.
+    """
+    window = event.widget.winfo_toplevel()
+    if event.widget is not window:
+        return
+
+    # Windows принимает цвет в порядке BGR, а Tk хранит его как #RRGGBB.
+    dark_mode = 20  # DWMWA_USE_IMMERSIVE_DARK_MODE
+    caption_color = 35  # DWMWA_CAPTION_COLOR
+    try:
+        frame = ctypes.c_void_p(int(window.frame(), 0))
+        rgb = bytes.fromhex(window["background"][1:])
+        color = int.from_bytes(rgb, "little")
+        for attribute, value in ((dark_mode, 1), (caption_color, color)):
+            data = ctypes.c_uint32(value)
+            ctypes.windll.dwmapi.DwmSetWindowAttribute(
+                frame, attribute, ctypes.byref(data), ctypes.sizeof(data)
+            )
+    except (AttributeError, OSError, ValueError, tk.TclError):
+        return
+
+
+def _apply_dark_theme(window: tk.Tk) -> None:
+    """Задаёт цвета обеих вкладок, журнала и списка протоколов.
+
+    Args:
+        window: Главное окно до создания вкладок.
+
+    Returns:
+        None: Настройки применяются к виджетам этого приложения.
+
+    Raises:
+        tk.TclError: Не удалось настроить тему Tk.
+    """
+    background = "#0D1D38"
+    field = "#152B49"
+    surface = "#203B5D"
+    border = "#375374"
+    hover = "#2D5076"
+    text = "#EDF5FF"
+    muted = "#A4B9D2"
+    accent = "#8DE8C1"
+    selection = "#255E72"
+
+    window.configure(background=background)
+    if sys.platform == "win32":
+        window.bind("<Map>", _color_title_bar, add="+")
+
+    style = ttk.Style(window)
+    # Тема clam позволяет менять цвета полей и кнопок в Windows.
+    style.theme_use("clam")
+    style.configure(
+        ".", background=background, foreground=text, bordercolor=border,
+        lightcolor=background, darkcolor=background, focuscolor=accent,
+        selectbackground=selection, selectforeground=text,
+    )
+    style.map(
+        ".", background=[("active", hover)], foreground=[("disabled", muted)],
+        selectbackground=[("!focus", selection)],
+    )
+    style.configure("TNotebook", borderwidth=0)
+    style.configure("TNotebook.Tab", padding=(16, 7), foreground=muted)
+    style.map(
+        "TNotebook.Tab", padding=[],
+        background=[("selected", surface), ("active", hover), ("", field)],
+        foreground=[("selected", accent), ("active", text)],
+        lightcolor=[("selected", accent), ("", field)],
+    )
+
+    for name in ("TEntry", "TCombobox"):
+        style.configure(
+            name, padding=(6, 3), fieldbackground=field, background=surface,
+            insertcolor=text, arrowcolor=text,
+            lightcolor=field, darkcolor=field,
+        )
+        style.map(
+            name, bordercolor=[("focus", accent)], lightcolor=[],
+            fieldbackground=[("disabled", background), ("readonly", field)],
+            background=[("active", hover)], foreground=[("disabled", muted)],
+        )
+
+    style.configure("TButton", width=0, padding=(6, 4), relief="flat")
+    style.map(
+        "TButton", bordercolor=[("focus", accent)],
+        background=[("disabled", field), ("pressed", border),
+                    ("active", hover), ("", surface)],
+        lightcolor=[], darkcolor=[],
+    )
+    style.map(
+        "Primary.TButton", foreground=[("disabled", muted), ("", background)],
+        background=[("disabled", field), ("pressed", "#62CDA3"),
+                    ("active", "#B1F7D8"), ("", accent)],
+    )
+    style.configure("Treeview", background=field, fieldbackground=field)
+    style.map(
+        "Treeview", background=[("selected", selection)],
+        foreground=[("selected", text)], bordercolor=[("focus", accent)],
+    )
+    style.configure("Treeview.Heading", background=surface, relief="flat")
+
+    # У журнала и выпадающего списка свои настройки вне ttk.
+    for widget in ("Text", "Listbox"):
+        window.option_add(f"*{widget}.background", field)
+        window.option_add(f"*{widget}.foreground", text)
+        window.option_add(f"*{widget}.selectBackground", selection)
+        window.option_add(f"*{widget}.selectForeground", text)
+        window.option_add(f"*{widget}.highlightBackground", border)
+        window.option_add(f"*{widget}.highlightColor", accent)
+
+
 def create_main_window(background=None):
-    """Создаёт окно NetScope с масштабируемым фоном справа.
+    """Создаёт тёмное окно NetScope с масштабируемым фоном справа.
 
     При запуске видно правые 350 пикселей исходного фона. При изменении
     размеров окна пропорции рисунка сохраняются. Ссылка
@@ -305,6 +424,7 @@ def create_main_window(background=None):
     """
     window = tk.Tk()
     window.title("NetScope")
+    _apply_dark_theme(window)
     start_width, start_height = 1170, 550
     start_panel_width = 350
     min_controls_width = 500
@@ -323,7 +443,7 @@ def create_main_window(background=None):
         )
         return window
 
-    picture = tk.Label(window, bg="#101e39", bd=0, highlightthickness=0)
+    picture = tk.Label(window, bg=window["bg"], bd=0, highlightthickness=0)
     picture.pack(side="right", fill="y")
     last_size = None
 
@@ -394,7 +514,10 @@ def create_output_box(tab) -> tk.Text:
         tk.TclError: Вкладка закрыта или Tk не смог создать журнал.
     """
     ttk.Label(tab, text="Результаты").pack(anchor="w")
-    output = tk.Text(tab, height=8, state="disabled")
+    output = tk.Text(
+        tab, height=8, state="disabled", relief="flat", borderwidth=0,
+        highlightthickness=1, padx=8, pady=5,
+    )
     output.pack(fill="both", expand=True)
     return output
 
@@ -605,7 +728,7 @@ def create_scan_table(tab) -> ttk.Treeview:
     }
     table = ttk.Treeview(tab, columns=tuple(titles), show="headings", height=4)
     for key, title in titles.items():
-        table.heading(key, text=title)
+        table.heading(key, text=title, anchor="w")
 
     table.pack(fill="x", pady=(0, 10))
     return table
@@ -733,7 +856,7 @@ def create_scanner_tab(
     for name, label in fields:
         ttk.Label(tab, text=label).pack(anchor="w")
         entry = ttk.Entry(tab, name=name)
-        entry.pack(fill="x", pady=(0, 10))
+        entry.pack(fill="x", pady=(0, 6))
         entries[name] = entry
 
     def on_scan_click():
@@ -764,6 +887,7 @@ def create_scanner_tab(
     tab.start_button = ttk.Button(
         controls,
         text="Сканировать",
+        style="Primary.TButton",
         command=on_scan_click,
     )
     tab.start_button.pack(side="left")
@@ -774,7 +898,7 @@ def create_scanner_tab(
         command=tab.request_stop,
         state="disabled",
     )
-    tab.stop_button.pack(side="left", padx=8)
+    tab.stop_button.pack(side="left", padx=6)
 
     status = "Готово к сканированию"
     if task is None:
@@ -895,7 +1019,7 @@ def create_scanner_tab(
             text="Демо без сети",
             command=lambda: tab.start_task(_demo_results, {}),
         )
-        demo.pack(side="left", padx=8)
+        demo.pack(side="left", padx=6)
         tab.locked_controls += (demo,)
     tab.display_scan_results = display_scan_results
     return tab
@@ -1028,6 +1152,7 @@ def create_analyzer_tab(notebook, output_path=None):
         controls,
         name="start",
         text="Начать захват",
+        style="Primary.TButton",
         state="disabled",
     )
     tab.start_button.pack(side="left")
@@ -1067,7 +1192,7 @@ def create_analyzer_tab(notebook, output_path=None):
     }
     table = ttk.Treeview(tab, columns=tuple(titles), show="headings", height=5)
     for key, title in titles.items():
-        table.heading(key, text=title)
+        table.heading(key, text=title, anchor="w")
         table.column(key, width=170 if key == "time" else 140)
 
     table.pack(fill="both", expand=True, pady=(10, 0))
