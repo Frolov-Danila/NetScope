@@ -1,0 +1,4 @@
+[theme]
+inherit = "basic"
+stylesheets = ["basic.css", "netscope.css"]
+pygments_style = { default = "friendly" }

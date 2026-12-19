@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+
+<html lang="ru" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Документация NetScope &#8212; NetScope · Документация</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="_static/netscope.css?v=115b1838" />
+    <script src="_static/documentation_options.js?v=441f4bc5"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/translations.js?v=cd1d70c9"></script>
+    <link rel="index" title="Алфавитный указатель" href="genindex.html" />
+    <link rel="search" title="Поиск" href="search.html" />
+    <link rel="next" title="Запуск приложения" href="main.html" /> 
+  </head><body>
+
+<header class="top" id="start">
+  <div class="top-inner">
+    <a class="brand" href="#">
+      <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
+        <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M1 18h10l4-8 6 16 4-8h10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+      </svg>NetScope
+    </a>
+    <a class="top-index" href="genindex.html">Указатель</a>
+    <a class="mobile-menu" href="#menu">Разделы</a>
+    <form class="lookup" action="search.html" method="get" role="search">
+      <input type="search" name="q" aria-label="Поиск по документации" placeholder="Найти функцию или раздел" required>
+      <button type="submit" aria-label="Искать">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+    </form>
+  </div>
+</header>
+
+<div class="docs">
+  <nav class="menu" id="menu" aria-label="Оглавление">
+    <a href="#" class="current">Обзор проекта</a>
+    <p class="caption" role="heading"><span class="caption-text">Приложение</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="main.html">Запуск приложения</a></li>
+<li class="toctree-l1"><a class="reference internal" href="interface.html">Интерфейс Tkinter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="data.html">Форматы данных</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Сканирование</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="scan_adapter.html">Адаптер сканера</a></li>
+<li class="toctree-l1"><a class="reference internal" href="scanner.html">Сканер сети</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ports.html">Справочник портов</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ports_parser.html">Парсер реестра IANA</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Анализ трафика</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="capture_adapter.html">Сеанс захвата</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analyzer.html">Анализатор пакетов</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="tests.html">Тесты проекта</a></li>
+<li class="toctree-l1"><a class="reference internal" href="build.html">Сборка документации</a></li>
+</ul>
+
+    <p class="caption">Справочник</p>
+    <a href="py-modindex.html">Модули Python</a>
+    <a href="genindex.html">Указатель имён</a>
+  </nav>
+  <main class="body">
+    
+  <section id="netscope">
+<h1>Документация NetScope<a class="headerlink" href="#netscope" title="Ссылка на этот заголовок">#</a></h1>
+<p>NetScope показывает доступные узлы локальной сети и открытые TCP-порты,
+а на второй вкладке выводит сведения о сетевых пакетах и статистику по протоколам.
+Здесь собраны описания модулей, сигнатуры функций и примеры данных, которые
+передаются между частями приложения.</p>
+<div class="routes">
+  <a href="interface.html"><small>01 &nbsp; / &nbsp; Tkinter</small><strong>Интерфейс</strong><span>Окно, вкладки, обработчики событий и экспорт</span></a>
+  <a href="scanner.html"><small>02 &nbsp; / &nbsp; TCP</small><strong>Сканирование</strong><span>Узлы, порты и названия сетевых служб</span></a>
+  <a href="analyzer.html"><small>03 &nbsp; / &nbsp; Scapy</small><strong>Анализ трафика</strong><span>Записи пакетов, фильтры и статистика</span></a>
+</div><section id="id1">
+<h2>Как связаны модули<a class="headerlink" href="#id1" title="Ссылка на этот заголовок">#</a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 28.0%" />
+<col style="width: 72.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Этап</p></th>
+<th class="head"><p>Вызовы и результат</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Запуск</p></td>
+<td><p><a class="reference internal" href="main.html#module-main" title="main"><code class="xref py py-mod docutils literal notranslate"><span class="pre">main</span></code></a> передаёт управление <a class="reference internal" href="interface.html#interface.run_app" title="interface.run_app"><code class="xref py py-func docutils literal notranslate"><span class="pre">interface.run_app()</span></code></a>. Tkinter
+создаёт окно, обе вкладки и запускает цикл обработки событий.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Поиск узлов</p></td>
+<td><p><a class="reference internal" href="scan_adapter.html#module-scan_adapter" title="scan_adapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">scan_adapter</span></code></a> проверяет параметры формы и запускает задачу
+в отдельном процессе. <a class="reference internal" href="scanner.html#module-scanner" title="scanner"><code class="xref py py-mod docutils literal notranslate"><span class="pre">scanner</span></code></a> возвращает список узлов.</p></td>
+</tr>
+<tr class="row-even"><td><p>Справочник служб</p></td>
+<td><p><a class="reference internal" href="ports.html#module-ports" title="ports"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ports</span></code></a> хранит названия служб. Для обновления справочника
+отдельно используется <a class="reference internal" href="ports_parser.html#module-ports_parser" title="ports_parser"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ports_parser</span></code></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Приём пакетов</p></td>
+<td><p><a class="reference internal" href="capture_adapter.html#capture_adapter.CaptureSession" title="capture_adapter.CaptureSession"><code class="xref py py-class docutils literal notranslate"><span class="pre">capture_adapter.CaptureSession</span></code></a> получает записи от <a class="reference internal" href="analyzer.html#module-analyzer" title="analyzer"><code class="xref py py-mod docutils literal notranslate"><span class="pre">analyzer</span></code></a>
+и помещает подходящие в очередь. Интерфейс читает их порциями.</p></td>
+</tr>
+<tr class="row-even"><td><p>Сохранение</p></td>
+<td><p><a class="reference internal" href="interface.html#interface.export_results" title="interface.export_results"><code class="xref py py-func docutils literal notranslate"><span class="pre">interface.export_results()</span></code></a> выгружает таблицы в CSV. Для пакетов
+также доступен JSON через <a class="reference internal" href="analyzer.html#analyzer.export_packets" title="analyzer.export_packets"><code class="xref py py-func docutils literal notranslate"><span class="pre">analyzer.export_packets()</span></code></a>.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id2">
+<h2>С чего начать<a class="headerlink" href="#id2" title="Ссылка на этот заголовок">#</a></h2>
+<ul class="simple">
+<li><p>Для запуска без сетевых операций см. <a class="reference internal" href="main.html"><span class="doc">Запуск приложения</span></a>.</p></li>
+<li><p>Примеры словарей и различия между форматами описаны в разделе <a class="reference internal" href="data.html"><span class="doc">Форматы данных</span></a>.</p></li>
+<li><p>Все имена классов и функций собраны в <a class="reference internal" href="genindex.html"><span class="std std-ref">предметном указателе</span></a>.</p></li>
+<li><p>Для проверки изменений откройте <a class="reference internal" href="tests.html"><span class="doc">Тесты проекта</span></a> и <a class="reference internal" href="build.html"><span class="doc">Сборка документации</span></a>.</p></li>
+</ul>
+<div class="toctree-wrapper compound">
+</div>
+<div class="toctree-wrapper compound">
+</div>
+<div class="toctree-wrapper compound">
+</div>
+<div class="toctree-wrapper compound">
+</div>
+</section>
+</section>
+
+
+    <div class="pager"><a class="next" href="main.html"><small>Дальше</small>Запуск приложения</a></div>
+  </main>
+  
+</div>
+<footer>NetScope &nbsp; / &nbsp; Документация проекта &nbsp; · &nbsp; Sphinx 9.1.1</footer>
+  </body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+
+<html lang="ru" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Тесты проекта &#8212; NetScope · Документация</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="_static/netscope.css?v=115b1838" />
+    <script src="_static/documentation_options.js?v=441f4bc5"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/translations.js?v=cd1d70c9"></script>
+    <link rel="index" title="Алфавитный указатель" href="genindex.html" />
+    <link rel="search" title="Поиск" href="search.html" />
+    <link rel="next" title="Тесты интерфейса" href="test_interface.html" />
+    <link rel="prev" title="Анализатор пакетов" href="analyzer.html" /> 
+  </head><body>
+
+<header class="top" id="start">
+  <div class="top-inner">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
+        <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M1 18h10l4-8 6 16 4-8h10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+      </svg>NetScope
+    </a>
+    <a class="top-index" href="genindex.html">Указатель</a>
+    <a class="mobile-menu" href="#menu">Разделы</a>
+    <form class="lookup" action="search.html" method="get" role="search">
+      <input type="search" name="q" aria-label="Поиск по документации" placeholder="Найти функцию или раздел" required>
+      <button type="submit" aria-label="Искать">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+    </form>
+  </div>
+</header>
+
+<div class="docs">
+  <nav class="menu" id="menu" aria-label="Оглавление">
+    <a href="index.html">Обзор проекта</a>
+    <p class="caption" role="heading"><span class="caption-text">Приложение</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="main.html">Запуск приложения</a></li>
+<li class="toctree-l1"><a class="reference internal" href="interface.html">Интерфейс Tkinter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="data.html">Форматы данных</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Сканирование</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="scan_adapter.html">Адаптер сканера</a></li>
+<li class="toctree-l1"><a class="reference internal" href="scanner.html">Сканер сети</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ports.html">Справочник портов</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ports_parser.html">Парсер реестра IANA</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Анализ трафика</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="capture_adapter.html">Сеанс захвата</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analyzer.html">Анализатор пакетов</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Тесты проекта</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="test_interface.html">Тесты интерфейса</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scanner_test.html">Тесты сканера</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analyzer_test.html">Тесты анализатора</a></li>
+<li class="toctree-l2"><a class="reference internal" href="parser_test.html">Тесты парсера</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="build.html">Сборка документации</a></li>
+</ul>
+
+    <p class="caption">Справочник</p>
+    <a href="py-modindex.html">Модули Python</a>
+    <a href="genindex.html">Указатель имён</a>
+  </nav>
+  <main class="body">
+    
+  <section id="id1">
+<h1>Тесты проекта<a class="headerlink" href="#id1" title="Ссылка на этот заголовок">#</a></h1>
+<p>Тесты написаны с помощью <code class="docutils literal notranslate"><span class="pre">unittest</span></code>. Для запуска всех проверок из корня
+проекта с установленными зависимостями выполните следующую команду.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>pytest
+</pre></div>
+</div>
+<p>Для тестов Tkinter нужен графический сеанс. Сетевые вызовы в тестах
+подменяются или проверяются на локальных данных. Проверка реального
+драйвера захвата проводится отдельно.</p>
+<section id="id2">
+<h2>Выбор набора<a class="headerlink" href="#id2" title="Ссылка на этот заголовок">#</a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 32.0%" />
+<col style="width: 68.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Модуль</p></th>
+<th class="head"><p>Какие сценарии проверяются</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="test_interface.html"><span class="doc">Тесты интерфейса</span></a></p></td>
+<td><p>Окно и фон, поля форм, отмена, интеграция с адаптерами, таблицы,
+статистика, экспорт и обработка ошибок.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="scanner_test.html"><span class="doc">Тесты сканера</span></a></p></td>
+<td><p>Диапазоны IPv4 и IPv6, доступность узлов, порты и названия служб.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="analyzer_test.html"><span class="doc">Тесты анализатора</span></a></p></td>
+<td><p>Запуск и остановка захвата, обработка пакетов и фильтры.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="parser_test.html"><span class="doc">Тесты парсера</span></a></p></td>
+<td><p>Границы диапазонов, данные реестра и структура модуля портов.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Для запуска только тестов интерфейса используйте <code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">test_interface.py</span></code>.
+Для отдельного класса укажите его имя через два двоеточия.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>pytest<span class="w"> </span>test_interface.py::TestExportErrors
+</pre></div>
+</div>
+<div class="toctree-wrapper compound">
+</div>
+</section>
+</section>
+
+
+    <div class="pager"><a href="analyzer.html"><small>Назад</small>Анализатор пакетов</a><a class="next" href="test_interface.html"><small>Дальше</small>Тесты интерфейса</a></div>
+  </main>
+  
+    <aside class="onpage"><p class="caption">На странице</p><ul>
+<li><a class="reference internal" href="#">Тесты проекта</a><ul>
+<li><a class="reference internal" href="#id2">Выбор набора</a></li>
+</ul>
+</li>
+</ul>
+<a href="#start">Наверх ↑</a></aside>
+  
+</div>
+<footer>NetScope &nbsp; / &nbsp; Документация проекта &nbsp; · &nbsp; Sphinx 9.1.1</footer>
+  </body>
+</html>

@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+
+<html lang="ru" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Тесты сканера &#8212; NetScope · Документация</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="_static/netscope.css?v=115b1838" />
+    <script src="_static/documentation_options.js?v=441f4bc5"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/translations.js?v=cd1d70c9"></script>
+    <link rel="index" title="Алфавитный указатель" href="genindex.html" />
+    <link rel="search" title="Поиск" href="search.html" />
+    <link rel="next" title="Тесты анализатора" href="analyzer_test.html" />
+    <link rel="prev" title="Тесты интерфейса" href="test_interface.html" /> 
+  </head><body>
+
+<header class="top" id="start">
+  <div class="top-inner">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
+        <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M1 18h10l4-8 6 16 4-8h10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+      </svg>NetScope
+    </a>
+    <a class="top-index" href="genindex.html">Указатель</a>
+    <a class="mobile-menu" href="#menu">Разделы</a>
+    <form class="lookup" action="search.html" method="get" role="search">
+      <input type="search" name="q" aria-label="Поиск по документации" placeholder="Найти функцию или раздел" required>
+      <button type="submit" aria-label="Искать">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+    </form>
+  </div>
+</header>
+
+<div class="docs">
+  <nav class="menu" id="menu" aria-label="Оглавление">
+    <a href="index.html">Обзор проекта</a>
+    <p class="caption" role="heading"><span class="caption-text">Приложение</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="main.html">Запуск приложения</a></li>
+<li class="toctree-l1"><a class="reference internal" href="interface.html">Интерфейс Tkinter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="data.html">Форматы данных</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Сканирование</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="scan_adapter.html">Адаптер сканера</a></li>
+<li class="toctree-l1"><a class="reference internal" href="scanner.html">Сканер сети</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ports.html">Справочник портов</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ports_parser.html">Парсер реестра IANA</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Анализ трафика</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="capture_adapter.html">Сеанс захвата</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analyzer.html">Анализатор пакетов</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="tests.html">Тесты проекта</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="test_interface.html">Тесты интерфейса</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Тесты сканера</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analyzer_test.html">Тесты анализатора</a></li>
+<li class="toctree-l2"><a class="reference internal" href="parser_test.html">Тесты парсера</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="build.html">Сборка документации</a></li>
+</ul>
+
+    <p class="caption">Справочник</p>
+    <a href="py-modindex.html">Модули Python</a>
+    <a href="genindex.html">Указатель имён</a>
+  </nav>
+  <main class="body">
+    
+  <section id="module-scanner_test">
+<span id="id1"></span><h1>Тесты сканера<a class="headerlink" href="#module-scanner_test" title="Ссылка на этот заголовок">#</a></h1>
+<p>Тесты для функций модуля <a class="reference internal" href="scanner.html#module-scanner" title="scanner"><code class="xref py py-mod docutils literal notranslate"><span class="pre">scanner</span></code></a>.</p>
+<p>Сетевые операции изолируются с помощью моков, поэтому тесты не зависят от
+реального состояния сети и работают быстро и детерминированно.</p>
+<p><a class="reference internal" href="tests.html"><span class="doc">Все наборы тестов</span></a></p>
+<section id="getlocaliptests">
+<h2>GetLocalIpTests<a class="headerlink" href="#getlocaliptests" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="scanner_test.GetLocalIpTests">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">GetLocalIpTests</span></span><a class="headerlink" href="#scanner_test.GetLocalIpTests" title="Ссылка на это определение">#</a></dt>
+<dd><p>Тесты для <a class="reference internal" href="scanner.html#scanner.get_local_ip" title="scanner.get_local_ip"><code class="xref py py-func docutils literal notranslate"><span class="pre">scanner.get_local_ip()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.GetLocalIpTests._mock_socket">
+<span class="sig-prename descclassname"><span class="pre">GetLocalIpTests.</span></span><span class="sig-name descname"><span class="pre">_mock_socket</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">getsockname</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('192.168.0.10',</span> <span class="pre">53)</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.GetLocalIpTests._mock_socket" title="Ссылка на это определение">#</a></dt>
+<dd><p>Подменяет сокет при проверке локального адреса.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.GetLocalIpTests.test_returns_ipv4_address">
+<span class="sig-prename descclassname"><span class="pre">GetLocalIpTests.</span></span><span class="sig-name descname"><span class="pre">test_returns_ipv4_address</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.GetLocalIpTests.test_returns_ipv4_address" title="Ссылка на это определение">#</a></dt>
+<dd><p>Возвращается локальный адрес IPv4.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.GetLocalIpTests.test_returns_ipv6_address">
+<span class="sig-prename descclassname"><span class="pre">GetLocalIpTests.</span></span><span class="sig-name descname"><span class="pre">test_returns_ipv6_address</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.GetLocalIpTests.test_returns_ipv6_address" title="Ссылка на это определение">#</a></dt>
+<dd><p>Возвращается локальный адрес IPv6.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.GetLocalIpTests.test_returns_none_on_oserror">
+<span class="sig-prename descclassname"><span class="pre">GetLocalIpTests.</span></span><span class="sig-name descname"><span class="pre">test_returns_none_on_oserror</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.GetLocalIpTests.test_returns_none_on_oserror" title="Ссылка на это определение">#</a></dt>
+<dd><p>При ошибке сокета результат равен <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</dd></dl>
+
+</section>
+<section id="getnetworkrangetests">
+<h2>GetNetworkRangeTests<a class="headerlink" href="#getnetworkrangetests" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="scanner_test.GetNetworkRangeTests">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">GetNetworkRangeTests</span></span><a class="headerlink" href="#scanner_test.GetNetworkRangeTests" title="Ссылка на это определение">#</a></dt>
+<dd><p>Тесты для <a class="reference internal" href="scanner.html#scanner.get_network_range" title="scanner.get_network_range"><code class="xref py py-func docutils literal notranslate"><span class="pre">scanner.get_network_range()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.GetNetworkRangeTests.test_dotted_mask">
+<span class="sig-prename descclassname"><span class="pre">GetNetworkRangeTests.</span></span><span class="sig-name descname"><span class="pre">test_dotted_mask</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.GetNetworkRangeTests.test_dotted_mask" title="Ссылка на это определение">#</a></dt>
+<dd><p>Маска из четырёх октетов задаёт нужную сеть.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.GetNetworkRangeTests.test_prefix_mask_as_int">
+<span class="sig-prename descclassname"><span class="pre">GetNetworkRangeTests.</span></span><span class="sig-name descname"><span class="pre">test_prefix_mask_as_int</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.GetNetworkRangeTests.test_prefix_mask_as_int" title="Ссылка на это определение">#</a></dt>
+<dd><p>Длина префикса принимается как число.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.GetNetworkRangeTests.test_prefix_mask_with_slash">
+<span class="sig-prename descclassname"><span class="pre">GetNetworkRangeTests.</span></span><span class="sig-name descname"><span class="pre">test_prefix_mask_with_slash</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.GetNetworkRangeTests.test_prefix_mask_with_slash" title="Ссылка на это определение">#</a></dt>
+<dd><p>Префикс можно передать со знаком <code class="docutils literal notranslate"><span class="pre">/</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.GetNetworkRangeTests.test_ipv6_network">
+<span class="sig-prename descclassname"><span class="pre">GetNetworkRangeTests.</span></span><span class="sig-name descname"><span class="pre">test_ipv6_network</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.GetNetworkRangeTests.test_ipv6_network" title="Ссылка на это определение">#</a></dt>
+<dd><p>Диапазон адресов строится и для IPv6.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.GetNetworkRangeTests.test_uses_local_ip_when_not_given">
+<span class="sig-prename descclassname"><span class="pre">GetNetworkRangeTests.</span></span><span class="sig-name descname"><span class="pre">test_uses_local_ip_when_not_given</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.GetNetworkRangeTests.test_uses_local_ip_when_not_given" title="Ссылка на это определение">#</a></dt>
+<dd><p>Без адреса используется локальный IP.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.GetNetworkRangeTests.test_raises_when_local_ip_unknown">
+<span class="sig-prename descclassname"><span class="pre">GetNetworkRangeTests.</span></span><span class="sig-name descname"><span class="pre">test_raises_when_local_ip_unknown</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.GetNetworkRangeTests.test_raises_when_local_ip_unknown" title="Ссылка на это определение">#</a></dt>
+<dd><p>Неизвестный локальный IP вызывает исключение.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.GetNetworkRangeTests.test_raises_on_invalid_ip">
+<span class="sig-prename descclassname"><span class="pre">GetNetworkRangeTests.</span></span><span class="sig-name descname"><span class="pre">test_raises_on_invalid_ip</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.GetNetworkRangeTests.test_raises_on_invalid_ip" title="Ссылка на это определение">#</a></dt>
+<dd><p>Некорректный адрес отклоняется.</p>
+</dd></dl>
+
+</section>
+<section id="checkhosttests">
+<h2>CheckHostTests<a class="headerlink" href="#checkhosttests" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="scanner_test.CheckHostTests">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">CheckHostTests</span></span><a class="headerlink" href="#scanner_test.CheckHostTests" title="Ссылка на это определение">#</a></dt>
+<dd><p>Тесты для <a class="reference internal" href="scanner.html#scanner.check_host" title="scanner.check_host"><code class="xref py py-func docutils literal notranslate"><span class="pre">scanner.check_host()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.CheckHostTests._tcp_socket">
+<span class="sig-prename descclassname"><span class="pre">CheckHostTests.</span></span><span class="sig-name descname"><span class="pre">_tcp_socket</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">connect_result</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">side_effect</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.CheckHostTests._tcp_socket" title="Ссылка на это определение">#</a></dt>
+<dd><p>Имитирует результат TCP-соединения.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.CheckHostTests.test_ping_success_returns_true">
+<span class="sig-prename descclassname"><span class="pre">CheckHostTests.</span></span><span class="sig-name descname"><span class="pre">test_ping_success_returns_true</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.CheckHostTests.test_ping_success_returns_true" title="Ссылка на это определение">#</a></dt>
+<dd><p>Успешного ответа ping достаточно.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.CheckHostTests.test_ping_failure_falls_back_to_tcp_success">
+<span class="sig-prename descclassname"><span class="pre">CheckHostTests.</span></span><span class="sig-name descname"><span class="pre">test_ping_failure_falls_back_to_tcp_success</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.CheckHostTests.test_ping_failure_falls_back_to_tcp_success" title="Ссылка на это определение">#</a></dt>
+<dd><p>После неудачного ping учитывается успешное TCP-соединение.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.CheckHostTests.test_ping_arguments_are_strings">
+<span class="sig-prename descclassname"><span class="pre">CheckHostTests.</span></span><span class="sig-name descname"><span class="pre">test_ping_arguments_are_strings</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.CheckHostTests.test_ping_arguments_are_strings" title="Ссылка на это определение">#</a></dt>
+<dd><p>На Linux все аргументы subprocess должны быть строками.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.CheckHostTests.test_tcp_refused_code_returns_true">
+<span class="sig-prename descclassname"><span class="pre">CheckHostTests.</span></span><span class="sig-name descname"><span class="pre">test_tcp_refused_code_returns_true</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.CheckHostTests.test_tcp_refused_code_returns_true" title="Ссылка на это определение">#</a></dt>
+<dd><p>Отказ в соединении подтверждает доступность узла.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.CheckHostTests.test_all_checks_fail_returns_false">
+<span class="sig-prename descclassname"><span class="pre">CheckHostTests.</span></span><span class="sig-name descname"><span class="pre">test_all_checks_fail_returns_false</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.CheckHostTests.test_all_checks_fail_returns_false" title="Ссылка на это определение">#</a></dt>
+<dd><p>Узел без отклика помечается как недоступный.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.CheckHostTests.test_ping_subprocess_error_is_ignored">
+<span class="sig-prename descclassname"><span class="pre">CheckHostTests.</span></span><span class="sig-name descname"><span class="pre">test_ping_subprocess_error_is_ignored</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.CheckHostTests.test_ping_subprocess_error_is_ignored" title="Ссылка на это определение">#</a></dt>
+<dd><p>Ошибка запуска ping не прерывает проверку.</p>
+</dd></dl>
+
+</section>
+<section id="scanhoststests">
+<h2>ScanHostsTests<a class="headerlink" href="#scanhoststests" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="scanner_test.ScanHostsTests">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ScanHostsTests</span></span><a class="headerlink" href="#scanner_test.ScanHostsTests" title="Ссылка на это определение">#</a></dt>
+<dd><p>Тесты для <a class="reference internal" href="scanner.html#scanner.scan_hosts" title="scanner.scan_hosts"><code class="xref py py-func docutils literal notranslate"><span class="pre">scanner.scan_hosts()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.ScanHostsTests.test_returns_sorted_active_hosts">
+<span class="sig-prename descclassname"><span class="pre">ScanHostsTests.</span></span><span class="sig-name descname"><span class="pre">test_returns_sorted_active_hosts</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.ScanHostsTests.test_returns_sorted_active_hosts" title="Ссылка на это определение">#</a></dt>
+<dd><p>Доступные узлы упорядочены по адресу.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.ScanHostsTests.test_no_active_hosts_returns_empty">
+<span class="sig-prename descclassname"><span class="pre">ScanHostsTests.</span></span><span class="sig-name descname"><span class="pre">test_no_active_hosts_returns_empty</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.ScanHostsTests.test_no_active_hosts_returns_empty" title="Ссылка на это определение">#</a></dt>
+<dd><p>При отсутствии узлов возвращается пустой список.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.ScanHostsTests.test_host_worker_error">
+<span class="sig-prename descclassname"><span class="pre">ScanHostsTests.</span></span><span class="sig-name descname"><span class="pre">test_host_worker_error</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.ScanHostsTests.test_host_worker_error" title="Ссылка на это определение">#</a></dt>
+<dd><p>Сбой проверки узла передаётся вызывающему коду.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.ScanHostsTests.test_max_hosts_limits_scan">
+<span class="sig-prename descclassname"><span class="pre">ScanHostsTests.</span></span><span class="sig-name descname"><span class="pre">test_max_hosts_limits_scan</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.ScanHostsTests.test_max_hosts_limits_scan" title="Ссылка на это определение">#</a></dt>
+<dd><p>Число проверок ограничено параметром <code class="docutils literal notranslate"><span class="pre">max_hosts</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.ScanHostsTests.test_zero_max_hosts_returns_empty">
+<span class="sig-prename descclassname"><span class="pre">ScanHostsTests.</span></span><span class="sig-name descname"><span class="pre">test_zero_max_hosts_returns_empty</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.ScanHostsTests.test_zero_max_hosts_returns_empty" title="Ссылка на это определение">#</a></dt>
+<dd><p>Нулевой лимит даёт пустой результат.</p>
+</dd></dl>
+
+</section>
+<section id="createtcpsockettests">
+<h2>CreateTcpSocketTests<a class="headerlink" href="#createtcpsockettests" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="scanner_test.CreateTcpSocketTests">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">CreateTcpSocketTests</span></span><a class="headerlink" href="#scanner_test.CreateTcpSocketTests" title="Ссылка на это определение">#</a></dt>
+<dd><p>Тесты для <a class="reference internal" href="scanner.html#scanner._create_tcp_socket" title="scanner._create_tcp_socket"><code class="xref py py-func docutils literal notranslate"><span class="pre">scanner._create_tcp_socket()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.CreateTcpSocketTests.test_ipv4_family">
+<span class="sig-prename descclassname"><span class="pre">CreateTcpSocketTests.</span></span><span class="sig-name descname"><span class="pre">test_ipv4_family</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.CreateTcpSocketTests.test_ipv4_family" title="Ссылка на это определение">#</a></dt>
+<dd><p>Для IPv4 выбирается семейство <code class="docutils literal notranslate"><span class="pre">AF_INET</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.CreateTcpSocketTests.test_ipv6_family">
+<span class="sig-prename descclassname"><span class="pre">CreateTcpSocketTests.</span></span><span class="sig-name descname"><span class="pre">test_ipv6_family</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.CreateTcpSocketTests.test_ipv6_family" title="Ссылка на это определение">#</a></dt>
+<dd><p>Для IPv6 выбирается семейство <code class="docutils literal notranslate"><span class="pre">AF_INET6</span></code>.</p>
+</dd></dl>
+
+</section>
+<section id="checktcpporttests">
+<h2>CheckTcpPortTests<a class="headerlink" href="#checktcpporttests" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="scanner_test.CheckTcpPortTests">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">CheckTcpPortTests</span></span><a class="headerlink" href="#scanner_test.CheckTcpPortTests" title="Ссылка на это определение">#</a></dt>
+<dd><p>Тесты для <a class="reference internal" href="scanner.html#scanner._check_tcp_port" title="scanner._check_tcp_port"><code class="xref py py-func docutils literal notranslate"><span class="pre">scanner._check_tcp_port()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.CheckTcpPortTests._socket_context">
+<span class="sig-prename descclassname"><span class="pre">CheckTcpPortTests.</span></span><span class="sig-name descname"><span class="pre">_socket_context</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">connect_ex_result</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">side_effect</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.CheckTcpPortTests._socket_context" title="Ссылка на это определение">#</a></dt>
+<dd><p>Готовит подмену сокета для контекстного менеджера.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.CheckTcpPortTests.test_open_port_returns_true">
+<span class="sig-prename descclassname"><span class="pre">CheckTcpPortTests.</span></span><span class="sig-name descname"><span class="pre">test_open_port_returns_true</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.CheckTcpPortTests.test_open_port_returns_true" title="Ссылка на это определение">#</a></dt>
+<dd><p>Открытый порт распознаётся.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.CheckTcpPortTests.test_closed_port_returns_false">
+<span class="sig-prename descclassname"><span class="pre">CheckTcpPortTests.</span></span><span class="sig-name descname"><span class="pre">test_closed_port_returns_false</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.CheckTcpPortTests.test_closed_port_returns_false" title="Ссылка на это определение">#</a></dt>
+<dd><p>Закрытый порт не считается открытым.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.CheckTcpPortTests.test_oserror_returns_false">
+<span class="sig-prename descclassname"><span class="pre">CheckTcpPortTests.</span></span><span class="sig-name descname"><span class="pre">test_oserror_returns_false</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.CheckTcpPortTests.test_oserror_returns_false" title="Ссылка на это определение">#</a></dt>
+<dd><p>Ошибка сокета даёт отрицательный результат.</p>
+</dd></dl>
+
+</section>
+<section id="scanportstests">
+<h2>ScanPortsTests<a class="headerlink" href="#scanportstests" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="scanner_test.ScanPortsTests">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ScanPortsTests</span></span><a class="headerlink" href="#scanner_test.ScanPortsTests" title="Ссылка на это определение">#</a></dt>
+<dd><p>Тесты для <a class="reference internal" href="scanner.html#scanner.scan_ports" title="scanner.scan_ports"><code class="xref py py-func docutils literal notranslate"><span class="pre">scanner.scan_ports()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.ScanPortsTests.test_filters_and_sorts_open_ports">
+<span class="sig-prename descclassname"><span class="pre">ScanPortsTests.</span></span><span class="sig-name descname"><span class="pre">test_filters_and_sorts_open_ports</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.ScanPortsTests.test_filters_and_sorts_open_ports" title="Ссылка на это определение">#</a></dt>
+<dd><p>Остаются только открытые порты в порядке возрастания.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.ScanPortsTests.test_accepts_ports_database_dict">
+<span class="sig-prename descclassname"><span class="pre">ScanPortsTests.</span></span><span class="sig-name descname"><span class="pre">test_accepts_ports_database_dict</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.ScanPortsTests.test_accepts_ports_database_dict" title="Ссылка на это определение">#</a></dt>
+<dd><p>Допускается словарь служб по протоколам.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.ScanPortsTests.test_empty_list_returns_empty">
+<span class="sig-prename descclassname"><span class="pre">ScanPortsTests.</span></span><span class="sig-name descname"><span class="pre">test_empty_list_returns_empty</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.ScanPortsTests.test_empty_list_returns_empty" title="Ссылка на это определение">#</a></dt>
+<dd><p>Без портов список результатов пуст.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.ScanPortsTests.test_empty_database_returns_empty">
+<span class="sig-prename descclassname"><span class="pre">ScanPortsTests.</span></span><span class="sig-name descname"><span class="pre">test_empty_database_returns_empty</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.ScanPortsTests.test_empty_database_returns_empty" title="Ссылка на это определение">#</a></dt>
+<dd><p>Пустая база даёт пустой список.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.ScanPortsTests.test_port_worker_error">
+<span class="sig-prename descclassname"><span class="pre">ScanPortsTests.</span></span><span class="sig-name descname"><span class="pre">test_port_worker_error</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.ScanPortsTests.test_port_worker_error" title="Ссылка на это определение">#</a></dt>
+<dd><p>При сбое одного задания частичный результат не выдаётся.</p>
+</dd></dl>
+
+</section>
+<section id="getservicenametests">
+<h2>GetServiceNameTests<a class="headerlink" href="#getservicenametests" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="scanner_test.GetServiceNameTests">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">GetServiceNameTests</span></span><a class="headerlink" href="#scanner_test.GetServiceNameTests" title="Ссылка на это определение">#</a></dt>
+<dd><p>Тесты для <a class="reference internal" href="scanner.html#scanner.get_service_name" title="scanner.get_service_name"><code class="xref py py-func docutils literal notranslate"><span class="pre">scanner.get_service_name()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.GetServiceNameTests.setUp">
+<span class="sig-prename descclassname"><span class="pre">GetServiceNameTests.</span></span><span class="sig-name descname"><span class="pre">setUp</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.GetServiceNameTests.setUp" title="Ссылка на это определение">#</a></dt>
+<dd><p>Подготавливает тестовый справочник служб.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.GetServiceNameTests.test_name_from_requested_protocol">
+<span class="sig-prename descclassname"><span class="pre">GetServiceNameTests.</span></span><span class="sig-name descname"><span class="pre">test_name_from_requested_protocol</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.GetServiceNameTests.test_name_from_requested_protocol" title="Ссылка на это определение">#</a></dt>
+<dd><p>Имя берётся из раздела выбранного протокола.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.GetServiceNameTests.test_name_from_other_protocol">
+<span class="sig-prename descclassname"><span class="pre">GetServiceNameTests.</span></span><span class="sig-name descname"><span class="pre">test_name_from_other_protocol</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.GetServiceNameTests.test_name_from_other_protocol" title="Ссылка на это определение">#</a></dt>
+<dd><p>При отсутствии записи проверяется другой протокол.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.GetServiceNameTests.test_fallback_to_socket_database">
+<span class="sig-prename descclassname"><span class="pre">GetServiceNameTests.</span></span><span class="sig-name descname"><span class="pre">test_fallback_to_socket_database</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.GetServiceNameTests.test_fallback_to_socket_database" title="Ссылка на это определение">#</a></dt>
+<dd><p>Используется системный справочник служб.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.GetServiceNameTests.test_unknown_when_socket_raises">
+<span class="sig-prename descclassname"><span class="pre">GetServiceNameTests.</span></span><span class="sig-name descname"><span class="pre">test_unknown_when_socket_raises</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.GetServiceNameTests.test_unknown_when_socket_raises" title="Ссылка на это определение">#</a></dt>
+<dd><p>Ошибка системного справочника даёт значение <code class="docutils literal notranslate"><span class="pre">unknown</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.GetServiceNameTests.test_fallback_without_service_names">
+<span class="sig-prename descclassname"><span class="pre">GetServiceNameTests.</span></span><span class="sig-name descname"><span class="pre">test_fallback_without_service_names</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.GetServiceNameTests.test_fallback_without_service_names" title="Ссылка на это определение">#</a></dt>
+<dd><p>Для номеров без подписей имя берётся из системной базы.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.GetServiceNameTests.test_missing_service_returns_unknown">
+<span class="sig-prename descclassname"><span class="pre">GetServiceNameTests.</span></span><span class="sig-name descname"><span class="pre">test_missing_service_returns_unknown</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.GetServiceNameTests.test_missing_service_returns_unknown" title="Ссылка на это определение">#</a></dt>
+<dd><p>Отсутствие записи во всех справочниках даёт строку unknown.</p>
+</dd></dl>
+
+</section>
+<section id="scanhostdetailstests">
+<h2>ScanHostDetailsTests<a class="headerlink" href="#scanhostdetailstests" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="scanner_test.ScanHostDetailsTests">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ScanHostDetailsTests</span></span><a class="headerlink" href="#scanner_test.ScanHostDetailsTests" title="Ссылка на это определение">#</a></dt>
+<dd><p>Тесты для <a class="reference internal" href="scanner.html#scanner._scan_host_details" title="scanner._scan_host_details"><code class="xref py py-func docutils literal notranslate"><span class="pre">scanner._scan_host_details()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.ScanHostDetailsTests.test_builds_details_dict">
+<span class="sig-prename descclassname"><span class="pre">ScanHostDetailsTests.</span></span><span class="sig-name descname"><span class="pre">test_builds_details_dict</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.ScanHostDetailsTests.test_builds_details_dict" title="Ссылка на это определение">#</a></dt>
+<dd><p>Словарь узла содержит данные об открытых портах.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.ScanHostDetailsTests.test_no_open_ports">
+<span class="sig-prename descclassname"><span class="pre">ScanHostDetailsTests.</span></span><span class="sig-name descname"><span class="pre">test_no_open_ports</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.ScanHostDetailsTests.test_no_open_ports" title="Ссылка на это определение">#</a></dt>
+<dd><p>Узел без открытых портов сохраняется в результатах.</p>
+</dd></dl>
+
+</section>
+<section id="getscanresulttests">
+<h2>GetScanResultTests<a class="headerlink" href="#getscanresulttests" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="scanner_test.GetScanResultTests">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">GetScanResultTests</span></span><a class="headerlink" href="#scanner_test.GetScanResultTests" title="Ссылка на это определение">#</a></dt>
+<dd><p>Тесты для <a class="reference internal" href="scanner.html#scanner.get_scan_result" title="scanner.get_scan_result"><code class="xref py py-func docutils literal notranslate"><span class="pre">scanner.get_scan_result()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.GetScanResultTests.test_returns_sorted_hosts">
+<span class="sig-prename descclassname"><span class="pre">GetScanResultTests.</span></span><span class="sig-name descname"><span class="pre">test_returns_sorted_hosts</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.GetScanResultTests.test_returns_sorted_hosts" title="Ссылка на это определение">#</a></dt>
+<dd><p>Итоговые записи отсортированы по IP-адресу.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="scanner_test.GetScanResultTests.test_returns_sorted_hosts.details">
+<span class="sig-prename descclassname"><span class="pre">GetScanResultTests.test_returns_sorted_hosts.</span></span><span class="sig-name descname"><span class="pre">details</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ip</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">_args</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.GetScanResultTests.test_returns_sorted_hosts.details" title="Ссылка на это определение">#</a></dt>
+<dd><p>Возвращает данные узла без обращения к сети.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.GetScanResultTests.test_returns_empty_when_network_unknown">
+<span class="sig-prename descclassname"><span class="pre">GetScanResultTests.</span></span><span class="sig-name descname"><span class="pre">test_returns_empty_when_network_unknown</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.GetScanResultTests.test_returns_empty_when_network_unknown" title="Ссылка на это определение">#</a></dt>
+<dd><p>Без диапазона сети возвращается пустой список.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.GetScanResultTests.test_details_worker_error">
+<span class="sig-prename descclassname"><span class="pre">GetScanResultTests.</span></span><span class="sig-name descname"><span class="pre">test_details_worker_error</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.GetScanResultTests.test_details_worker_error" title="Ссылка на это определение">#</a></dt>
+<dd><p>Ошибка сборки записи узла доходит до вызывающего кода.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scanner_test.GetScanResultTests.test_returns_empty_when_no_active_hosts">
+<span class="sig-prename descclassname"><span class="pre">GetScanResultTests.</span></span><span class="sig-name descname"><span class="pre">test_returns_empty_when_no_active_hosts</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scanner_test.GetScanResultTests.test_returns_empty_when_no_active_hosts" title="Ссылка на это определение">#</a></dt>
+<dd><p>При отсутствии активных узлов ответ пуст.</p>
+</dd></dl>
+
+</section>
+</section>
+
+
+    <div class="pager"><a href="test_interface.html"><small>Назад</small>Тесты интерфейса</a><a class="next" href="analyzer_test.html"><small>Дальше</small>Тесты анализатора</a></div>
+  </main>
+  
+    <aside class="onpage"><p class="caption">На странице</p><ul>
+<li><a class="reference internal" href="#">Тесты сканера</a><ul>
+<li><a class="reference internal" href="#getlocaliptests">GetLocalIpTests</a></li>
+<li><a class="reference internal" href="#getnetworkrangetests">GetNetworkRangeTests</a></li>
+<li><a class="reference internal" href="#checkhosttests">CheckHostTests</a></li>
+<li><a class="reference internal" href="#scanhoststests">ScanHostsTests</a></li>
+<li><a class="reference internal" href="#createtcpsockettests">CreateTcpSocketTests</a></li>
+<li><a class="reference internal" href="#checktcpporttests">CheckTcpPortTests</a></li>
+<li><a class="reference internal" href="#scanportstests">ScanPortsTests</a></li>
+<li><a class="reference internal" href="#getservicenametests">GetServiceNameTests</a></li>
+<li><a class="reference internal" href="#scanhostdetailstests">ScanHostDetailsTests</a></li>
+<li><a class="reference internal" href="#getscanresulttests">GetScanResultTests</a></li>
+</ul>
+</li>
+</ul>
+<a href="#start">Наверх ↑</a></aside>
+  
+</div>
+<footer>NetScope &nbsp; / &nbsp; Документация проекта &nbsp; · &nbsp; Sphinx 9.1.1</footer>
+  </body>
+</html>

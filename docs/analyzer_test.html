@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+
+<html lang="ru" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Тесты анализатора &#8212; NetScope · Документация</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="_static/netscope.css?v=115b1838" />
+    <script src="_static/documentation_options.js?v=441f4bc5"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/translations.js?v=cd1d70c9"></script>
+    <link rel="index" title="Алфавитный указатель" href="genindex.html" />
+    <link rel="search" title="Поиск" href="search.html" />
+    <link rel="next" title="Тесты парсера" href="parser_test.html" />
+    <link rel="prev" title="Тесты сканера" href="scanner_test.html" /> 
+  </head><body>
+
+<header class="top" id="start">
+  <div class="top-inner">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
+        <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M1 18h10l4-8 6 16 4-8h10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+      </svg>NetScope
+    </a>
+    <a class="top-index" href="genindex.html">Указатель</a>
+    <a class="mobile-menu" href="#menu">Разделы</a>
+    <form class="lookup" action="search.html" method="get" role="search">
+      <input type="search" name="q" aria-label="Поиск по документации" placeholder="Найти функцию или раздел" required>
+      <button type="submit" aria-label="Искать">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+    </form>
+  </div>
+</header>
+
+<div class="docs">
+  <nav class="menu" id="menu" aria-label="Оглавление">
+    <a href="index.html">Обзор проекта</a>
+    <p class="caption" role="heading"><span class="caption-text">Приложение</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="main.html">Запуск приложения</a></li>
+<li class="toctree-l1"><a class="reference internal" href="interface.html">Интерфейс Tkinter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="data.html">Форматы данных</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Сканирование</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="scan_adapter.html">Адаптер сканера</a></li>
+<li class="toctree-l1"><a class="reference internal" href="scanner.html">Сканер сети</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ports.html">Справочник портов</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ports_parser.html">Парсер реестра IANA</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Анализ трафика</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="capture_adapter.html">Сеанс захвата</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analyzer.html">Анализатор пакетов</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="tests.html">Тесты проекта</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="test_interface.html">Тесты интерфейса</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scanner_test.html">Тесты сканера</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Тесты анализатора</a></li>
+<li class="toctree-l2"><a class="reference internal" href="parser_test.html">Тесты парсера</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="build.html">Сборка документации</a></li>
+</ul>
+
+    <p class="caption">Справочник</p>
+    <a href="py-modindex.html">Модули Python</a>
+    <a href="genindex.html">Указатель имён</a>
+  </nav>
+  <main class="body">
+    
+  <section id="module-analyzer_test">
+<span id="id1"></span><h1>Тесты анализатора<a class="headerlink" href="#module-analyzer_test" title="Ссылка на этот заголовок">#</a></h1>
+<p>Проверки <a class="reference internal" href="analyzer.html#module-analyzer" title="analyzer"><code class="xref py py-mod docutils literal notranslate"><span class="pre">analyzer</span></code></a> работают с локальными данными и подменяют операции захвата.</p>
+<p><a class="reference internal" href="tests.html"><span class="doc">Все наборы тестов</span></a></p>
+<section id="testanalyzer">
+<h2>TestAnalyzer<a class="headerlink" href="#testanalyzer" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="analyzer_test.TestAnalyzer">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">TestAnalyzer</span></span><a class="headerlink" href="#analyzer_test.TestAnalyzer" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяет публичные функции анализатора на локальных данных.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="analyzer_test.TestAnalyzer.setUp">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzer.</span></span><span class="sig-name descname"><span class="pre">setUp</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#analyzer_test.TestAnalyzer.setUp" title="Ссылка на это определение">#</a></dt>
+<dd><p>Создаёт пакеты Scapy без обращения к реальному адаптеру.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="analyzer_test.TestAnalyzer.tearDown">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzer.</span></span><span class="sig-name descname"><span class="pre">tearDown</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#analyzer_test.TestAnalyzer.tearDown" title="Ссылка на это определение">#</a></dt>
+<dd><p>Убирает ссылку на тестовый объект захвата.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="analyzer_test.TestAnalyzer.test_start_capture_success">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzer.</span></span><span class="sig-name descname"><span class="pre">test_start_capture_success</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mock_sniffer_cls</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#analyzer_test.TestAnalyzer.test_start_capture_success" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяет словарь пакета, переданный в callback.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>mock_sniffer_cls</strong> – Подмена конструктора AsyncSniffer.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="analyzer_test.TestAnalyzer.test_start_capture_running">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzer.</span></span><span class="sig-name descname"><span class="pre">test_start_capture_running</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mock_sniffer_cls</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#analyzer_test.TestAnalyzer.test_start_capture_running" title="Ссылка на это определение">#</a></dt>
+<dd><p>Запрещает повторный захват до остановки текущего.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>mock_sniffer_cls</strong> – Подмена конструктора AsyncSniffer.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="analyzer_test.TestAnalyzer.test_start_capture_exception">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzer.</span></span><span class="sig-name descname"><span class="pre">test_start_capture_exception</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mock_sniffer_cls</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#analyzer_test.TestAnalyzer.test_start_capture_exception" title="Ссылка на это определение">#</a></dt>
+<dd><p>Ошибка запуска освобождает текущий сеанс.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>mock_sniffer_cls</strong> – Подмена конструктора AsyncSniffer.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="analyzer_test.TestAnalyzer.test_capture_starts_after_timeout">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzer.</span></span><span class="sig-name descname"><span class="pre">test_capture_starts_after_timeout</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mock_sniffer_cls</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#analyzer_test.TestAnalyzer.test_capture_starts_after_timeout" title="Ссылка на это определение">#</a></dt>
+<dd><p>Адаптер, открытый после таймаута, сразу освобождается.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>mock_sniffer_cls</strong> – Подмена конструктора AsyncSniffer.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="analyzer_test.TestAnalyzer.test_stop_capture_not_running">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzer.</span></span><span class="sig-name descname"><span class="pre">test_stop_capture_not_running</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#analyzer_test.TestAnalyzer.test_stop_capture_not_running" title="Ссылка на это определение">#</a></dt>
+<dd><p>Без активного захвата остановка возвращает False.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="analyzer_test.TestAnalyzer.test_stop_capture_running">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzer.</span></span><span class="sig-name descname"><span class="pre">test_stop_capture_running</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#analyzer_test.TestAnalyzer.test_stop_capture_running" title="Ссылка на это определение">#</a></dt>
+<dd><p>Остановка дожидается завершения потока захвата.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="analyzer_test.TestAnalyzer.test_stop_capture_thread_finished">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzer.</span></span><span class="sig-name descname"><span class="pre">test_stop_capture_thread_finished</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#analyzer_test.TestAnalyzer.test_stop_capture_thread_finished" title="Ссылка на это определение">#</a></dt>
+<dd><p>Уже завершённый поток не останавливается повторно.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="analyzer_test.TestAnalyzer.test_process_packet_from_scapy">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzer.</span></span><span class="sig-name descname"><span class="pre">test_process_packet_from_scapy</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#analyzer_test.TestAnalyzer.test_process_packet_from_scapy" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяет распознавание DNS и адрес назначения.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="analyzer_test.TestAnalyzer.test_process_packet_from_dict">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzer.</span></span><span class="sig-name descname"><span class="pre">test_process_packet_from_dict</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#analyzer_test.TestAnalyzer.test_process_packet_from_dict" title="Ссылка на это определение">#</a></dt>
+<dd><p>Готовый словарь пакета возвращается без изменений.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="analyzer_test.TestAnalyzer.test_process_packet_invalid">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzer.</span></span><span class="sig-name descname"><span class="pre">test_process_packet_invalid</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#analyzer_test.TestAnalyzer.test_process_packet_invalid" title="Ссылка на это определение">#</a></dt>
+<dd><p>Вместо пакета нельзя передавать строку.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="analyzer_test.TestAnalyzer.test_filter_packets_by_protocol">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzer.</span></span><span class="sig-name descname"><span class="pre">test_filter_packets_by_protocol</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#analyzer_test.TestAnalyzer.test_filter_packets_by_protocol" title="Ссылка на это определение">#</a></dt>
+<dd><p>Регистр и пробелы не влияют на выбор протокола.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="analyzer_test.TestAnalyzer.test_filter_packets_by_ip">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzer.</span></span><span class="sig-name descname"><span class="pre">test_filter_packets_by_ip</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#analyzer_test.TestAnalyzer.test_filter_packets_by_ip" title="Ссылка на это определение">#</a></dt>
+<dd><p>IP-фильтр применяется к отправителю и получателю.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="analyzer_test.TestAnalyzer.test_filter_packets_combined_empty">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzer.</span></span><span class="sig-name descname"><span class="pre">test_filter_packets_combined_empty</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#analyzer_test.TestAnalyzer.test_filter_packets_combined_empty" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяет отсутствие фильтров и совместный выбор IP и протокола.</p>
+</dd></dl>
+
+</section>
+</section>
+
+
+    <div class="pager"><a href="scanner_test.html"><small>Назад</small>Тесты сканера</a><a class="next" href="parser_test.html"><small>Дальше</small>Тесты парсера</a></div>
+  </main>
+  
+    <aside class="onpage"><p class="caption">На странице</p><ul>
+<li><a class="reference internal" href="#">Тесты анализатора</a><ul>
+<li><a class="reference internal" href="#testanalyzer">TestAnalyzer</a></li>
+</ul>
+</li>
+</ul>
+<a href="#start">Наверх ↑</a></aside>
+  
+</div>
+<footer>NetScope &nbsp; / &nbsp; Документация проекта &nbsp; · &nbsp; Sphinx 9.1.1</footer>
+  </body>
+</html>
