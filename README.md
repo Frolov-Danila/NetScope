@@ -13,10 +13,10 @@ NetScope — настольное приложение для проверки �
 Инструкция проверена на Windows с Python 3.12.10 и Tkinter 8.6. Команды рассчитаны на PowerShell.
 
 1. Установите [Python для Windows](https://www.python.org/downloads/windows/) с компонентами Tcl/Tk и pip. Проверьте командой `python --version`, какой интерпретатор запускается.
-2. Если проект у вас в архиве, распакуйте его и откройте PowerShell в папке с `main.py` и `requirements.txt`. Если используете Git, скачайте ветку `dev` и перейдите в папку проекта.
+2. Если проект у вас в архиве, распакуйте его и откройте PowerShell в папке с `main.py` и `requirements.txt`. Если используете Git, скачайте ветку `main` и перейдите в папку проекта.
 
    ```powershell
-   git clone --branch dev https://github.com/Frolov-Danila/NetScope.git
+   git clone --branch main https://github.com/Frolov-Danila/NetScope.git
    Set-Location NetScope
    ```
 
