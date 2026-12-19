@@ -135,7 +135,8 @@ class CreatePortsFileTests(unittest.TestCase):
 
     def test_trims_iana_assigned_note(self):
         module = self._run_parser()
-        self.assertEqual(module.TCP_PORTS[5555], 'iana-test (Some description)')
+        self.assertEqual(module.TCP_PORTS[5555],
+                         'iana-test (Some description)')
 
     def test_merges_extra_ports(self):
         module = self._run_parser()

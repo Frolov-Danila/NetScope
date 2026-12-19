@@ -130,14 +130,17 @@ class CheckHostTests(unittest.TestCase):
 
     def test_all_checks_fail_returns_false(self):
         ctx = self._tcp_socket(side_effect=OSError('refused'))
-        with patch('scanner.shutil.which', return_value=None), \
-                patch('scanner.socket.socket', return_value=ctx) as mock_socket:
+        with (
+            patch('scanner.shutil.which', return_value=None),
+            patch('scanner.socket.socket', return_value=ctx) as mock_socket,
+        ):
             self.assertFalse(check_host('192.168.0.1'))
         self.assertEqual(mock_socket.call_count, len(DEFAULT_PORTS))
 
     def test_ping_subprocess_error_is_ignored(self):
         ctx = self._tcp_socket(side_effect=OSError('refused'))
         with patch('scanner.shutil.which', return_value='ping'), \
+                patch('scanner.platform.system', return_value='Windows'), \
                 patch('scanner.subprocess.run',
                       side_effect=OSError('boom')), \
                 patch('scanner.socket.socket', return_value=ctx):
@@ -184,7 +187,9 @@ class CreateTcpSocketTests(unittest.TestCase):
     def test_ipv6_family(self):
         with patch('scanner.socket.socket') as mock_socket:
             _create_tcp_socket('::1')
-        mock_socket.assert_called_once_with(socket.AF_INET6, socket.SOCK_STREAM)
+        mock_socket.assert_called_once_with(
+            socket.AF_INET6, socket.SOCK_STREAM
+        )
 
 
 class CheckTcpPortTests(unittest.TestCase):
@@ -297,9 +302,11 @@ class GetScanResultTests(unittest.TestCase):
 
     def test_returns_sorted_hosts(self):
         net = ipa.ip_network('192.168.1.0/29')
-        details = lambda ip, ports, pw, t: {
-            'ip': ip, 'status': 'online', 'open_ports': [],
-        }
+
+        def details(ip, *_args):
+            """Возвращает данные узла без обращения к сети."""
+            return {'ip': ip, 'status': 'online', 'open_ports': []}
+
         with patch('scanner.get_network_range', return_value=net), \
                 patch('scanner.scan_hosts',
                       return_value=['192.168.1.2', '192.168.1.1']), \
