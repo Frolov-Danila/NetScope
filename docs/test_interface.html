@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+
+<html lang="ru" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Тесты интерфейса &#8212; NetScope · Документация</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="_static/netscope.css?v=115b1838" />
+    <script src="_static/documentation_options.js?v=441f4bc5"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/translations.js?v=cd1d70c9"></script>
+    <link rel="index" title="Алфавитный указатель" href="genindex.html" />
+    <link rel="search" title="Поиск" href="search.html" />
+    <link rel="next" title="Тесты сканера" href="scanner_test.html" />
+    <link rel="prev" title="Тесты проекта" href="tests.html" /> 
+  </head><body>
+
+<header class="top" id="start">
+  <div class="top-inner">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
+        <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M1 18h10l4-8 6 16 4-8h10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+      </svg>NetScope
+    </a>
+    <a class="top-index" href="genindex.html">Указатель</a>
+    <a class="mobile-menu" href="#menu">Разделы</a>
+    <form class="lookup" action="search.html" method="get" role="search">
+      <input type="search" name="q" aria-label="Поиск по документации" placeholder="Найти функцию или раздел" required>
+      <button type="submit" aria-label="Искать">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+    </form>
+  </div>
+</header>
+
+<div class="docs">
+  <nav class="menu" id="menu" aria-label="Оглавление">
+    <a href="index.html">Обзор проекта</a>
+    <p class="caption" role="heading"><span class="caption-text">Приложение</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="main.html">Запуск приложения</a></li>
+<li class="toctree-l1"><a class="reference internal" href="interface.html">Интерфейс Tkinter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="data.html">Форматы данных</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Сканирование</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="scan_adapter.html">Адаптер сканера</a></li>
+<li class="toctree-l1"><a class="reference internal" href="scanner.html">Сканер сети</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ports.html">Справочник портов</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ports_parser.html">Парсер реестра IANA</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Анализ трафика</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="capture_adapter.html">Сеанс захвата</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analyzer.html">Анализатор пакетов</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="tests.html">Тесты проекта</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Тесты интерфейса</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scanner_test.html">Тесты сканера</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analyzer_test.html">Тесты анализатора</a></li>
+<li class="toctree-l2"><a class="reference internal" href="parser_test.html">Тесты парсера</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="build.html">Сборка документации</a></li>
+</ul>
+
+    <p class="caption">Справочник</p>
+    <a href="py-modindex.html">Модули Python</a>
+    <a href="genindex.html">Указатель имён</a>
+  </nav>
+  <main class="body">
+    
+  <section id="module-test_interface">
+<span id="id1"></span><h1>Тесты интерфейса<a class="headerlink" href="#module-test_interface" title="Ссылка на этот заголовок">#</a></h1>
+<p>Проверки окна Tkinter, сканера и анализатора используют отдельные наборы данных. Вспомогательные функции имитируют завершение, задержку и отмену задач.</p>
+<p><a class="reference internal" href="tests.html"><span class="doc">Все наборы тестов</span></a></p>
+<dl class="py function">
+<dt class="sig sig-object py" id="test_interface.offline_scan">
+<span class="sig-name descname"><span class="pre">offline_scan</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">options</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.offline_scan" title="Ссылка на это определение">#</a></dt>
+<dd><p>Запускает код сканера в дочернем процессе без сетевых операций.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>**options</strong> – Параметры, которые были собраны из формы.</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Результаты для учебного узла с одной службой.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list[dict]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_interface.delayed_scan">
+<span class="sig-name descname"><span class="pre">delayed_scan</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">started</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">_options</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.delayed_scan" title="Ссылка на это определение">#</a></dt>
+<dd><p>Сообщает о запуске и ждёт отмены без обращения к сети.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>started</strong> – Межпроцессное событие начала работы.</p></li>
+<li><p><strong>**_options</strong> – Параметры формы, которые не влияют на ожидание.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Пустой ответ, если остановка не сработала.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_interface.interrupted_stream">
+<span class="sig-name descname"><span class="pre">interrupted_stream</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">items</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">OSError</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.interrupted_stream" title="Ссылка на это определение">#</a></dt>
+<dd><p>Имитирует обрыв при чтении результатов из модуля.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>*items</strong> – Записи, которые модуль успел передать до сбоя.</p></li>
+<li><p><strong>error_type</strong> – Класс исключения, которое возникнет при чтении.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Yields<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>dict</em> – Очередной узел или пакет.</p>
+</dd>
+<dt class="field-odd">Исключение<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>OSError</strong> – Прервалась связь с модулем.</p></li>
+<li><p><strong>RuntimeError</strong> – Модуль завершил работу с ошибкой.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<section id="guitestcase">
+<h2>GuiTestCase<a class="headerlink" href="#guitestcase" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="test_interface.GuiTestCase">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">GuiTestCase</span></span><a class="headerlink" href="#test_interface.GuiTestCase" title="Ссылка на это определение">#</a></dt>
+<dd><p>Подготавливает изолированные окна для тестов интерфейса.</p>
+<p>Тесты используют общий интерпретатор Tcl/Tk. Каждый тест получает
+отдельное окно, которое закрывается даже при ошибке проверки.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Переменные<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>root</strong> – Скрытое корневое окно или <code class="docutils literal notranslate"><span class="pre">None</span></code> до первого запуска
+и после завершения всех тестов модуля.</p></li>
+<li><p><strong>window</strong> – Временное окно текущего теста.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.GuiTestCase.setUp">
+<span class="sig-prename descclassname"><span class="pre">GuiTestCase.</span></span><span class="sig-name descname"><span class="pre">setUp</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.GuiTestCase.setUp" title="Ссылка на это определение">#</a></dt>
+<dd><p>Создаёт отдельное скрытое окно для текущего теста.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.GuiTestCase.close_root">
+<span class="sig-prename descclassname"><span class="pre">GuiTestCase.</span></span><span class="sig-name descname"><span class="pre">close_root</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.GuiTestCase.close_root" title="Ссылка на это определение">#</a></dt>
+<dd><p>Закрывает общее окно после всех тестов модуля.</p>
+</dd></dl>
+
+</section>
+<section id="teststartup">
+<h2>TestStartup<a class="headerlink" href="#teststartup" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="test_interface.TestStartup">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">TestStartup</span></span><a class="headerlink" href="#test_interface.TestStartup" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяет запуск программы и вывод ошибок при сбоях Tk.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestStartup.test_tk_startup_error">
+<span class="sig-prename descclassname"><span class="pre">TestStartup.</span></span><span class="sig-name descname"><span class="pre">test_tk_startup_error</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestStartup.test_tk_startup_error" title="Ссылка на это определение">#</a></dt>
+<dd><p>Если Tk не запустился, программа выходит с кодом 1.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestStartup.test_error_dialog">
+<span class="sig-prename descclassname"><span class="pre">TestStartup.</span></span><span class="sig-name descname"><span class="pre">test_error_dialog</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestStartup.test_error_dialog" title="Ссылка на это определение">#</a></dt>
+<dd><p>Диалог показывает исходный текст ошибки.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestStartup.test_error_dialog_unavailable">
+<span class="sig-prename descclassname"><span class="pre">TestStartup.</span></span><span class="sig-name descname"><span class="pre">test_error_dialog_unavailable</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestStartup.test_error_dialog_unavailable" title="Ссылка на это определение">#</a></dt>
+<dd><p>Если диалог недоступен, сообщение попадает в stderr.</p>
+</dd></dl>
+
+</section>
+<section id="testbackground">
+<h2>TestBackground<a class="headerlink" href="#testbackground" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="test_interface.TestBackground">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">TestBackground</span></span><a class="headerlink" href="#test_interface.TestBackground" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяет сборку окна, загрузку фона и пути из командной строки.</p>
+<p>Приложение получает скрытое окно текущего теста. Обе вкладки
+можно проверить, пока основной цикл Tk ещё не запущен.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestBackground.setUp">
+<span class="sig-prename descclassname"><span class="pre">TestBackground.</span></span><span class="sig-name descname"><span class="pre">setUp</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestBackground.setUp" title="Ссылка на это определение">#</a></dt>
+<dd><p>Передаёт тестовое окно функции создания главного окна.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestBackground.test_run_app">
+<span class="sig-prename descclassname"><span class="pre">TestBackground.</span></span><span class="sig-name descname"><span class="pre">test_run_app</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestBackground.test_run_app" title="Ссылка на это определение">#</a></dt>
+<dd><p>Обе вкладки готовы до начала обработки событий.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestBackground.test_demo_argument">
+<span class="sig-prename descclassname"><span class="pre">TestBackground.</span></span><span class="sig-name descname"><span class="pre">test_demo_argument</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestBackground.test_demo_argument" title="Ссылка на это определение">#</a></dt>
+<dd><p>С ключом –demo приложение не передаёт задачу сканеру.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestBackground.test_widget_startup_errors">
+<span class="sig-prename descclassname"><span class="pre">TestBackground.</span></span><span class="sig-name descname"><span class="pre">test_widget_startup_errors</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestBackground.test_widget_startup_errors" title="Ссылка на это определение">#</a></dt>
+<dd><p>При сбое виджета программа выходит до запуска цикла Tk.</p>
+<p>Отдельно имитируем ошибки таблицы и журнала сканера, а также
+списка протоколов анализатора. Причина должна попасть в stderr.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestBackground.test_output_path_for_both_tabs">
+<span class="sig-prename descclassname"><span class="pre">TestBackground.</span></span><span class="sig-name descname"><span class="pre">test_output_path_for_both_tabs</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestBackground.test_output_path_for_both_tabs" title="Ссылка на это определение">#</a></dt>
+<dd><p>Обе вкладки используют путь из <code class="docutils literal notranslate"><span class="pre">--output</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestBackground.test_dark_theme">
+<span class="sig-prename descclassname"><span class="pre">TestBackground.</span></span><span class="sig-name descname"><span class="pre">test_dark_theme</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestBackground.test_dark_theme" title="Ссылка на это определение">#</a></dt>
+<dd><p>Обе вкладки, журнал и список используют тёмную палитру.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestBackground.test_title_bar_fallback">
+<span class="sig-prename descclassname"><span class="pre">TestBackground.</span></span><span class="sig-name descname"><span class="pre">test_title_bar_fallback</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestBackground.test_title_bar_fallback" title="Ссылка на это определение">#</a></dt>
+<dd><p>Сбой оформления рамки Windows не мешает работе приложения.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestBackground.test_default_background">
+<span class="sig-prename descclassname"><span class="pre">TestBackground.</span></span><span class="sig-name descname"><span class="pre">test_default_background</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestBackground.test_default_background" title="Ссылка на это определение">#</a></dt>
+<dd><p>При запуске видна правая часть фона из папки проекта.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestBackground.test_custom_background">
+<span class="sig-prename descclassname"><span class="pre">TestBackground.</span></span><span class="sig-name descname"><span class="pre">test_custom_background</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestBackground.test_custom_background" title="Ссылка на это определение">#</a></dt>
+<dd><p>В пути к фону допустимы пробелы и кириллица.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestBackground.test_resize_background">
+<span class="sig-prename descclassname"><span class="pre">TestBackground.</span></span><span class="sig-name descname"><span class="pre">test_resize_background</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestBackground.test_resize_background" title="Ссылка на это определение">#</a></dt>
+<dd><p>После масштабирования исходный вид картинки сохраняется.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestBackground.test_resize_background_error">
+<span class="sig-prename descclassname"><span class="pre">TestBackground.</span></span><span class="sig-name descname"><span class="pre">test_resize_background_error</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestBackground.test_resize_background_error" title="Ссылка на это определение">#</a></dt>
+<dd><p>При сбое масштабирования остаётся предыдущая картинка.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestBackground.test_zero_size_background">
+<span class="sig-prename descclassname"><span class="pre">TestBackground.</span></span><span class="sig-name descname"><span class="pre">test_zero_size_background</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestBackground.test_zero_size_background" title="Ссылка на это определение">#</a></dt>
+<dd><p>При нулевой ширине или высоте окна фон остаётся прежним.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestBackground.test_corrupt_background">
+<span class="sig-prename descclassname"><span class="pre">TestBackground.</span></span><span class="sig-name descname"><span class="pre">test_corrupt_background</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestBackground.test_corrupt_background" title="Ссылка на это определение">#</a></dt>
+<dd><p>При повреждённом PNG окно открывается без фона.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestBackground.test_missing_background">
+<span class="sig-prename descclassname"><span class="pre">TestBackground.</span></span><span class="sig-name descname"><span class="pre">test_missing_background</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestBackground.test_missing_background" title="Ссылка на это определение">#</a></dt>
+<dd><p>Если файл фона не найден, окно всё равно открывается.</p>
+</dd></dl>
+
+</section>
+<section id="testports">
+<h2>TestPorts<a class="headerlink" href="#testports" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="test_interface.TestPorts">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">TestPorts</span></span><a class="headerlink" href="#test_interface.TestPorts" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяет допустимые и недопустимые номера TCP-портов.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestPorts.test_correct_port">
+<span class="sig-prename descclassname"><span class="pre">TestPorts.</span></span><span class="sig-name descname"><span class="pre">test_correct_port</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestPorts.test_correct_port" title="Ссылка на это определение">#</a></dt>
+<dd><p>Строка с номером порта 80 проходит проверку.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestPorts.test_wrong_port">
+<span class="sig-prename descclassname"><span class="pre">TestPorts.</span></span><span class="sig-name descname"><span class="pre">test_wrong_port</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestPorts.test_wrong_port" title="Ссылка на это определение">#</a></dt>
+<dd><p>Порт 99999 выходит за верхнюю границу 65535.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestPorts.test_port_boundaries">
+<span class="sig-prename descclassname"><span class="pre">TestPorts.</span></span><span class="sig-name descname"><span class="pre">test_port_boundaries</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestPorts.test_port_boundaries" title="Ссылка на это определение">#</a></dt>
+<dd><p>Порты 1 и 65535 допустимы, а 0 и 65536 выходят за границы.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestPorts.test_invalid_port_syntax">
+<span class="sig-prename descclassname"><span class="pre">TestPorts.</span></span><span class="sig-name descname"><span class="pre">test_invalid_port_syntax</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestPorts.test_invalid_port_syntax" title="Ссылка на это определение">#</a></dt>
+<dd><p>Буквы, пропуск порта и лишний дефис делают ввод неверным.</p>
+</dd></dl>
+
+</section>
+<section id="testgui">
+<h2>TestGUI<a class="headerlink" href="#testgui" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="test_interface.TestGUI">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">TestGUI</span></span><a class="headerlink" href="#test_interface.TestGUI" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяет создание вкладки анализа трафика и чтение фильтров.</p>
+<p>Охватывает пустые и заполненные поля, некорректный IP-адрес
+и сбой при обращении к виджету.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestGUI.test_create_analyzer_tab">
+<span class="sig-prename descclassname"><span class="pre">TestGUI.</span></span><span class="sig-name descname"><span class="pre">test_create_analyzer_tab</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestGUI.test_create_analyzer_tab" title="Ссылка на это определение">#</a></dt>
+<dd><p>На новой вкладке можно запустить захват, остановка недоступна.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestGUI.test_create_analyzer_tab_destroyed_parent">
+<span class="sig-prename descclassname"><span class="pre">TestGUI.</span></span><span class="sig-name descname"><span class="pre">test_create_analyzer_tab_destroyed_parent</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestGUI.test_create_analyzer_tab_destroyed_parent" title="Ссылка на это определение">#</a></dt>
+<dd><p>В закрытый контейнер нельзя добавить вкладку.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestGUI.test_network_interface">
+<span class="sig-prename descclassname"><span class="pre">TestGUI.</span></span><span class="sig-name descname"><span class="pre">test_network_interface</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestGUI.test_network_interface" title="Ссылка на это определение">#</a></dt>
+<dd><p>Имя читается заново, пробелы внутри названия сохраняются.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestGUI.test_empty_network_interface">
+<span class="sig-prename descclassname"><span class="pre">TestGUI.</span></span><span class="sig-name descname"><span class="pre">test_empty_network_interface</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestGUI.test_empty_network_interface" title="Ссылка на это определение">#</a></dt>
+<dd><p>Пустое поле и одни пробелы означают, что имя не задано.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestGUI.test_network_interface_read_error">
+<span class="sig-prename descclassname"><span class="pre">TestGUI.</span></span><span class="sig-name descname"><span class="pre">test_network_interface_read_error</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestGUI.test_network_interface_read_error" title="Ссылка на это определение">#</a></dt>
+<dd><p>При сбое чтения поля функция возвращает <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestGUI.test_empty_filters">
+<span class="sig-prename descclassname"><span class="pre">TestGUI.</span></span><span class="sig-name descname"><span class="pre">test_empty_filters</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestGUI.test_empty_filters" title="Ссылка на это определение">#</a></dt>
+<dd><p>По умолчанию нет ограничений по протоколу и адресу.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestGUI.test_filled_filters">
+<span class="sig-prename descclassname"><span class="pre">TestGUI.</span></span><span class="sig-name descname"><span class="pre">test_filled_filters</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestGUI.test_filled_filters" title="Ссылка на это определение">#</a></dt>
+<dd><p>Фильтр возвращает и протокол TCP, и заданный IP-адрес.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestGUI.test_filter_enter">
+<span class="sig-prename descclassname"><span class="pre">TestGUI.</span></span><span class="sig-name descname"><span class="pre">test_filter_enter</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestGUI.test_filter_enter" title="Ссылка на это определение">#</a></dt>
+<dd><p>Enter вызывает проверку корректного и ошибочного IP.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestGUI.test_wrong_ip">
+<span class="sig-prename descclassname"><span class="pre">TestGUI.</span></span><span class="sig-name descname"><span class="pre">test_wrong_ip</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestGUI.test_wrong_ip" title="Ссылка на это определение">#</a></dt>
+<dd><p>При неверном IP фильтр возвращает <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+<p>Первый октет в <code class="docutils literal notranslate"><span class="pre">999.1.1.1</span></code> больше 255. Сообщение об ошибке
+должно появиться один раз.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestGUI.test_filter_widget_error">
+<span class="sig-prename descclassname"><span class="pre">TestGUI.</span></span><span class="sig-name descname"><span class="pre">test_filter_widget_error</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestGUI.test_filter_widget_error" title="Ссылка на это определение">#</a></dt>
+<dd><p>Сбой чтения протокола прерывает сбор фильтров.</p>
+</dd></dl>
+
+</section>
+<section id="testactivity">
+<h2>TestActivity<a class="headerlink" href="#testactivity" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="test_interface.TestActivity">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">TestActivity</span></span><a class="headerlink" href="#test_interface.TestActivity" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяет смену состояния кнопок и подписей на обеих вкладках.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Переменные<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>scan</strong> – Вкладка сканера с кнопками запуска и остановки.</p></li>
+<li><p><strong>analyzer</strong> – Вкладка анализа с элементами управления захватом.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestActivity.setUp">
+<span class="sig-prename descclassname"><span class="pre">TestActivity.</span></span><span class="sig-name descname"><span class="pre">setUp</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestActivity.setUp" title="Ссылка на это определение">#</a></dt>
+<dd><p>Готовит кнопки обеих вкладок в одном скрытом окне.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestActivity.test_scan_activity">
+<span class="sig-prename descclassname"><span class="pre">TestActivity.</span></span><span class="sig-name descname"><span class="pre">test_scan_activity</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestActivity.test_scan_activity" title="Ссылка на это определение">#</a></dt>
+<dd><p>Кнопки и статус отражают запуск и остановку сканера.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestActivity.test_capture_activity">
+<span class="sig-prename descclassname"><span class="pre">TestActivity.</span></span><span class="sig-name descname"><span class="pre">test_capture_activity</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestActivity.test_capture_activity" title="Ссылка на это определение">#</a></dt>
+<dd><p>Во время захвата нельзя запустить его повторно.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestActivity.test_activity_errors">
+<span class="sig-prename descclassname"><span class="pre">TestActivity.</span></span><span class="sig-name descname"><span class="pre">test_activity_errors</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestActivity.test_activity_errors" title="Ссылка на это определение">#</a></dt>
+<dd><p>Ошибка смены статуса сохраняет прежнее состояние кнопок.</p>
+</dd></dl>
+
+</section>
+<section id="testscannerwidgets">
+<h2>TestScannerWidgets<a class="headerlink" href="#testscannerwidgets" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="test_interface.TestScannerWidgets">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">TestScannerWidgets</span></span><a class="headerlink" href="#test_interface.TestScannerWidgets" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяет создание таблицы и журнала на вкладке сканера.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScannerWidgets.test_create_scan_table">
+<span class="sig-prename descclassname"><span class="pre">TestScannerWidgets.</span></span><span class="sig-name descname"><span class="pre">test_create_scan_table</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScannerWidgets.test_create_scan_table" title="Ссылка на это определение">#</a></dt>
+<dd><p>В пустой таблице четыре столбца в порядке экспорта.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScannerWidgets.test_create_scan_table_destroyed_parent">
+<span class="sig-prename descclassname"><span class="pre">TestScannerWidgets.</span></span><span class="sig-name descname"><span class="pre">test_create_scan_table_destroyed_parent</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScannerWidgets.test_create_scan_table_destroyed_parent" title="Ссылка на это определение">#</a></dt>
+<dd><p>На закрытой вкладке нельзя создать таблицу.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScannerWidgets.test_create_output_box">
+<span class="sig-prename descclassname"><span class="pre">TestScannerWidgets.</span></span><span class="sig-name descname"><span class="pre">test_create_output_box</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScannerWidgets.test_create_output_box" title="Ссылка на это определение">#</a></dt>
+<dd><p>Новый журнал пуст и защищён от ручного ввода.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScannerWidgets.test_create_output_box_destroyed_parent">
+<span class="sig-prename descclassname"><span class="pre">TestScannerWidgets.</span></span><span class="sig-name descname"><span class="pre">test_create_output_box_destroyed_parent</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScannerWidgets.test_create_output_box_destroyed_parent" title="Ссылка на это определение">#</a></dt>
+<dd><p>На закрытой вкладке нельзя создать журнал.</p>
+</dd></dl>
+
+</section>
+<section id="testscanadapter">
+<h2>TestScanAdapter<a class="headerlink" href="#testscanadapter" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="test_interface.TestScanAdapter">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">TestScanAdapter</span></span><a class="headerlink" href="#test_interface.TestScanAdapter" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяет параметры сканера и управление процессом.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScanAdapter.test_single_host">
+<span class="sig-prename descclassname"><span class="pre">TestScanAdapter.</span></span><span class="sig-name descname"><span class="pre">test_single_host</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScanAdapter.test_single_host" title="Ссылка на это определение">#</a></dt>
+<dd><p>Сеть не расширяет одиночный запрос до всей подсети.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScanAdapter.test_network_and_ports">
+<span class="sig-prename descclassname"><span class="pre">TestScanAdapter.</span></span><span class="sig-name descname"><span class="pre">test_network_and_ports</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScanAdapter.test_network_and_ports" title="Ссылка на это определение">#</a></dt>
+<dd><p>Передаются указанные сеть и службы без повторных портов.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScanAdapter.test_invalid_options">
+<span class="sig-prename descclassname"><span class="pre">TestScanAdapter.</span></span><span class="sig-name descname"><span class="pre">test_invalid_options</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScanAdapter.test_invalid_options" title="Ссылка на это определение">#</a></dt>
+<dd><p>Неверные параметры отклоняются до создания процесса.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScanAdapter.test_no_ports_requested">
+<span class="sig-prename descclassname"><span class="pre">TestScanAdapter.</span></span><span class="sig-name descname"><span class="pre">test_no_ports_requested</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScanAdapter.test_no_ports_requested" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверка доступности не запускает весь справочник служб.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScanAdapter.test_local_ports_without_ping">
+<span class="sig-prename descclassname"><span class="pre">TestScanAdapter.</span></span><span class="sig-name descname"><span class="pre">test_local_ports_without_ping</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScanAdapter.test_local_ports_without_ping" title="Ссылка на это определение">#</a></dt>
+<dd><p>Для своего компьютера хватает локальной проверки портов.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScanAdapter.test_network_module_contract">
+<span class="sig-prename descclassname"><span class="pre">TestScanAdapter.</span></span><span class="sig-name descname"><span class="pre">test_network_module_contract</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScanAdapter.test_network_module_contract" title="Ссылка на это определение">#</a></dt>
+<dd><p>Сканер получает маску и словарь TCP-служб из формы.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScanAdapter.test_child_error">
+<span class="sig-prename descclassname"><span class="pre">TestScanAdapter.</span></span><span class="sig-name descname"><span class="pre">test_child_error</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScanAdapter.test_child_error" title="Ссылка на это определение">#</a></dt>
+<dd><p>Ошибка внутри процесса передаётся рабочему потоку.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScanAdapter.test_cancel_before_start">
+<span class="sig-prename descclassname"><span class="pre">TestScanAdapter.</span></span><span class="sig-name descname"><span class="pre">test_cancel_before_start</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScanAdapter.test_cancel_before_start" title="Ссылка на это определение">#</a></dt>
+<dd><p>Отмена до запуска не создаёт дочерний процесс.</p>
+</dd></dl>
+
+</section>
+<section id="testscannertask">
+<h2>TestScannerTask<a class="headerlink" href="#testscannertask" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="test_interface.TestScannerTask">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">TestScannerTask</span></span><a class="headerlink" href="#test_interface.TestScannerTask" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяет фоновую работу вкладки без обращения к сети.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Переменные<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>host</strong> – Пример данных для таблицы.</p></li>
+<li><p><strong>task</strong> – Подмена долгой операции.</p></li>
+<li><p><strong>tab</strong> – Вкладка с подключённой тестовой задачей.</p></li>
+<li><p><strong>table</strong> – Таблица с результатами.</p></li>
+<li><p><strong>field</strong> – Поле адреса узла.</p></li>
+<li><p><strong>error</strong> – Подмена диалога ошибок.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScannerTask.setUp">
+<span class="sig-prename descclassname"><span class="pre">TestScannerTask.</span></span><span class="sig-name descname"><span class="pre">setUp</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScannerTask.setUp" title="Ссылка на это определение">#</a></dt>
+<dd><p>Создаёт форму и подставляет локальную задачу.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScannerTask.wait_for_finish">
+<span class="sig-prename descclassname"><span class="pre">TestScannerTask.</span></span><span class="sig-name descname"><span class="pre">wait_for_finish</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tab</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScannerTask.wait_for_finish" title="Ссылка на это определение">#</a></dt>
+<dd><p>Обрабатывает события Tk до ответа задачи или тайм-аута.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>tab</strong> – Проверяемая вкладка. По умолчанию берётся self.tab.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScannerTask.test_background_result">
+<span class="sig-prename descclassname"><span class="pre">TestScannerTask.</span></span><span class="sig-name descname"><span class="pre">test_background_result</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScannerTask.test_background_result" title="Ссылка на это определение">#</a></dt>
+<dd><p>Окно отвечает, а таблицу обновляет главный поток.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_interface.TestScannerTask.test_background_result.delayed_result">
+<span class="sig-prename descclassname"><span class="pre">TestScannerTask.test_background_result.</span></span><span class="sig-name descname"><span class="pre">delayed_result</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">_params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_stop</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScannerTask.test_background_result.delayed_result" title="Ссылка на это определение">#</a></dt>
+<dd><p>Ждёт сигнала из цикла событий Tk перед возвратом узла.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_interface.TestScannerTask.test_background_result.record_display">
+<span class="sig-prename descclassname"><span class="pre">TestScannerTask.test_background_result.</span></span><span class="sig-name descname"><span class="pre">record_display</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">results</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScannerTask.test_background_result.record_display" title="Ссылка на это определение">#</a></dt>
+<dd><p>Запоминает поток вывода и передаёт узлы в таблицу.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScannerTask.test_scanner_to_csv">
+<span class="sig-prename descclassname"><span class="pre">TestScannerTask.</span></span><span class="sig-name descname"><span class="pre">test_scanner_to_csv</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScannerTask.test_scanner_to_csv" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяет путь от кнопки запуска до строки в CSV.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScannerTask.test_stop_running_process">
+<span class="sig-prename descclassname"><span class="pre">TestScannerTask.</span></span><span class="sig-name descname"><span class="pre">test_stop_running_process</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScannerTask.test_stop_running_process" title="Ссылка на это определение">#</a></dt>
+<dd><p>Остановка завершает уже запущенный процесс сканера.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScannerTask.test_stop_and_restart">
+<span class="sig-prename descclassname"><span class="pre">TestScannerTask.</span></span><span class="sig-name descname"><span class="pre">test_stop_and_restart</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScannerTask.test_stop_and_restart" title="Ссылка на это определение">#</a></dt>
+<dd><p>Отмена отклоняет поздний ответ и допускает новый запуск.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_interface.TestScannerTask.test_stop_and_restart.late_result">
+<span class="sig-prename descclassname"><span class="pre">TestScannerTask.test_stop_and_restart.</span></span><span class="sig-name descname"><span class="pre">late_result</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">_params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_stop</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScannerTask.test_stop_and_restart.late_result" title="Ссылка на это определение">#</a></dt>
+<dd><p>Задерживает ответ до нажатия «Остановить».</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScannerTask.test_task_error">
+<span class="sig-prename descclassname"><span class="pre">TestScannerTask.</span></span><span class="sig-name descname"><span class="pre">test_task_error</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScannerTask.test_task_error" title="Ссылка на это определение">#</a></dt>
+<dd><p>После сбоя таблица сохранена и форма доступна.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScannerTask.test_invalid_result">
+<span class="sig-prename descclassname"><span class="pre">TestScannerTask.</span></span><span class="sig-name descname"><span class="pre">test_invalid_result</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScannerTask.test_invalid_result" title="Ссылка на это определение">#</a></dt>
+<dd><p>Некорректный узел приводит к ошибке данных.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScannerTask.test_missing_result">
+<span class="sig-prename descclassname"><span class="pre">TestScannerTask.</span></span><span class="sig-name descname"><span class="pre">test_missing_result</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScannerTask.test_missing_result" title="Ссылка на это определение">#</a></dt>
+<dd><p>Отсутствие ответа отличается от пустого списка узлов.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScannerTask.test_thread_start_error">
+<span class="sig-prename descclassname"><span class="pre">TestScannerTask.</span></span><span class="sig-name descname"><span class="pre">test_thread_start_error</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScannerTask.test_thread_start_error" title="Ссылка на это определение">#</a></dt>
+<dd><p>Сбой запуска снимает таймер и разблокирует форму.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScannerTask.test_close_during_task">
+<span class="sig-prename descclassname"><span class="pre">TestScannerTask.</span></span><span class="sig-name descname"><span class="pre">test_close_during_task</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScannerTask.test_close_during_task" title="Ссылка на это определение">#</a></dt>
+<dd><p>Закрытие окна посылает сигнал и снимает таймер проверки.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_interface.TestScannerTask.test_close_during_task.wait_for_stop">
+<span class="sig-prename descclassname"><span class="pre">TestScannerTask.test_close_during_task.</span></span><span class="sig-name descname"><span class="pre">wait_for_stop</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">_params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stop</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScannerTask.test_close_during_task.wait_for_stop" title="Ссылка на это определение">#</a></dt>
+<dd><p>Подтверждает выход из ожидания по сигналу отмены.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScannerTask.test_demo_button">
+<span class="sig-prename descclassname"><span class="pre">TestScannerTask.</span></span><span class="sig-name descname"><span class="pre">test_demo_button</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScannerTask.test_demo_button" title="Ссылка на это определение">#</a></dt>
+<dd><p>Демо доступно только без модуля и прерывается кнопкой.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScannerTask.test_completed_demo">
+<span class="sig-prename descclassname"><span class="pre">TestScannerTask.</span></span><span class="sig-name descname"><span class="pre">test_completed_demo</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScannerTask.test_completed_demo" title="Ссылка на это определение">#</a></dt>
+<dd><p>После ожидания в таблице появляется учебная строка.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScannerTask.test_validation_precedes_task">
+<span class="sig-prename descclassname"><span class="pre">TestScannerTask.</span></span><span class="sig-name descname"><span class="pre">test_validation_precedes_task</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScannerTask.test_validation_precedes_task" title="Ссылка на это определение">#</a></dt>
+<dd><p>Ошибочный адрес не передаётся фоновой задаче.</p>
+</dd></dl>
+
+</section>
+<section id="testscanresults">
+<h2>TestScanResults<a class="headerlink" href="#testscanresults" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="test_interface.TestScanResults">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">TestScanResults</span></span><a class="headerlink" href="#test_interface.TestScanResults" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяет форму сканирования, таблицу и журнал результатов.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Переменные<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>tab</strong> – Вкладка сканера со связанными обработчиками.</p></li>
+<li><p><strong>fields</strong> – Поля для ввода адреса узла, подсети и портов.</p></li>
+<li><p><strong>table</strong> – Таблица с одной строкой на каждый открытый порт.</p></li>
+<li><p><strong>output</strong> – Текстовый журнал со сводками по узлам.</p></li>
+<li><p><strong>host</strong> – Исходный словарь узла без открытых портов.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScanResults.setUp">
+<span class="sig-prename descclassname"><span class="pre">TestScanResults.</span></span><span class="sig-name descname"><span class="pre">setUp</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScanResults.setUp" title="Ссылка на это определение">#</a></dt>
+<dd><p>Создаёт скрытую вкладку сканера с таблицей и журналом.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScanResults.test_default_save_dialog">
+<span class="sig-prename descclassname"><span class="pre">TestScanResults.</span></span><span class="sig-name descname"><span class="pre">test_default_save_dialog</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScanResults.test_default_save_dialog" title="Ссылка на это определение">#</a></dt>
+<dd><p>Без заданного пути открывается диалог сохранения.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScanResults.test_scan_valid_input">
+<span class="sig-prename descclassname"><span class="pre">TestScanResults.</span></span><span class="sig-name descname"><span class="pre">test_scan_valid_input</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScanResults.test_scan_valid_input" title="Ссылка на это определение">#</a></dt>
+<dd><p>Форма принимает узел, сеть и диапазон портов вместе.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScanResults.test_scan_invalid_input">
+<span class="sig-prename descclassname"><span class="pre">TestScanResults.</span></span><span class="sig-name descname"><span class="pre">test_scan_invalid_input</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScanResults.test_scan_invalid_input" title="Ссылка на это определение">#</a></dt>
+<dd><p>При ошибке ввода диалог с параметрами не открывается.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScanResults.test_display_scan_results">
+<span class="sig-prename descclassname"><span class="pre">TestScanResults.</span></span><span class="sig-name descname"><span class="pre">test_display_scan_results</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScanResults.test_display_scan_results" title="Ссылка на это определение">#</a></dt>
+<dd><p>В таблицу попадают и узлы без открытых портов.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScanResults.test_reachability_only">
+<span class="sig-prename descclassname"><span class="pre">TestScanResults.</span></span><span class="sig-name descname"><span class="pre">test_reachability_only</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScanResults.test_reachability_only" title="Ссылка на это определение">#</a></dt>
+<dd><p>Журнал отмечает пропуск проверки портов.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScanResults.assert_scan_rejected">
+<span class="sig-prename descclassname"><span class="pre">TestScanResults.</span></span><span class="sig-name descname"><span class="pre">assert_scan_rejected</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">results</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">message</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScanResults.assert_scan_rejected" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяет, что ошибка не меняет таблицу и журнал сканера.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>results</strong> – Некорректные данные сканирования.</p></li>
+<li><p><strong>message</strong> – Ожидаемый фрагмент сообщения об ошибке, если задан.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Сравнивает состояние виджетов до и после вызова.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScanResults.test_string_scan_results">
+<span class="sig-prename descclassname"><span class="pre">TestScanResults.</span></span><span class="sig-name descname"><span class="pre">test_string_scan_results</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScanResults.test_string_scan_results" title="Ссылка на это определение">#</a></dt>
+<dd><p>Даже пустая строка не должна очищать данные сканирования.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScanResults.test_numeric_port_record">
+<span class="sig-prename descclassname"><span class="pre">TestScanResults.</span></span><span class="sig-name descname"><span class="pre">test_numeric_port_record</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScanResults.test_numeric_port_record" title="Ссылка на это определение">#</a></dt>
+<dd><p>Число вместо словаря порта отменяет вывод всей группы.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScanResults.test_scan_read_error">
+<span class="sig-prename descclassname"><span class="pre">TestScanResults.</span></span><span class="sig-name descname"><span class="pre">test_scan_read_error</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScanResults.test_scan_read_error" title="Ссылка на это определение">#</a></dt>
+<dd><p>Обрыв чтения оставляет прежние строки и журнал сканера.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScanResults.test_scan_runtime_error">
+<span class="sig-prename descclassname"><span class="pre">TestScanResults.</span></span><span class="sig-name descname"><span class="pre">test_scan_runtime_error</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScanResults.test_scan_runtime_error" title="Ссылка на это определение">#</a></dt>
+<dd><p>Сбой сканера не заменяет прежние результаты неполными.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScanResults.test_invalid_scan_results">
+<span class="sig-prename descclassname"><span class="pre">TestScanResults.</span></span><span class="sig-name descname"><span class="pre">test_invalid_scan_results</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScanResults.test_invalid_scan_results" title="Ссылка на это определение">#</a></dt>
+<dd><p>Ошибочные данные не затирают результаты сканирования.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScanResults.test_scan_widget_errors">
+<span class="sig-prename descclassname"><span class="pre">TestScanResults.</span></span><span class="sig-name descname"><span class="pre">test_scan_widget_errors</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScanResults.test_scan_widget_errors" title="Ссылка на это определение">#</a></dt>
+<dd><p>После сбоя Tk остаются прежние строки и записи журнала.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScanResults.test_clear_results">
+<span class="sig-prename descclassname"><span class="pre">TestScanResults.</span></span><span class="sig-name descname"><span class="pre">test_clear_results</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScanResults.test_clear_results" title="Ссылка на это определение">#</a></dt>
+<dd><p>Очистка журнала сохраняет строки таблицы.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScanResults.test_clear_results_delete_error">
+<span class="sig-prename descclassname"><span class="pre">TestScanResults.</span></span><span class="sig-name descname"><span class="pre">test_clear_results_delete_error</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScanResults.test_clear_results_delete_error" title="Ссылка на это определение">#</a></dt>
+<dd><p>После сбоя очистки журнал доступен только для чтения.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestScanResults.test_clear_scan_results">
+<span class="sig-prename descclassname"><span class="pre">TestScanResults.</span></span><span class="sig-name descname"><span class="pre">test_clear_scan_results</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestScanResults.test_clear_scan_results" title="Ссылка на это определение">#</a></dt>
+<dd><p>Пустой список узлов очищает и таблицу, и журнал.</p>
+</dd></dl>
+
+</section>
+<section id="testcapture">
+<h2>TestCapture<a class="headerlink" href="#testcapture" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="test_interface.TestCapture">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">TestCapture</span></span><a class="headerlink" href="#test_interface.TestCapture" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяет связь формы с анализатором без работы с реальной сетью.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Переменные<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>tab</strong> – Вкладка анализа трафика.</p></li>
+<li><p><strong>table</strong> – Таблица принятых пакетов.</p></li>
+<li><p><strong>error</strong> – Подмена диалога ошибок.</p></li>
+<li><p><strong>factory</strong> – Подмена AsyncSniffer, которая не открывает адаптер.</p></li>
+<li><p><strong>sniffer</strong> – Объект текущего тестового захвата.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestCapture.setUp">
+<span class="sig-prename descclassname"><span class="pre">TestCapture.</span></span><span class="sig-name descname"><span class="pre">setUp</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestCapture.setUp" title="Ссылка на это определение">#</a></dt>
+<dd><p>Оставляет настоящие фильтры, статистику и обработчики кнопок.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestCapture.signal_start">
+<span class="sig-prename descclassname"><span class="pre">TestCapture.</span></span><span class="sig-name descname"><span class="pre">signal_start</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestCapture.signal_start" title="Ссылка на это определение">#</a></dt>
+<dd><p>Имитирует подтверждение старта от Scapy.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestCapture.close_capture">
+<span class="sig-prename descclassname"><span class="pre">TestCapture.</span></span><span class="sig-name descname"><span class="pre">close_capture</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestCapture.close_capture" title="Ссылка на это определение">#</a></dt>
+<dd><p>Завершает фоновую задачу даже при неудачной проверке.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestCapture.wait_until">
+<span class="sig-prename descclassname"><span class="pre">TestCapture.</span></span><span class="sig-name descname"><span class="pre">wait_until</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">condition</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestCapture.wait_until" title="Ссылка на это определение">#</a></dt>
+<dd><p>Обрабатывает события окна до выполнения условия.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>condition</strong> – Проверка ожидаемого состояния вкладки.</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>По истечении трёх секунд тест завершается ошибкой.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestCapture.test_capture_filters_and_restart">
+<span class="sig-prename descclassname"><span class="pre">TestCapture.</span></span><span class="sig-name descname"><span class="pre">test_capture_filters_and_restart</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestCapture.test_capture_filters_and_restart" title="Ссылка на это определение">#</a></dt>
+<dd><p>До таблицы доходят только пакеты нужного протокола и узла.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestCapture.test_invalid_ip_prevents_capture">
+<span class="sig-prename descclassname"><span class="pre">TestCapture.</span></span><span class="sig-name descname"><span class="pre">test_invalid_ip_prevents_capture</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestCapture.test_invalid_ip_prevents_capture" title="Ссылка на это определение">#</a></dt>
+<dd><p>Ошибочный адрес блокирует вызов анализатора.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestCapture.test_start_error_preserves_table">
+<span class="sig-prename descclassname"><span class="pre">TestCapture.</span></span><span class="sig-name descname"><span class="pre">test_start_error_preserves_table</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestCapture.test_start_error_preserves_table" title="Ссылка на это определение">#</a></dt>
+<dd><p>При отказе адаптера старые данные остаются доступными.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestCapture.test_thread_start_error">
+<span class="sig-prename descclassname"><span class="pre">TestCapture.</span></span><span class="sig-name descname"><span class="pre">test_thread_start_error</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestCapture.test_thread_start_error" title="Ссылка на это определение">#</a></dt>
+<dd><p>Сбой запуска потока возвращает форму в исходное состояние.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestCapture.test_capture_error_is_reported">
+<span class="sig-prename descclassname"><span class="pre">TestCapture.</span></span><span class="sig-name descname"><span class="pre">test_capture_error_is_reported</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestCapture.test_capture_error_is_reported" title="Ссылка на это определение">#</a></dt>
+<dd><p>Сбой декодирования прерывает захват и сообщает причину.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestCapture.test_stop_during_start">
+<span class="sig-prename descclassname"><span class="pre">TestCapture.</span></span><span class="sig-name descname"><span class="pre">test_stop_during_start</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestCapture.test_stop_during_start" title="Ссылка на это определение">#</a></dt>
+<dd><p>Остановка во время запуска не блокирует обработку событий.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_interface.TestCapture.test_stop_during_start.slow_start">
+<span class="sig-prename descclassname"><span class="pre">TestCapture.test_stop_during_start.</span></span><span class="sig-name descname"><span class="pre">slow_start</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestCapture.test_stop_during_start.slow_start" title="Ссылка на это определение">#</a></dt>
+<dd><p>Ждёт нажатия кнопки остановки перед подтверждением.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestCapture.test_capture_backlog">
+<span class="sig-prename descclassname"><span class="pre">TestCapture.</span></span><span class="sig-name descname"><span class="pre">test_capture_backlog</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestCapture.test_capture_backlog" title="Ссылка на это определение">#</a></dt>
+<dd><p>Переполнение очереди прерывает захват с сообщением.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestCapture.test_capture_list_is_editable">
+<span class="sig-prename descclassname"><span class="pre">TestCapture.</span></span><span class="sig-name descname"><span class="pre">test_capture_list_is_editable</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestCapture.test_capture_list_is_editable" title="Ссылка на это определение">#</a></dt>
+<dd><p>После выбора из списка можно вручную указать другой адаптер.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestCapture.test_refresh_interfaces_error">
+<span class="sig-prename descclassname"><span class="pre">TestCapture.</span></span><span class="sig-name descname"><span class="pre">test_refresh_interfaces_error</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestCapture.test_refresh_interfaces_error" title="Ссылка на это определение">#</a></dt>
+<dd><p>Сбой Scapy сохраняет список адаптеров и введённое имя.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestCapture.test_clear_packets_error">
+<span class="sig-prename descclassname"><span class="pre">TestCapture.</span></span><span class="sig-name descname"><span class="pre">test_clear_packets_error</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestCapture.test_clear_packets_error" title="Ссылка на это определение">#</a></dt>
+<dd><p>Сбой очистки останавливает захват и сохраняет старую сводку.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestCapture.test_close_during_capture">
+<span class="sig-prename descclassname"><span class="pre">TestCapture.</span></span><span class="sig-name descname"><span class="pre">test_close_during_capture</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestCapture.test_close_during_capture" title="Ссылка на это определение">#</a></dt>
+<dd><p>Закрытие вкладки останавливает поток и отменяет опрос.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestCapture.test_demo_cannot_start_capture">
+<span class="sig-prename descclassname"><span class="pre">TestCapture.</span></span><span class="sig-name descname"><span class="pre">test_demo_cannot_start_capture</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestCapture.test_demo_cannot_start_capture" title="Ссылка на это определение">#</a></dt>
+<dd><p>В режиме без сети обе кнопки захвата отключены.</p>
+</dd></dl>
+
+</section>
+<section id="testanalyzerresults">
+<h2>TestAnalyzerResults<a class="headerlink" href="#testanalyzerresults" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="test_interface.TestAnalyzerResults">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">TestAnalyzerResults</span></span><a class="headerlink" href="#test_interface.TestAnalyzerResults" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяет вывод пакетов и обновление статистики.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Переменные<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>tab</strong> – Вкладка анализа трафика.</p></li>
+<li><p><strong>table</strong> – Таблица для отображения полученных пакетов.</p></li>
+<li><p><strong>stats</strong> – Подпись с общим числом пакетов и разбивкой по протоколам.</p></li>
+<li><p><strong>packet</strong> – Данные корректного TCP-пакета для проверок.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestAnalyzerResults.setUp">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzerResults.</span></span><span class="sig-name descname"><span class="pre">setUp</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestAnalyzerResults.setUp" title="Ссылка на это определение">#</a></dt>
+<dd><p>Создаёт вкладку анализа с таблицей и счётчиком пакетов.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestAnalyzerResults.test_display_packets">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzerResults.</span></span><span class="sig-name descname"><span class="pre">test_display_packets</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestAnalyzerResults.test_display_packets" title="Ссылка на это определение">#</a></dt>
+<dd><p>Один словарь и группа пакетов попадают в общую сводку.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestAnalyzerResults.test_packet_json">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzerResults.</span></span><span class="sig-name descname"><span class="pre">test_packet_json</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestAnalyzerResults.test_packet_json" title="Ссылка на это определение">#</a></dt>
+<dd><p>Экспорт анализатора сохраняет формат словаря и числовой размер.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestAnalyzerResults.test_json_export_error">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzerResults.</span></span><span class="sig-name descname"><span class="pre">test_json_export_error</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestAnalyzerResults.test_json_export_error" title="Ссылка на это определение">#</a></dt>
+<dd><p>При ошибке анализатора исходный JSON не меняется.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestAnalyzerResults.test_packet_time_in_csv">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzerResults.</span></span><span class="sig-name descname"><span class="pre">test_packet_time_in_csv</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestAnalyzerResults.test_packet_time_in_csv" title="Ссылка на это определение">#</a></dt>
+<dd><p>В таблице и CSV время из datetime выводится без секунд.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestAnalyzerResults.assert_invalid_packets">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzerResults.</span></span><span class="sig-name descname"><span class="pre">assert_invalid_packets</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">packets</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">message</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestAnalyzerResults.assert_invalid_packets" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяет реакцию на ошибку при получении пакетов.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>packets</strong> – Значение произвольного типа для проверки отказа.</p></li>
+<li><p><strong>message</strong> – Ожидаемый фрагмент сообщения об ошибке, если задан.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Таблица и статистика должны остаться прежними.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestAnalyzerResults.test_packet_read_error">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzerResults.</span></span><span class="sig-name descname"><span class="pre">test_packet_read_error</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestAnalyzerResults.test_packet_read_error" title="Ссылка на это определение">#</a></dt>
+<dd><p>После обрыва счётчик учитывает только принятые группы.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestAnalyzerResults.test_packet_runtime_error">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzerResults.</span></span><span class="sig-name descname"><span class="pre">test_packet_runtime_error</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestAnalyzerResults.test_packet_runtime_error" title="Ссылка на это определение">#</a></dt>
+<dd><p>Пакет из прерванной группы не попадает в таблицу и сводку.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestAnalyzerResults.test_invalid_packet_time">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzerResults.</span></span><span class="sig-name descname"><span class="pre">test_invalid_packet_time</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestAnalyzerResults.test_invalid_packet_time" title="Ссылка на это определение">#</a></dt>
+<dd><p>Неверные дата, время и тип поля отклоняются до вставки.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestAnalyzerResults.test_packet_insert_error">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzerResults.</span></span><span class="sig-name descname"><span class="pre">test_packet_insert_error</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestAnalyzerResults.test_packet_insert_error" title="Ссылка на это определение">#</a></dt>
+<dd><p>Сбой на втором пакете отменяет вставку всей группы.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_interface.TestAnalyzerResults.test_packet_insert_error.fail_on_second">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzerResults.test_packet_insert_error.</span></span><span class="sig-name descname"><span class="pre">fail_on_second</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestAnalyzerResults.test_packet_insert_error.fail_on_second" title="Ссылка на это определение">#</a></dt>
+<dd><p>Имитирует сбой при добавлении второй строки.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>*args</strong> – Позиционные аргументы метода вставки строки.</p></li>
+<li><p><strong>**kwargs</strong> – Именованные параметры, включая данные строки.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Идентификатор первой добавленной строки.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>TclError</strong> – Первая строка группы уже добавлена.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestAnalyzerResults.test_invalid_packets">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzerResults.</span></span><span class="sig-name descname"><span class="pre">test_invalid_packets</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestAnalyzerResults.test_invalid_packets" title="Ссылка на это определение">#</a></dt>
+<dd><p>Один неверный пакет отменяет добавление всей группы.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestAnalyzerResults.test_statistics_after_snapshot">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzerResults.</span></span><span class="sig-name descname"><span class="pre">test_statistics_after_snapshot</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestAnalyzerResults.test_statistics_after_snapshot" title="Ссылка на это определение">#</a></dt>
+<dd><p>Сводка заменяет счётчики, новые пакеты прибавляются к ней.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestAnalyzerResults.test_update_statistics">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzerResults.</span></span><span class="sig-name descname"><span class="pre">test_update_statistics</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestAnalyzerResults.test_update_statistics" title="Ссылка на это определение">#</a></dt>
+<dd><p>Пустой словарь сбрасывает сумму и счётчики протоколов.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestAnalyzerResults.test_statistics_widget_error">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzerResults.</span></span><span class="sig-name descname"><span class="pre">test_statistics_widget_error</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestAnalyzerResults.test_statistics_widget_error" title="Ссылка на это определение">#</a></dt>
+<dd><p>При сбое подписи на экране остаётся старая сводка.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestAnalyzerResults.test_invalid_statistics">
+<span class="sig-prename descclassname"><span class="pre">TestAnalyzerResults.</span></span><span class="sig-name descname"><span class="pre">test_invalid_statistics</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestAnalyzerResults.test_invalid_statistics" title="Ссылка на это определение">#</a></dt>
+<dd><p>Ошибочные счётчики не меняют сводку.</p>
+</dd></dl>
+
+</section>
+<section id="testexport">
+<h2>TestExport<a class="headerlink" href="#testexport" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="test_interface.TestExport">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">TestExport</span></span><a class="headerlink" href="#test_interface.TestExport" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяет заголовки, кодировку и строки CSV при экспорте.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestExport.test_export_csv">
+<span class="sig-prename descclassname"><span class="pre">TestExport.</span></span><span class="sig-name descname"><span class="pre">test_export_csv</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestExport.test_export_csv" title="Ссылка на это определение">#</a></dt>
+<dd><p>CSV сохраняет заголовки и порядок столбцов таблицы.</p>
+<p>Читаем файл с учётом BOM и сравниваем обе строки целиком,
+включая русские заголовки и разделители.</p>
+</dd></dl>
+
+</section>
+<section id="testexporterrors">
+<h2>TestExportErrors<a class="headerlink" href="#testexporterrors" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="test_interface.TestExportErrors">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">TestExportErrors</span></span><a class="headerlink" href="#test_interface.TestExportErrors" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяет отмену, замену файла и обработку ошибок экспорта.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Переменные<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>table</strong> – Имитация таблицы с одним столбцом и одной строкой.</p></li>
+<li><p><strong>path</strong> – Путь к CSV во временной папке текущего теста.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestExportErrors.setUp">
+<span class="sig-prename descclassname"><span class="pre">TestExportErrors.</span></span><span class="sig-name descname"><span class="pre">setUp</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestExportErrors.setUp" title="Ссылка на это определение">#</a></dt>
+<dd><p>Имитирует таблицу с одной строкой без запуска Tkinter.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestExportErrors.test_export_permission_denied">
+<span class="sig-prename descclassname"><span class="pre">TestExportErrors.</span></span><span class="sig-name descname"><span class="pre">test_export_permission_denied</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestExportErrors.test_export_permission_denied" title="Ссылка на это определение">#</a></dt>
+<dd><p>При отказе в доступе файл не создаётся.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestExportErrors.test_export_write_error">
+<span class="sig-prename descclassname"><span class="pre">TestExportErrors.</span></span><span class="sig-name descname"><span class="pre">test_export_write_error</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestExportErrors.test_export_write_error" title="Ссылка на это определение">#</a></dt>
+<dd><p>Сбой записи второй строки вызывает сообщение об ошибке.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestExportErrors.test_export_dialog_error">
+<span class="sig-prename descclassname"><span class="pre">TestExportErrors.</span></span><span class="sig-name descname"><span class="pre">test_export_dialog_error</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestExportErrors.test_export_dialog_error" title="Ссылка на это определение">#</a></dt>
+<dd><p>При сбое диалога программа не открывает файл.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestExportErrors.test_export_replaces_existing_file">
+<span class="sig-prename descclassname"><span class="pre">TestExportErrors.</span></span><span class="sig-name descname"><span class="pre">test_export_replaces_existing_file</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestExportErrors.test_export_replaces_existing_file" title="Ссылка на это определение">#</a></dt>
+<dd><p>После замены CSV временная папка удаляется.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestExportErrors.test_export_preserves_original">
+<span class="sig-prename descclassname"><span class="pre">TestExportErrors.</span></span><span class="sig-name descname"><span class="pre">test_export_preserves_original</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestExportErrors.test_export_preserves_original" title="Ссылка на это определение">#</a></dt>
+<dd><p>При ошибке записи исходный CSV остаётся целым.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestExportErrors.test_export_replace_error">
+<span class="sig-prename descclassname"><span class="pre">TestExportErrors.</span></span><span class="sig-name descname"><span class="pre">test_export_replace_error</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestExportErrors.test_export_replace_error" title="Ссылка на это определение">#</a></dt>
+<dd><p>Занятый файл остаётся целым при сбое замены.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="test_interface.TestExportErrors.test_export_cancelled">
+<span class="sig-prename descclassname"><span class="pre">TestExportErrors.</span></span><span class="sig-name descname"><span class="pre">test_export_cancelled</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_interface.TestExportErrors.test_export_cancelled" title="Ссылка на это определение">#</a></dt>
+<dd><p>Отмена сохранения не создаёт файл и не вызывает ошибку.</p>
+</dd></dl>
+
+</section>
+</section>
+
+
+    <div class="pager"><a href="tests.html"><small>Назад</small>Тесты проекта</a><a class="next" href="scanner_test.html"><small>Дальше</small>Тесты сканера</a></div>
+  </main>
+  
+    <aside class="onpage"><p class="caption">На странице</p><ul>
+<li><a class="reference internal" href="#">Тесты интерфейса</a><ul>
+<li><a class="reference internal" href="#guitestcase">GuiTestCase</a></li>
+<li><a class="reference internal" href="#teststartup">TestStartup</a></li>
+<li><a class="reference internal" href="#testbackground">TestBackground</a></li>
+<li><a class="reference internal" href="#testports">TestPorts</a></li>
+<li><a class="reference internal" href="#testgui">TestGUI</a></li>
+<li><a class="reference internal" href="#testactivity">TestActivity</a></li>
+<li><a class="reference internal" href="#testscannerwidgets">TestScannerWidgets</a></li>
+<li><a class="reference internal" href="#testscanadapter">TestScanAdapter</a></li>
+<li><a class="reference internal" href="#testscannertask">TestScannerTask</a></li>
+<li><a class="reference internal" href="#testscanresults">TestScanResults</a></li>
+<li><a class="reference internal" href="#testcapture">TestCapture</a></li>
+<li><a class="reference internal" href="#testanalyzerresults">TestAnalyzerResults</a></li>
+<li><a class="reference internal" href="#testexport">TestExport</a></li>
+<li><a class="reference internal" href="#testexporterrors">TestExportErrors</a></li>
+</ul>
+</li>
+</ul>
+<a href="#start">Наверх ↑</a></aside>
+  
+</div>
+<footer>NetScope &nbsp; / &nbsp; Документация проекта &nbsp; · &nbsp; Sphinx 9.1.1</footer>
+  </body>
+</html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+
+<html lang="ru" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Адаптер сканера &#8212; NetScope · Документация</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="_static/netscope.css?v=115b1838" />
+    <script src="_static/documentation_options.js?v=441f4bc5"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/translations.js?v=cd1d70c9"></script>
+    <link rel="index" title="Алфавитный указатель" href="genindex.html" />
+    <link rel="search" title="Поиск" href="search.html" />
+    <link rel="next" title="Сканер сети" href="scanner.html" />
+    <link rel="prev" title="Форматы данных" href="data.html" /> 
+  </head><body>
+
+<header class="top" id="start">
+  <div class="top-inner">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
+        <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M1 18h10l4-8 6 16 4-8h10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+      </svg>NetScope
+    </a>
+    <a class="top-index" href="genindex.html">Указатель</a>
+    <a class="mobile-menu" href="#menu">Разделы</a>
+    <form class="lookup" action="search.html" method="get" role="search">
+      <input type="search" name="q" aria-label="Поиск по документации" placeholder="Найти функцию или раздел" required>
+      <button type="submit" aria-label="Искать">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+    </form>
+  </div>
+</header>
+
+<div class="docs">
+  <nav class="menu" id="menu" aria-label="Оглавление">
+    <a href="index.html">Обзор проекта</a>
+    <p class="caption" role="heading"><span class="caption-text">Приложение</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="main.html">Запуск приложения</a></li>
+<li class="toctree-l1"><a class="reference internal" href="interface.html">Интерфейс Tkinter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="data.html">Форматы данных</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Сканирование</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Адаптер сканера</a></li>
+<li class="toctree-l1"><a class="reference internal" href="scanner.html">Сканер сети</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ports.html">Справочник портов</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ports_parser.html">Парсер реестра IANA</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Анализ трафика</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="capture_adapter.html">Сеанс захвата</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analyzer.html">Анализатор пакетов</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="tests.html">Тесты проекта</a></li>
+<li class="toctree-l1"><a class="reference internal" href="build.html">Сборка документации</a></li>
+</ul>
+
+    <p class="caption">Справочник</p>
+    <a href="py-modindex.html">Модули Python</a>
+    <a href="genindex.html">Указатель имён</a>
+  </nav>
+  <main class="body">
+    
+  <section id="module-scan_adapter">
+<span id="id1"></span><h1>Адаптер сканера<a class="headerlink" href="#module-scan_adapter" title="Ссылка на этот заголовок">#</a></h1>
+<p>Передача параметров формы сканеру локальной сети.</p>
+<p>Форма передаёт словарь строк и сигнал отмены. Адаптер проверяет ограничения,
+подготавливает словарь служб и запускает рабочий процесс. Отмена завершает
+текущую задачу. Внешний вид записей показан в разделе <a class="reference internal" href="data.html"><span class="doc">Форматы данных</span></a>.</p>
+<section id="id2">
+<h2>Ограничения формы<a class="headerlink" href="#id2" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py data">
+<dt class="sig sig-object py" id="scan_adapter.LOCAL_NETWORKS">
+<span class="sig-name descname"><span class="pre">LOCAL_NETWORKS</span></span><a class="headerlink" href="#scan_adapter.LOCAL_NETWORKS" title="Ссылка на это определение">#</a></dt>
+<dd><p>Разрешённые диапазоны частных и петлевых адресов IPv4 и IPv6.
+Подсеть должна полностью входить в один из диапазонов.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="scan_adapter.MAX_ADDRESSES">
+<span class="sig-name descname"><span class="pre">MAX_ADDRESSES</span></span><a class="headerlink" href="#scan_adapter.MAX_ADDRESSES" title="Ссылка на это определение">#</a></dt>
+<dd><p>В выбранной сети допускается до 1024 адресов.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="scan_adapter.MAX_PORTS">
+<span class="sig-name descname"><span class="pre">MAX_PORTS</span></span><a class="headerlink" href="#scan_adapter.MAX_PORTS" title="Ссылка на это определение">#</a></dt>
+<dd><p>Можно выбрать до 64 уникальных TCP-портов. Повторяющиеся номера
+учитываются один раз.</p>
+</dd></dl>
+
+</section>
+<section id="id3">
+<h2>Разбор параметров<a class="headerlink" href="#id3" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="scan_adapter.parse_ports">
+<span class="sig-name descname"><span class="pre">parse_ports</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#scan_adapter.parse_ports" title="Ссылка на это определение">#</a></dt>
+<dd><p>Разбирает перечисление TCP-портов без повторяющихся номеров.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>text</strong> – Номера и диапазоны через запятую. Пустое поле оставляет
+только проверку доступности узлов.</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Выбранные номера с учётом обеих границ диапазона.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>set[int]</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – Неверный номер, порядок границ или размер списка.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="scan_adapter._scan_options">
+<span class="sig-name descname"><span class="pre">_scan_options</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span></span></span><a class="headerlink" href="#scan_adapter._scan_options" title="Ссылка на это определение">#</a></dt>
+<dd><p>Переводит значения полей в именованные аргументы get_scan_result.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>params</strong> – Поля формы host, network и ports без внешних пробелов.
+Если указан узел, сеть только ограничивает выбор адреса.</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Адрес, длина префикса и выбранная часть базы TCP-портов.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – Адрес не входит в локальную сеть, запрос слишком
+большой или поля заполнены некорректно.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="id4">
+<h2>Обмен с рабочим процессом<a class="headerlink" href="#id4" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="scan_adapter.scan_from_form">
+<span class="sig-name descname"><span class="pre">scan_from_form</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stop</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Event</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#scan_adapter.scan_from_form" title="Ссылка на это определение">#</a></dt>
+<dd><p>Передаёт запрос сканеру и ждёт результат в рабочем потоке GUI.</p>
+<p>У get_scan_result нет параметра отмены. Отдельный процесс позволяет
+прервать текущий запуск, не закрывая окно и не меняя код сканера.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>params</strong> – Строки host, network и ports с вкладки сканирования.</p></li>
+<li><p><strong>stop</strong> – Событие остановки при отмене или закрытии окна.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Данные узлов для таблицы. После отмены ответ отбрасывается и возвращается пустой список.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list[dict]</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>ValueError</strong> – Недопустимые параметры формы.</p></li>
+<li><p><strong>RuntimeError</strong> – Сканер сообщил об ошибке или не прислал ответ.</p></li>
+<li><p><strong>OSError</strong> – Не удалось создать процесс или прочитать канал.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="scan_adapter._send_result">
+<span class="sig-name descname"><span class="pre">_send_result</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">output</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Connection</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scan</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#scan_adapter._send_result" title="Ссылка на это определение">#</a></dt>
+<dd><p>Выполняет вызов сканера в дочернем процессе без доступа к Tk.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>output</strong> – Канал передачи единственного ответа.</p></li>
+<li><p><strong>scan</strong> – Функция модуля scanner.</p></li>
+<li><p><strong>options</strong> – Проверенные аргументы функции.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Передаёт узлы или текст ошибки и закрывает канал.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="scan_adapter._collect_results">
+<span class="sig-name descname"><span class="pre">_collect_results</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ip</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mask</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ports</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#scan_adapter._collect_results" title="Ссылка на это определение">#</a></dt>
+<dd><p>Запрашивает данные узлов у модуля scanner.</p>
+<p>Для самого компьютера не нужна предварительная проверка через ping.
+В этом случае модуль проверяет только выбранные локальные порты.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ip</strong> – Адрес узла или сети.</p></li>
+<li><p><strong>mask</strong> – Длина префикса.</p></li>
+<li><p><strong>ports</strong> – Справочник служб для выбранных портов.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Узлы и их открытые TCP-порты для таблицы.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list[dict]</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+    <div class="pager"><a href="data.html"><small>Назад</small>Форматы данных</a><a class="next" href="scanner.html"><small>Дальше</small>Сканер сети</a></div>
+  </main>
+  
+    <aside class="onpage"><p class="caption">На странице</p><ul>
+<li><a class="reference internal" href="#">Адаптер сканера</a><ul>
+<li><a class="reference internal" href="#id2">Ограничения формы</a></li>
+<li><a class="reference internal" href="#id3">Разбор параметров</a></li>
+<li><a class="reference internal" href="#id4">Обмен с рабочим процессом</a></li>
+</ul>
+</li>
+</ul>
+<a href="#start">Наверх ↑</a></aside>
+  
+</div>
+<footer>NetScope &nbsp; / &nbsp; Документация проекта &nbsp; · &nbsp; Sphinx 9.1.1</footer>
+  </body>
+</html>
