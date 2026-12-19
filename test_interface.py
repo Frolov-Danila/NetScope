@@ -1,4 +1,5 @@
 import csv
+import json
 import multiprocessing
 import unittest
 from datetime import datetime
@@ -473,12 +474,12 @@ class TestGUI(GuiTestCase):
     """
 
     def test_create_analyzer_tab(self):
-        """В новой вкладке обе кнопки захвата отключены."""
+        """На новой вкладке можно запустить захват, остановка недоступна."""
         notebook = ttk.Notebook(self.window)
         tab = create_analyzer_tab(notebook)
 
         self.assertEqual(notebook.tabs(), (str(tab),))
-        self.assertTrue(tab.start_button.instate(["disabled"]))
+        self.assertFalse(tab.start_button.instate(["disabled"]))
         self.assertTrue(tab.stop_button.instate(["disabled"]))
 
     def test_create_analyzer_tab_destroyed_parent(self):
@@ -1318,6 +1319,267 @@ class TestScanResults(GuiTestCase):
         self.assertEqual(self.output.get("1.0", "end-1c"), "")
 
 
+class TestCapture(GuiTestCase):
+    """Проверяет связь формы с анализатором без работы с реальной сетью.
+
+    Attributes:
+        tab: Вкладка анализа трафика.
+        table: Таблица принятых пакетов.
+        error: Подмена диалога ошибок.
+        factory: Подмена AsyncSniffer, которая не открывает адаптер.
+        sniffer: Объект текущего тестового захвата.
+    """
+
+    def setUp(self):
+        """Оставляет настоящие фильтры, статистику и обработчики кнопок."""
+        super().setUp()
+        self.tab = create_analyzer_tab(ttk.Notebook(self.window))
+        self.table = next(
+            w for w in self.tab.winfo_children() if isinstance(w, ttk.Treeview)
+        )
+        self.error = self.enterContext(patch("interface.show_error"))
+        self.factory = self.enterContext(patch("analyzer.AsyncSniffer"))
+        self.sniffer = self.factory.return_value
+        self.sniffer.exception = None
+        self.sniffer.running = True
+        self.sniffer.start.side_effect = self.signal_start
+        self.addCleanup(self.close_capture)
+
+    def signal_start(self):
+        """Имитирует подтверждение старта от Scapy."""
+        self.factory.call_args.kwargs["started_callback"]()
+
+    def close_capture(self):
+        """Завершает фоновую задачу даже при неудачной проверке."""
+        session = self.tab.session
+        if session is not None:
+            session.stop_requested.set()
+            session.join(timeout=3)
+            self.assertFalse(session.is_alive())
+
+    def wait_until(self, condition):
+        """Обрабатывает события окна до выполнения условия.
+
+        Args:
+            condition: Проверка ожидаемого состояния вкладки.
+
+        Returns:
+            None: По истечении трёх секунд тест завершается ошибкой.
+        """
+        deadline = monotonic() + 3
+        while not condition():
+            if monotonic() > deadline:
+                self.fail(f"Таймаут вкладки. {self.error.call_args_list}")
+            self.window.update()
+            sleep(0.005)
+
+    def test_capture_filters_and_restart(self):
+        """До таблицы доходят только пакеты нужного протокола и узла."""
+        from scapy.all import IP, TCP, UDP
+
+        fields = self.tab.children
+        fields["interface"].insert(0, "  Adapter 1 ")
+        fields["protocol"].set("UDP")
+        fields["ip_filter"].insert(0, "10.0.32.2")
+        self.tab.start_button.invoke()
+        self.wait_until(lambda: not self.tab.starting)
+        self.assertTrue(self.tab.stop_button.instate(["!disabled"]))
+        self.assertTrue(fields["protocol"].instate(["disabled"]))
+        self.assertTrue(self.tab.save_button.instate(["disabled"]))
+        self.tab.start_capture()
+        self.factory.assert_called_once()
+        options = self.factory.call_args.kwargs
+        self.assertEqual(options["iface"], "Adapter 1")
+        self.assertFalse(options["promisc"])
+        self.assertFalse(options["store"])
+        send = options["prn"]
+        ip = IP(src="10.0.32.1", dst="10.0.32.2")
+        send(ip / TCP(dport=1234))
+        send(IP(src="10.0.32.3", dst="10.0.32.4") / UDP(dport=5555))
+        send(ip / UDP(sport=1234, dport=5555))
+        self.tab.stop_button.invoke()
+        self.wait_until(lambda: self.tab.session is None)
+        self.sniffer.stop.assert_called_once_with(join=False)
+        row, = self.table.get_children()
+        self.assertEqual(
+            self.table.item(row, "values")[1:4],
+            ("10.0.32.1", "10.0.32.2", "UDP"),
+        )
+        self.assertTrue(fields["protocol"].instate(["readonly"]))
+        self.assertTrue(self.tab.json_button.instate(["!disabled"]))
+
+        self.tab.start_button.invoke()
+        self.wait_until(lambda: not self.tab.starting)
+        self.assertFalse(self.table.get_children())
+        send(ip / UDP(sport=1234, dport=5555))
+        self.tab.request_stop()
+        self.wait_until(lambda: self.tab.session is None)
+        self.assertFalse(self.table.get_children())
+        self.error.assert_not_called()
+
+    def test_invalid_ip_prevents_capture(self):
+        """Ошибочный адрес блокирует вызов анализатора."""
+        self.tab.children["ip_filter"].insert(0, "999.0.32.1")
+        self.tab.start_button.invoke()
+        self.factory.assert_not_called()
+        self.error.assert_called_once()
+        self.assertIsNone(self.tab.session)
+
+    def test_start_error_preserves_table(self):
+        """При отказе адаптера старые данные остаются доступными."""
+        row = self.table.insert("", "end", values=("old",))
+        self.sniffer.start.side_effect = PermissionError("Нет доступа")
+        self.tab.start_button.invoke()
+        self.wait_until(lambda: self.tab.session is None)
+        self.assertIsNone(self.factory.call_args.kwargs["iface"])
+        self.error.assert_called_once()
+        self.assertEqual(self.table.get_children(), (row,))
+        self.assertTrue(self.tab.start_button.instate(["!disabled"]))
+        self.assertTrue(self.tab.stop_button.instate(["disabled"]))
+
+    def test_thread_start_error(self):
+        """Сбой запуска потока возвращает форму в исходное состояние."""
+        with patch("interface.CaptureSession.start", side_effect=OSError):
+            self.tab.start_button.invoke()
+        self.error.assert_called_once()
+        self.assertIsNone(self.tab.session)
+        self.assertTrue(self.tab.start_button.instate(["!disabled"]))
+
+    def test_capture_error_is_reported(self):
+        """Сбой декодирования прерывает захват и сообщает причину."""
+        self.tab.start_button.invoke()
+        self.wait_until(lambda: not self.tab.starting)
+        self.factory.call_args.kwargs["prn"](object())
+        self.wait_until(lambda: self.tab.session is None)
+        self.error.assert_called_once()
+        self.assertIn("Неподдерживаемый тип", self.error.call_args.args[0])
+        self.sniffer.stop.assert_called_once_with(join=False)
+
+    def test_stop_during_start(self):
+        """Остановка во время запуска не блокирует обработку событий."""
+        ready, release = Event(), Event()
+
+        def slow_start():
+            """Ждёт нажатия кнопки остановки перед подтверждением."""
+            ready.set()
+            release.wait(2)
+            self.signal_start()
+
+        self.sniffer.start.side_effect = slow_start
+        self.tab.start_button.invoke()
+        try:
+            self.assertTrue(ready.wait(1))
+            self.tab.stop_button.invoke()
+            self.assertTrue(self.tab.stop_button.instate(["disabled"]))
+        finally:
+            release.set()
+        self.wait_until(lambda: self.tab.session is None)
+        self.sniffer.stop.assert_called_once_with(join=False)
+        self.error.assert_not_called()
+
+    def test_capture_backlog(self):
+        """Переполнение очереди прерывает захват с сообщением."""
+        from queue import Queue
+
+        from capture_adapter import CaptureSession
+
+        session = CaptureSession("", {})
+        session._packets = Queue(maxsize=1)
+        session._receive({"protocol": "TCP"})
+        session._receive({"protocol": "UDP"})
+        self.assertIsInstance(session.error, RuntimeError)
+        self.assertTrue(session.stop_requested.is_set())
+        self.assertEqual(session.read_batch(), [{"protocol": "TCP"}])
+        self.assertEqual(session.read_batch(), [])
+
+    def test_capture_list_is_editable(self):
+        """После выбора из списка можно вручную указать другой адаптер."""
+        field = self.tab.children["interface"]
+        with patch("scapy.all.conf.ifaces", {
+            1: MagicMock(), 2: MagicMock(),
+        }) as devices:
+            devices[1].name = "Ethernet"
+            devices[2].name = "Wi-Fi"
+            field.tk.call(field.cget("postcommand"))
+        self.assertEqual(field["values"], ("Ethernet", "Wi-Fi"))
+        field.set("Ethernet 2")
+        self.assertEqual(self.tab.get_network_interface(), "Ethernet 2")
+
+    def test_refresh_interfaces_error(self):
+        """Сбой Scapy сохраняет список адаптеров и введённое имя."""
+        field = self.tab.children["interface"]
+        self.assertIsInstance(field, ttk.Combobox)
+        field.config(values=("Ethernet", "Wi-Fi"))
+        field.set("Ethernet")
+        with patch("scapy.all.conf.ifaces") as devices:
+            devices.values.side_effect = OSError("Нет доступа")
+            field.tk.call(field.cget("postcommand"))
+
+        self.error.assert_called_once_with(
+            "Не удалось получить список адаптеров. Нет доступа"
+        )
+        self.assertEqual(field["values"], ("Ethernet", "Wi-Fi"))
+        self.assertEqual(self.tab.get_network_interface(), "Ethernet")
+        field.set("Ethernet 2")
+        self.assertEqual(self.tab.get_network_interface(), "Ethernet 2")
+        self.factory.assert_not_called()
+
+    def test_clear_packets_error(self):
+        """Сбой очистки останавливает захват и сохраняет старую сводку."""
+        self.tab.display_packets({
+            "time": "19.12.2026 10:15",
+            "src": "10.0.32.1",
+            "dst": "10.0.32.2",
+            "protocol": "UDP",
+            "size": 64,
+        })
+        rows = self.table.get_children()
+        self.assertEqual(len(rows), 1)
+        stats = next(
+            w for w in self.tab.winfo_children()
+            if isinstance(w, ttk.Label)
+            and w["text"].startswith("Всего пакетов")
+        )
+        with patch.object(
+            self.table, "delete", side_effect=TclError("Сбой очистки")
+        ):
+            self.tab.start_button.invoke()
+            session = self.tab.session
+            self.assertIsNotNone(session)
+            self.wait_until(lambda: self.tab.session is None)
+            self.wait_until(lambda: not session.is_alive())
+
+        self.error.assert_called_once_with(
+            "Ошибка захвата трафика. Сбой очистки"
+        )
+        self.sniffer.stop.assert_called_once_with(join=False)
+        self.assertEqual(self.table.get_children(), rows)
+        self.assertEqual(stats["text"], "Всего пакетов: 1 | UDP: 1")
+        self.assertTrue(self.tab.start_button.instate(["!disabled"]))
+        self.assertTrue(self.tab.stop_button.instate(["disabled"]))
+        self.assertIsNone(self.tab.poll_id)
+
+    def test_close_during_capture(self):
+        """Закрытие вкладки останавливает поток и отменяет опрос."""
+        self.tab.start_button.invoke()
+        self.wait_until(lambda: not self.tab.starting)
+        session = self.tab.session
+        self.assertIsNotNone(session)
+        self.tab.destroy()
+        session.join(timeout=2)
+        self.assertFalse(session.is_alive())
+        self.assertIsNone(self.tab.poll_id)
+        self.sniffer.stop.assert_called_once_with(join=False)
+
+    def test_demo_cannot_start_capture(self):
+        """В режиме без сети обе кнопки захвата отключены."""
+        tab = create_analyzer_tab(ttk.Notebook(self.window), demo=True)
+        tab.start_button.invoke()
+        self.assertTrue(tab.start_button.instate(["disabled"]))
+        self.assertTrue(tab.stop_button.instate(["disabled"]))
+        self.factory.assert_not_called()
+
+
 class TestAnalyzerResults(GuiTestCase):
     """Проверяет вывод пакетов и обновление статистики.
 
@@ -1372,6 +1634,34 @@ class TestAnalyzerResults(GuiTestCase):
         self.assertEqual(
             self.stats["text"], "Всего пакетов: 3 | TCP: 2 | UDP: 1"
         )
+
+    def test_packet_json(self):
+        """Экспорт анализатора сохраняет формат словаря и числовой размер."""
+        self.tab.display_packets(self.packet)
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "пакеты.json"
+            with patch(
+                "interface.filedialog.asksaveasfilename",
+                return_value=str(path),
+            ):
+                self.tab.json_button.invoke()
+            records = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(records, [self.packet])
+
+    def test_json_export_error(self):
+        """При ошибке анализатора исходный JSON не меняется."""
+        self.tab.display_packets(self.packet)
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "пакеты.json"
+            path.write_text("[]", encoding="utf-8")
+            with (
+                patch("interface.show_error") as error,
+                patch("analyzer.export_packets", side_effect=OSError("Сбой")),
+            ):
+                export_results(self.table, path, packet_json=True)
+            error.assert_called_once_with("Сбой")
+            self.assertEqual(path.read_text(encoding="utf-8"), "[]")
+            self.assertEqual(list(path.parent.iterdir()), [path])
 
     def test_packet_time_in_csv(self):
         """В таблице и CSV время из datetime выводится без секунд."""
