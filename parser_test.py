@@ -6,11 +6,16 @@
 
 import ast
 import importlib.util
+import io
 import os
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
 from unittest.mock import MagicMock, patch
+from urllib.error import URLError
 
+import ports_parser
 from ports_parser import (
     EXTRA_PORTS,
     _format_ports,
@@ -56,9 +61,11 @@ class PortRangeCheckTests(unittest.TestCase):
     def test_empty_string(self):
         self.assertEqual(port_range_check(''), [])
 
-    def test_malformed_range_raises(self):
-        with self.assertRaises(ValueError):
-            port_range_check('-1')
+    def test_malformed_ranges_are_skipped(self):
+        """Некорректный диапазон не прерывает обработку остальных строк."""
+        for value in ('-1', '80-', '--', '1-2-3', 'abc-2', '1_x', '1-²'):
+            with self.subTest(value=value):
+                self.assertEqual(port_range_check(value), [])
 
 
 class FormatPortsTests(unittest.TestCase):
@@ -114,6 +121,18 @@ class CreatePortsFileTests(unittest.TestCase):
         module = self._run_parser()
         self.assertEqual(module.TCP_PORTS[80], 'http (World Wide Web HTTP)')
 
+    def test_invalid_rows_do_not_hide_valid_entries(self):
+        """За неполной строкой и плохим диапазоном читается верный порт."""
+        self.CSV_TEXT = (
+            'Service Name,Port Number,Transport Protocol,Description\n'
+            'incomplete,22\n'
+            'bad,1-2-3,tcp,Invalid\n'
+            'http,80,tcp,HTTP\n'
+        )
+        module = self._run_parser()
+        self.assertEqual(module.TCP_PORTS[80], 'http (HTTP)')
+        self.assertNotIn(22, module.TCP_PORTS)
+
     def test_expands_port_ranges(self):
         module = self._run_parser()
         for port in (1000, 1001, 1002):
@@ -149,6 +168,91 @@ class CreatePortsFileTests(unittest.TestCase):
         module = self._run_parser()
         self.assertIs(module.PORTS_DB['tcp'], module.TCP_PORTS)
         self.assertIs(module.PORTS_DB['udp'], module.UDP_PORTS)
+
+
+class ParserCommandTests(unittest.TestCase):
+    """Проверяет параметры запуска и сохранность старого справочника."""
+
+    def setUp(self):
+        """Подменяет загрузку реестра и выделяет временную папку."""
+        folder = self.enterContext(tempfile.TemporaryDirectory())
+        self.target = Path(folder) / 'результат' / 'мои порты.py'
+        self.args = ['--output', self.target.as_posix()]
+        self.download = self.enterContext(patch('ports_parser.url.urlopen'))
+        self.download.return_value = io.BytesIO(
+            CreatePortsFileTests.CSV_TEXT.encode('utf-8-sig')
+        )
+
+    def test_custom_path(self):
+        """Файл создаётся по указанному пути, включая новую подпапку."""
+        ports_parser.main(self.args)
+        text = self.target.read_text(encoding='utf-8')
+        self.assertIn('World Wide Web HTTP', text)
+        self.assertIn('PORTS_DB', text)
+        ast.parse(text)
+
+    def test_default_path(self):
+        """Без параметров сохраняется прежнее имя файла."""
+        with patch('ports_parser.create_ports_file') as create:
+            ports_parser.main([])
+        create.assert_called_once_with(Path('ports.py'))
+
+    def test_help_does_not_download(self):
+        """Справка завершается без обращения к реестру."""
+        output = io.StringIO()
+        with redirect_stdout(output), self.assertRaises(SystemExit) as result:
+            ports_parser.main(['--help'])
+        self.assertEqual(result.exception.code, 0)
+        self.assertIn('--output', output.getvalue())
+        self.download.assert_not_called()
+
+    def assert_failed_update(self, expected):
+        """Проверяет сообщение, код завершения и сохранность файла.
+
+        Args:
+            expected: Фрагмент ожидаемого сообщения об ошибке.
+        """
+        self.target.parent.mkdir(exist_ok=True)
+        self.target.write_text('old', encoding='utf-8')
+        errors = io.StringIO()
+        with redirect_stderr(errors), self.assertRaises(SystemExit) as result:
+            ports_parser.main(self.args)
+        self.assertEqual(result.exception.code, 1)
+        self.assertIn(expected, errors.getvalue())
+        self.assertNotIn('Traceback', errors.getvalue())
+        self.assertEqual(self.target.read_text(encoding='utf-8'), 'old')
+        self.assertEqual(list(self.target.parent.iterdir()), [self.target])
+
+    def test_download_error(self):
+        """Если нет связи с IANA, прежняя версия остаётся на месте."""
+        self.download.side_effect = URLError('offline')
+        self.assert_failed_update('offline')
+
+    def test_bad_registry(self):
+        """Повреждённые или пустые данные не заменяют справочник."""
+        for data in (
+            b'not a registry', b'\xff',
+            b'Service Name,Port Number,Transport Protocol\n',
+        ):
+            with self.subTest(data=data):
+                self.download.return_value = io.BytesIO(data)
+                self.assert_failed_update('реестр')
+
+    def test_write_error(self):
+        """При сбое записи временный файл удаляется."""
+        self.target.parent.mkdir(exist_ok=True)
+        self.target.write_text('old', encoding='utf-8')
+        with patch.object(Path, 'write_text', side_effect=OSError('disk')):
+            with self.assertRaisesRegex(OSError, 'disk'):
+                create_ports_file(self.target)
+        self.assertEqual(self.target.read_text(encoding='utf-8'), 'old')
+        self.assertEqual(list(self.target.parent.iterdir()), [self.target])
+
+    def test_replace_error(self):
+        """Ошибка замены файла показывается пользователю."""
+        error = PermissionError('busy')
+        with patch.object(Path, 'replace', side_effect=error):
+            self.assert_failed_update('busy')
 
 
 if __name__ == '__main__':

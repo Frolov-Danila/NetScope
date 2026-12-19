@@ -43,7 +43,7 @@ def get_local_ip(ipv6: bool = False) -> str | None:
 
 def get_network_range(
     ip: str | None = None,
-    mask: str = '255.255.255.0',
+    mask: str | int = '255.255.255.0',
 ) -> ipa.IPv4Network | ipa.IPv6Network:
     """Строит диапазон сети (подсеть), содержащий заданный IP-адрес.
 
@@ -51,7 +51,7 @@ def get_network_range(
         ip (str | None): IPv4- или IPv6-адрес, на основе которого строится
             сеть. Если ``None``, локальный IP-адрес определяется через
             :func:`get_local_ip`.
-        mask (str): Маска сети в точечно-десятичной нотации или длина
+        mask (str | int): Маска сети в точечной нотации или длина
             префикса, при необходимости с ведущим слешем. По умолчанию
             ``'255.255.255.0'``.
 
@@ -107,7 +107,7 @@ def check_host(ip: str, timeout: float = 0.5) -> bool:
                 'ping',
                 '-6' if is_ipv6 else '-4',
                 '-c', '1',
-                '-W', max(1, int(timeout)),
+                '-W', str(max(1, int(timeout))),
                 ip,
             ]
 
@@ -161,6 +161,10 @@ def scan_hosts(
     Returns:
         list[str]: Отсортированный список IP-адресов активных узлов. Пустой
             список, если в сети нет доступных узлов.
+
+    Raises:
+        ValueError: Некорректное ограничение числа узлов или потоков.
+        OSError: Системная ошибка при создании сокета.
     """
     hosts = [str(host) for host in islice(network.hosts(), max_hosts)]
     if not hosts:
@@ -170,12 +174,8 @@ def scan_hosts(
     with ThreadPoolExecutor(max_workers=max_workers) as exec:
         future_to_ip = {exec.submit(check_host, ip): ip for ip in hosts}
         for future in as_completed(future_to_ip):
-            ip = future_to_ip[future]
-            try:
-                if future.result():
-                    active_hosts.append(ip)
-            except Exception:
-                pass
+            if future.result():
+                active_hosts.append(future_to_ip[future])
     return sorted(active_hosts, key=ipa.ip_address)
 
 
@@ -248,6 +248,10 @@ def scan_ports(
     Returns:
         list[int]: Отсортированный список открытых портов. Пустой список,
             если открытых портов не найдено.
+
+    Raises:
+        ValueError: Некорректный адрес, тайм-аут или число потоков.
+        OSError: Не удалось создать или настроить сокет.
     """
     if isinstance(ports, dict):
         ports = list(ports.get('tcp', {}).keys())
@@ -264,12 +268,8 @@ def scan_ports(
             for port in ports
         }
         for future in as_completed(future_to_port):
-            port = future_to_port[future]
-            try:
-                if future.result():
-                    open_ports.append(port)
-            except Exception:
-                continue
+            if future.result():
+                open_ports.append(future_to_port[future])
 
     return sorted(open_ports)
 
@@ -284,11 +284,12 @@ def get_service_name(
     Имя сначала ищется в переданной базе портов для указанного протокола,
     затем — по протоколам ``tcp`` и ``udp``. Если совпадений нет,
     используется системная функция :func:`socket.getservbyport`.
+    Для списка или кортежа номеров поиск сразу идёт в системной базе.
 
     Args:
         port (int): Номер порта.
         ports (dict[str, dict[int, str]] | list[int] | tuple[int, ...]):
-            База портов (например, ``PORTS_DB``).
+            Словарь служб по протоколам либо последовательность номеров.
         protocol (str): Имя транспортного протокола (``'tcp'`` или ``'udp'``).
             По умолчанию ``'tcp'``.
 
@@ -296,18 +297,19 @@ def get_service_name(
         str: Имя сервиса, например ``'ssh (The Secure Shell (SSH) Protocol)'``,
             или ``'unknown'``, если имя определить не удалось.
     """
-    if ports:
-        proto_ports = ports.get(protocol.lower(), {})
+    protocol = protocol.lower()
+    if isinstance(ports, dict):
+        proto_ports = ports.get(protocol, {})
         if port in proto_ports:
             return proto_ports[port]
         for other_proto in ('tcp', 'udp'):
             if port in ports.get(other_proto, {}):
                 return ports[other_proto][port]
 
-        try:
-            return socket.getservbyport(port, protocol.lower())
-        except OSError:
-            return 'unknown'
+    try:
+        return socket.getservbyport(port, protocol)
+    except OSError:
+        return 'unknown'
 
 
 def _scan_host_details(
@@ -389,8 +391,13 @@ def get_scan_result(
     Returns:
         list[dict[str, object]]: Список словарей с информацией об активных
             узлах (см. :func:`_scan_host_details`), отсортированный по
-            возрастанию IP-адреса. Пустой список, если сеть определить не
-            удалось или активных узлов не найдено.
+            возрастанию IP-адреса. Пустой список, если узлы не найдены.
+
+    Raises:
+        RuntimeError: Не удалось определить локальный IP-адрес.
+        ValueError: Ошибка адреса, маски или параметров проверки.
+        OSError: Системная ошибка в рабочем потоке. При сбое частичный
+            список узлов не возвращается.
     """
     network = get_network_range(ip, mask)
     if network is None:
@@ -402,16 +409,13 @@ def get_scan_result(
     if active_hosts:
         parallel_hosts = min(len(active_hosts), 10)
         with ThreadPoolExecutor(max_workers=parallel_hosts) as exec:
-            futures = {
+            futures = [
                 exec.submit(
                     _scan_host_details, host_ip, ports, port_workers, timeout,
-                ): host_ip
+                )
                 for host_ip in active_hosts
-            }
+            ]
             for future in as_completed(futures):
-                try:
-                    hosts_data.append(future.result())
-                except Exception:
-                    continue
+                hosts_data.append(future.result())
     hosts_data.sort(key=lambda item: ipa.ip_address(str(item['ip'])))
     return hosts_data
