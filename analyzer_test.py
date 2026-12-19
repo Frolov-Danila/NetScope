@@ -103,3 +103,49 @@ class TestAnalyzer(unittest.TestCase):
         self.assertFalse(result)
         mock_sniffer.stop.assert_not_called()
         self.assertIsNone(analyzer._sniffer)
+
+    def test_process_packet_from_scapy(self):
+        res = analyzer.process_packet(self.pkt_dns)
+        self.assertIsInstance(res, dict)
+        self.assertEqual(res["protocol"], "DNS")
+        self.assertEqual(res["dst"], "8.8.8.8")
+
+    def test_process_packet_from_dict(self):
+        sample = {
+            "time": "11.09.2014 06:07",
+            "protocol": "TCP",
+            "src": "10.0.32.1",
+            "dst": "10.0.32.2",
+            "size": 128,
+        }
+        res = analyzer.process_packet(sample)
+        self.assertIs(res, sample)
+
+    def test_process_packet_invalid(self):
+        with self.assertRaises(TypeError):
+            analyzer.process_packet("плывите сосиски")
+
+    def test_filter_packets_by_protocol(self):
+        packets = [self.pkt_tcp, self.pkt_dns, self.pkt_arp]
+        filtered = analyzer.filter_packets(packets, protocol=" dns ")
+
+        self.assertEqual(len(filtered), 1)
+        self.assertEqual(filtered[0]["protocol"], "DNS")
+
+    def test_filter_packets_by_ip(self):
+        packets = [self.pkt_tcp, self.pkt_dns, self.pkt_arp]
+        filtered = analyzer.filter_packets(packets, ip_address="192.168.1.10")
+
+        self.assertEqual(len(filtered), 2)
+
+    def test_filter_packets_combined_empty(self):
+        packets = [self.pkt_http, self.pkt_dns]
+
+        all_pkts = analyzer.filter_packets(packets)
+        self.assertEqual(len(all_pkts), 2)
+
+        combined = analyzer.filter_packets(
+            packets, protocol="HTTP", ip_address="93.184.216.32"
+        )
+        self.assertEqual(len(combined), 1)
+        self.assertEqual(combined[0]["protocol"], "HTTP")

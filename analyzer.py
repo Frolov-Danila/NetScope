@@ -192,17 +192,19 @@ def filter_packets(
         target_proto = protocol.strip().upper()
     else:
         target_proto = None
+
     if ip_address:
         target_ip = ip_address.strip()
     else:
         target_ip = None
+
     res = []
 
     for pkt in packets:
         pkt = process_packet(pkt)
         if target_proto and pkt.get("protocol", "").upper() != target_proto:
             continue
-        if target_ip and target_ip not in (pkt.get("src_ip"), pkt.get("dst_ip")):
+        if target_ip and target_ip not in (pkt.get("src"), pkt.get("dst")):
             continue
         res.append(pkt)
 
