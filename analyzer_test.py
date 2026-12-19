@@ -43,9 +43,9 @@ class TestAnalyzer(unittest.TestCase):
         mock_instance = MagicMock()
         mock_instance.running = True
         mock_instance.exception = None
-        mock_instance.start.side_effect = lambda: mock_sniffer_cls.call_args.kwargs[
-            "started_callback"
-        ]()
+        mock_instance.start.side_effect = (
+            lambda: mock_sniffer_cls.call_args.kwargs["started_callback"]()
+        )
         mock_sniffer_cls.return_value = mock_instance
 
         received = []
@@ -69,9 +69,9 @@ class TestAnalyzer(unittest.TestCase):
         mock_instance = MagicMock()
         mock_instance.running = True
         mock_instance.exception = None
-        mock_instance.start.side_effect = lambda: mock_sniffer_cls.call_args.kwargs[
-            "started_callback"
-        ]()
+        mock_instance.start.side_effect = (
+            lambda: mock_sniffer_cls.call_args.kwargs["started_callback"]()
+        )
         mock_sniffer_cls.return_value = mock_instance
 
         analyzer.start_capture("eth0", lambda x: None)
@@ -88,9 +88,9 @@ class TestAnalyzer(unittest.TestCase):
         mock_instance = MagicMock()
         mock_instance.running = True
         mock_instance.exception = PermissionError("Нет прав")
-        mock_instance.start.side_effect = lambda: mock_sniffer_cls.call_args.kwargs[
-            "started_callback"
-        ]()
+        mock_instance.start.side_effect = (
+            lambda: mock_sniffer_cls.call_args.kwargs["started_callback"]()
+        )
         mock_sniffer_cls.return_value = mock_instance
 
         with self.assertRaises(RuntimeError):
