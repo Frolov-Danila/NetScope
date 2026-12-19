@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+
+<html lang="ru" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Интерфейс Tkinter &#8212; NetScope · Документация</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="_static/netscope.css?v=115b1838" />
+    <script src="_static/documentation_options.js?v=441f4bc5"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/translations.js?v=cd1d70c9"></script>
+    <link rel="index" title="Алфавитный указатель" href="genindex.html" />
+    <link rel="search" title="Поиск" href="search.html" />
+    <link rel="next" title="Форматы данных" href="data.html" />
+    <link rel="prev" title="Запуск приложения" href="main.html" /> 
+  </head><body>
+
+<header class="top" id="start">
+  <div class="top-inner">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
+        <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M1 18h10l4-8 6 16 4-8h10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+      </svg>NetScope
+    </a>
+    <a class="top-index" href="genindex.html">Указатель</a>
+    <a class="mobile-menu" href="#menu">Разделы</a>
+    <form class="lookup" action="search.html" method="get" role="search">
+      <input type="search" name="q" aria-label="Поиск по документации" placeholder="Найти функцию или раздел" required>
+      <button type="submit" aria-label="Искать">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+    </form>
+  </div>
+</header>
+
+<div class="docs">
+  <nav class="menu" id="menu" aria-label="Оглавление">
+    <a href="index.html">Обзор проекта</a>
+    <p class="caption" role="heading"><span class="caption-text">Приложение</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="main.html">Запуск приложения</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Интерфейс Tkinter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="data.html">Форматы данных</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Сканирование</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="scan_adapter.html">Адаптер сканера</a></li>
+<li class="toctree-l1"><a class="reference internal" href="scanner.html">Сканер сети</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ports.html">Справочник портов</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ports_parser.html">Парсер реестра IANA</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Анализ трафика</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="capture_adapter.html">Сеанс захвата</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analyzer.html">Анализатор пакетов</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="tests.html">Тесты проекта</a></li>
+<li class="toctree-l1"><a class="reference internal" href="build.html">Сборка документации</a></li>
+</ul>
+
+    <p class="caption">Справочник</p>
+    <a href="py-modindex.html">Модули Python</a>
+    <a href="genindex.html">Указатель имён</a>
+  </nav>
+  <main class="body">
+    
+  <section id="module-interface">
+<span id="tkinter"></span><h1>Интерфейс Tkinter<a class="headerlink" href="#module-interface" title="Ссылка на этот заголовок">#</a></h1>
+<p>Модуль создаёт окно и обе вкладки. Только главный поток работает с виджетами.
+Задачи передают результаты через очереди, которые опрашивает цикл событий Tk.
+Имена вида <code class="docutils literal notranslate"><span class="pre">create_analyzer_tab.display_packets</span></code> обозначают вложенные
+функции. Они создаются вместе с вкладкой и используют её виджеты.</p>
+<section id="id1">
+<h2>Запуск и оформление<a class="headerlink" href="#id1" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="interface.run_app">
+<span class="sig-name descname"><span class="pre">run_app</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">task</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#interface.ScanTask" title="interface.ScanTask"><span class="pre">ScanTask</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">scan_from_form</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#interface.run_app" title="Ссылка на это определение">#</a></dt>
+<dd><p>Создаёт обе вкладки и запускает цикл событий Tkinter.</p>
+<p>Аргумент <code class="docutils literal notranslate"><span class="pre">--background</span></code> задаёт путь к фону. Путь из <code class="docutils literal notranslate"><span class="pre">--output</span></code>
+используется на обеих вкладках при нажатии «Сохранить CSV».
+Аргумент <code class="docutils literal notranslate"><span class="pre">--json-output</span></code> задаёт отдельный путь для пакетов в JSON.
+Аргумент <code class="docutils literal notranslate"><span class="pre">--demo</span></code> отключает сетевые операции.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>task</strong> – Фоновая функция вкладки сканера. По умолчанию вызывается
+модуль scanner. При None доступна демонстрация без сети.</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Управление возвращается после закрытия окна.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>SystemExit</strong> – Код 0 при выводе справки, 2 при ошибке в аргументах
+командной строки и 1 при сбое запуска Tk.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="interface.create_main_window">
+<span class="sig-name descname"><span class="pre">create_main_window</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">background</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#interface.create_main_window" title="Ссылка на это определение">#</a></dt>
+<dd><p>Создаёт тёмное окно NetScope с масштабируемым фоном справа.</p>
+<p>При запуске видно правые 350 пикселей исходного фона. При изменении
+размеров окна пропорции рисунка сохраняются. Ссылка
+<code class="docutils literal notranslate"><span class="pre">window.rebecca</span></code> удерживает текущую картинку в памяти.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>background</strong> (<em>str</em><em> | </em><em>Path</em><em> | </em><em>None</em>) – Путь к фону. По умолчанию
+берётся файл <code class="docutils literal notranslate"><span class="pre">background.png</span></code> рядом с модулем.</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Окно, в которое <code class="docutils literal notranslate"><span class="pre">run_app</span></code> добавит вкладки. Если картинка не загрузилась, окно откроется без неё.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tk.Tk</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>tk.TclError</strong> – Не удалось запустить Tk или создать окно.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="interface.create_main_window.resize_background">
+<span class="sig-prename descclassname"><span class="pre">create_main_window.</span></span><span class="sig-name descname"><span class="pre">resize_background</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">event</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tk.Event</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#interface.create_main_window.resize_background" title="Ссылка на это определение">#</a></dt>
+<dd><p>Подгоняет картинку под размер окна, сохраняя правый край.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>event</strong> – Событие изменения геометрии окна. При первом показе
+используются стартовые размеры.</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>При перемещении окна картинка не пересчитывается.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="interface._apply_dark_theme">
+<span class="sig-name descname"><span class="pre">_apply_dark_theme</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">window</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tk.Tk</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#interface._apply_dark_theme" title="Ссылка на это определение">#</a></dt>
+<dd><p>Задаёт цвета обеих вкладок, журнала и списка протоколов.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>window</strong> – Главное окно до создания вкладок.</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Настройки применяются к виджетам этого приложения.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>tk.TclError</strong> – Не удалось настроить тему Tk.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="interface._color_title_bar">
+<span class="sig-name descname"><span class="pre">_color_title_bar</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">event</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tk.Event</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#interface._color_title_bar" title="Ссылка на это определение">#</a></dt>
+<dd><p>Подбирает цвет заголовка Windows при появлении окна.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>event</strong> – Событие показа окна или одного из его виджетов.</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Если система не поддерживает настройку, остаётся стандартный заголовок.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="interface.show_error">
+<span class="sig-name descname"><span class="pre">show_error</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#interface.show_error" title="Ссылка на это определение">#</a></dt>
+<dd><p>Показывает диалог «Ошибка».</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>message</strong> (<em>str</em>) – Текст сообщения для пользователя.</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Если диалог недоступен, сообщение выводится в stderr.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="id2">
+<h2>Общее состояние вкладок<a class="headerlink" href="#id2" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="interface._ActivityTab">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">_ActivityTab</span></span><a class="headerlink" href="#interface._ActivityTab" title="Ссылка на это определение">#</a></dt>
+<dd><p>Общие кнопки и строка состояния сканера и анализатора.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Переменные<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>start_button</strong> – Запуск сканирования или захвата пакетов.</p></li>
+<li><p><strong>stop_button</strong> – Остановка текущей операции.</p></li>
+<li><p><strong>status_label</strong> – Текущее состояние вкладки.</p></li>
+<li><p><strong>save_button</strong> – Сохранение строк таблицы в CSV.</p></li>
+<li><p><strong>locked_controls</strong> – Виджеты, недоступные до завершения операции.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="interface._set_activity">
+<span class="sig-name descname"><span class="pre">_set_activity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tab</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#interface._ActivityTab" title="interface._ActivityTab"><span class="pre">_ActivityTab</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">active</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">running_text</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ready_text</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#interface._set_activity" title="Ссылка на это определение">#</a></dt>
+<dd><p>Переключает кнопки и обновляет строку состояния вкладки.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>tab</strong> – Вкладка сканера или анализатора</p></li>
+<li><p><strong>active</strong> (<em>bool</em>) – При <code class="docutils literal notranslate"><span class="pre">True</span></code> доступна остановка, при <code class="docutils literal notranslate"><span class="pre">False</span></code>
+доступен запуск</p></li>
+<li><p><strong>running_text</strong> (<em>str</em>) – Подпись во время работы</p></li>
+<li><p><strong>ready_text</strong> (<em>str</em>) – Подпись после остановки.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>При успехе возвращает <code class="docutils literal notranslate"><span class="pre">True</span></code>. При ошибке восстанавливает настройки, сообщает об ошибке и возвращает <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="id3">
+<h2>Сканирование и отмена<a class="headerlink" href="#id3" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py data">
+<dt class="sig sig-object py" id="interface.ScanTask">
+<span class="sig-name descname"><span class="pre">ScanTask</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Event</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#interface.ScanTask" title="Ссылка на это определение">#</a></dt>
+<dd><p>Функция получает снимок полей формы и сигнал остановки. Обычная
+реализация — <a class="reference internal" href="scan_adapter.html#scan_adapter.scan_from_form" title="scan_adapter.scan_from_form"><code class="xref py py-func docutils literal notranslate"><span class="pre">scan_adapter.scan_from_form()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="interface.create_scanner_tab">
+<span class="sig-name descname"><span class="pre">create_scanner_tab</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">notebook</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">task</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#interface.ScanTask" title="interface.ScanTask"><span class="pre">ScanTask</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#interface.create_scanner_tab" title="Ссылка на это определение">#</a></dt>
+<dd><p>Создаёт форму сканирования, таблицу портов и журнал.</p>
+<p>Без подключённого модуля можно проверить ввод и отдельно запустить
+демо. В CSV попадает только таблица.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>notebook</strong> (<em>Notebook</em>) – Контейнер вкладок</p></li>
+<li><p><strong>output_path</strong> (<em>str</em><em> | </em><em>Path</em><em> | </em><em>None</em>) – Путь к CSV. При <code class="docutils literal notranslate"><span class="pre">None</span></code> файл
+выбирают во время сохранения.</p></li>
+<li><p><strong>task</strong> – Фоновая функция. Принимает словарь строк <code class="docutils literal notranslate"><span class="pre">host</span></code>,
+<code class="docutils literal notranslate"><span class="pre">network</span></code>, <code class="docutils literal notranslate"><span class="pre">ports</span></code> и событие отмены. Возвращает список
+узлов для <code class="docutils literal notranslate"><span class="pre">display_scan_results</span></code>. Виджеты доступны только
+в главном потоке.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Вкладка с обработчиками <code class="docutils literal notranslate"><span class="pre">set_scan_active</span></code> и <code class="docutils literal notranslate"><span class="pre">display_scan_results</span></code>.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#interface._ScannerTab" title="interface._ScannerTab">_ScannerTab</a></p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>tk.TclError</strong> – Не удалось создать вкладку или её виджеты.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="interface.create_scanner_tab.on_scan_click">
+<span class="sig-prename descclassname"><span class="pre">create_scanner_tab.</span></span><span class="sig-name descname"><span class="pre">on_scan_click</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#interface.create_scanner_tab.on_scan_click" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяет поля и передаёт их значения фоновой задаче.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Результат<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Без подключённой задачи показывает параметры.</p>
+</dd>
+<dt class="field-even">Тип результата<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="interface.create_scanner_tab.set_scan_active">
+<span class="sig-prename descclassname"><span class="pre">create_scanner_tab.</span></span><span class="sig-name descname"><span class="pre">set_scan_active</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">active</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#interface.create_scanner_tab.set_scan_active" title="Ссылка на это определение">#</a></dt>
+<dd><p>Отображает состояние сканера на вкладке.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>active</strong> (<em>bool</em>) – <code class="docutils literal notranslate"><span class="pre">True</span></code> во время сканирования, <code class="docutils literal notranslate"><span class="pre">False</span></code>
+после остановки.</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Во время фоновой задачи её статус имеет приоритет.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="interface.create_scanner_tab.display_scan_results">
+<span class="sig-prename descclassname"><span class="pre">create_scanner_tab.</span></span><span class="sig-name descname"><span class="pre">display_scan_results</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">results</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#interface.create_scanner_tab.display_scan_results" title="Ссылка на это определение">#</a></dt>
+<dd><p>Заменяет результаты сканирования в таблице и журнале.</p>
+<p>В журнал попадает одна сводка на узел, а в таблицу одна строка
+на каждый открытый порт. Номер и протокол отображаются вместе,
+например <code class="docutils literal notranslate"><span class="pre">80/TCP</span></code>. Если у узла нет открытых портов или служба
+неизвестна, соответствующие ячейки содержат прочерк.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>results</strong> (<em>dict</em><em> | </em><em>Iterable</em><em>[</em><em>dict</em><em>]</em>) – Один узел или
+последовательность узлов. Для каждого узла нужны адрес
+<code class="docutils literal notranslate"><span class="pre">ip</span></code>, непустое состояние <code class="docutils literal notranslate"><span class="pre">status</span></code> и список или
+кортеж <code class="docutils literal notranslate"><span class="pre">open_ports</span></code>. Запись порта содержит номер
+<code class="docutils literal notranslate"><span class="pre">port</span></code>, протокол <code class="docutils literal notranslate"><span class="pre">protocol</span></code> и необязательное
+название службы <code class="docutils literal notranslate"><span class="pre">service</span></code>. При <code class="docutils literal notranslate"><span class="pre">ports_checked=False</span></code>
+проверялась только доступность узла. Пустой список
+узлов очищает таблицу и журнал.</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Возвращает <code class="docutils literal notranslate"><span class="pre">True</span></code> после обновления. При ошибке сообщает причину, сохраняет предыдущие результаты и возвращает <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="interface._ScannerTab">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">_ScannerTab</span></span><a class="headerlink" href="#interface._ScannerTab" title="Ссылка на это определение">#</a></dt>
+<dd><p>Вкладка сканера с таблицей портов и журналом по узлам.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Переменные<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>set_scan_active</strong> – Переключает кнопки и статус сканирования.</p></li>
+<li><p><strong>display_scan_results</strong> – Заменяет данные в таблице и журнале по
+результатам одного или нескольких узлов. Возвращает
+<code class="docutils literal notranslate"><span class="pre">True</span></code>, если обновление прошло успешно.</p></li>
+<li><p><strong>stop_event</strong> – Сигнал отмены или <code class="docutils literal notranslate"><span class="pre">None</span></code>, если задачи нет.</p></li>
+<li><p><strong>poll_id</strong> – Идентификатор отложенной проверки результата в Tk.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="interface._ScannerTab.start_task">
+<span class="sig-prename descclassname"><span class="pre">_ScannerTab.</span></span><span class="sig-name descname"><span class="pre">start_task</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">task</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#interface.ScanTask" title="interface.ScanTask"><span class="pre">ScanTask</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#interface._ScannerTab.start_task" title="Ссылка на это определение">#</a></dt>
+<dd><p>Запускает одну задачу и оставляет обработку событий в Tk.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>task</strong> – Функция, получающая параметры формы и сигнал отмены.</p></li>
+<li><p><strong>params</strong> – Значения полей на момент запуска.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Повторный запуск до завершения задачи игнорируется.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="interface._ScannerTab.request_stop">
+<span class="sig-prename descclassname"><span class="pre">_ScannerTab.</span></span><span class="sig-name descname"><span class="pre">request_stop</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#interface._ScannerTab.request_stop" title="Ссылка на это определение">#</a></dt>
+<dd><p>Просит задачу завершиться и блокирует повторную остановку.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Результат<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Запуск станет доступен после ответа рабочего потока.</p>
+</dd>
+<dt class="field-even">Тип результата<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="interface._ScannerTab._poll">
+<span class="sig-prename descclassname"><span class="pre">_ScannerTab.</span></span><span class="sig-name descname"><span class="pre">_poll</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">replies</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">SimpleQueue</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#interface._ScannerTab._poll" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяет ответ без ожидания и обновляет виджеты в потоке Tk.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>replies</strong> – Очередь одной задачи с результатом или исключением.</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>После отмены ответ отбрасывается, прежние строки остаются в таблице.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="interface._ScannerTab._cancel_poll">
+<span class="sig-prename descclassname"><span class="pre">_ScannerTab.</span></span><span class="sig-name descname"><span class="pre">_cancel_poll</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#interface._ScannerTab._cancel_poll" title="Ссылка на это определение">#</a></dt>
+<dd><p>Снимает отложенный вызов при закрытии или ошибке запуска.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Результат<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Повторный вызов безопасен.</p>
+</dd>
+<dt class="field-even">Тип результата<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="interface._ScannerTab.destroy">
+<span class="sig-prename descclassname"><span class="pre">_ScannerTab.</span></span><span class="sig-name descname"><span class="pre">destroy</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#interface._ScannerTab.destroy" title="Ссылка на это определение">#</a></dt>
+<dd><p>Останавливает обновления перед уничтожением вкладки.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Результат<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Окно закрывается без ожидания рабочего потока.</p>
+</dd>
+<dt class="field-even">Тип результата<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="interface._run_task">
+<span class="sig-name descname"><span class="pre">_run_task</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">task</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#interface.ScanTask" title="interface.ScanTask"><span class="pre">ScanTask</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stop</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Event</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">replies</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">SimpleQueue</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#interface._run_task" title="Ссылка на это определение">#</a></dt>
+<dd><p>Выполняет задачу без доступа к виджетам Tkinter.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>task</strong> – Функция, которая возвращает готовый список результатов.</p></li>
+<li><p><strong>params</strong> – Копия полей формы.</p></li>
+<li><p><strong>stop</strong> – Сигнал отмены для этого запуска.</p></li>
+<li><p><strong>replies</strong> – Очередь для передачи ответа в главное окно.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Помещает в очередь результат или исключение.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="interface._demo_results">
+<span class="sig-name descname"><span class="pre">_demo_results</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">_params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stop</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Event</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#interface._demo_results" title="Ссылка на это определение">#</a></dt>
+<dd><p>Имитирует долгую операцию на примере без сетевых обращений.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>_params</strong> – Параметры формы. Для демо используется готовый пример.</p></li>
+<li><p><strong>stop</strong> – Прерывает ожидание по нажатию кнопки остановки.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Один демонстрационный узел или пустой список при отмене.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list[dict]</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="id4">
+<h2>Проверка полей<a class="headerlink" href="#id4" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="interface.valid_ports">
+<span class="sig-name descname"><span class="pre">valid_ports</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ports</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#interface.valid_ports" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяет список TCP-портов и диапазонов.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ports</strong> (<em>str</em>) – Список портов, например <code class="docutils literal notranslate"><span class="pre">&quot;53,</span> <span class="pre">80,</span> <span class="pre">8000-8010&quot;</span></code>.</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">True</span></code>, если каждый номер состоит из 1–5 цифр и лежит в пределах от 1 до 65535. Пустая строка, пропуск номера и диапазон вида <code class="docutils literal notranslate"><span class="pre">90-80</span></code> дают <code class="docutils literal notranslate"><span class="pre">False</span></code>. Границы диапазона включаются. Число разных портов ограничено MAX_PORTS.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="interface._validate_ip">
+<span class="sig-name descname"><span class="pre">_validate_ip</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">address</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#interface._validate_ip" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяет, что адрес соответствует формату IPv4 или IPv6.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>address</strong> (<em>str</em>) – Адрес узла без маски сети, например
+<code class="docutils literal notranslate"><span class="pre">10.0.32.2</span></code>.</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Проверка завершилась успешно.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – Адрес не удалось разобрать как IPv4 или IPv6.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="interface._validate_scan_input">
+<span class="sig-name descname"><span class="pre">_validate_scan_input</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">host</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">network</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ports</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#interface._validate_scan_input" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяет поля формы сканирования перед обработкой запроса.</p>
+<p>Достаточно указать узел или подсеть. Если заполнены оба поля, каждое
+проверяется отдельно. Для подсети требуется адрес сети без
+установленных битов узла.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>host</strong> (<em>str</em>) – IP-адрес одного узла или пустая строка</p></li>
+<li><p><strong>network</strong> (<em>str</em>) – Подсеть, например <code class="docutils literal notranslate"><span class="pre">10.0.32.0/24</span></code>, или пустая
+строка</p></li>
+<li><p><strong>ports</strong> (<em>str</em>) – Порты и диапазоны через запятую. Пустая строка
+разрешена и пропускает проверку портов.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Все заполненные поля прошли проверку.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – Оба поля адреса пусты или одно из заполненных полей
+содержит ошибку.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="id5">
+<h2>Пакеты и статистика<a class="headerlink" href="#id5" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="interface.TrafficPacket">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">TrafficPacket</span></span><a class="headerlink" href="#interface.TrafficPacket" title="Ссылка на это определение">#</a></dt>
+<dd><p>Данные одного пакета, которые анализатор передаёт интерфейсу.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Переменные<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>time</strong> – Время получения пакета в виде объекта <code class="docutils literal notranslate"><span class="pre">datetime</span></code> или
+строки формата <code class="docutils literal notranslate"><span class="pre">ДД.ММ.ГГГГ</span> <span class="pre">ЧЧ:ММ</span></code>.</p></li>
+<li><p><strong>protocol</strong> – Название протокола, например <code class="docutils literal notranslate"><span class="pre">TCP</span></code>.</p></li>
+<li><p><strong>src</strong> – Адрес отправителя.</p></li>
+<li><p><strong>dst</strong> – Адрес получателя.</p></li>
+<li><p><strong>size</strong> – Размер пакета в байтах, целое число от нуля.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="interface.create_analyzer_tab">
+<span class="sig-name descname"><span class="pre">create_analyzer_tab</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">notebook</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">json_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">demo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#interface.create_analyzer_tab" title="Ссылка на это определение">#</a></dt>
+<dd><p>Создаёт вкладку анализа трафика с фильтрами и таблицей пакетов.</p>
+<p>Перед каждым запуском проверяются интерфейс и фильтры. После
+успешного старта таблица и статистика собираются заново.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>notebook</strong> (<em>Notebook</em>) – Контейнер вкладок.</p></li>
+<li><p><strong>output_path</strong> (<em>str</em><em> | </em><em>Path</em><em> | </em><em>None</em>) – Путь к CSV. При <code class="docutils literal notranslate"><span class="pre">None</span></code> файл
+выбирают во время сохранения.</p></li>
+<li><p><strong>json_path</strong> (<em>str</em><em> | </em><em>Path</em><em> | </em><em>None</em>) – Путь к JSON или None для диалога.</p></li>
+<li><p><strong>demo</strong> (<em>bool</em>) – Отключает захват в режиме без сети.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Вкладка с фильтрами, кнопками захвата, таблицей и статистикой.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#interface._AnalyzerTab" title="interface._AnalyzerTab">_AnalyzerTab</a></p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>tk.TclError</strong> – Не удалось создать вкладку или её виджеты.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="interface.create_analyzer_tab.refresh_interfaces">
+<span class="sig-prename descclassname"><span class="pre">create_analyzer_tab.</span></span><span class="sig-name descname"><span class="pre">refresh_interfaces</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#interface.create_analyzer_tab.refresh_interfaces" title="Ссылка на это определение">#</a></dt>
+<dd><p>Загружает список адаптеров при раскрытии поля.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Результат<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Имя также можно ввести вручную.</p>
+</dd>
+<dt class="field-even">Тип результата<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="interface.create_analyzer_tab.get_network_interface">
+<span class="sig-prename descclassname"><span class="pre">create_analyzer_tab.</span></span><span class="sig-name descname"><span class="pre">get_network_interface</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="headerlink" href="#interface.create_analyzer_tab.get_network_interface" title="Ссылка на это определение">#</a></dt>
+<dd><p>Читает введённое имя сетевого интерфейса.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Результат<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Имя без пробелов по краям или пустая строка, если имя не задано. При ошибке чтения поля показывает сообщение и возвращает <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</dd>
+<dt class="field-even">Тип результата<span class="colon">:</span></dt>
+<dd class="field-even"><p>str | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="interface.create_analyzer_tab.get_packet_filters">
+<span class="sig-prename descclassname"><span class="pre">create_analyzer_tab.</span></span><span class="sig-name descname"><span class="pre">get_packet_filters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">event</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'tk.Event[ttk.Entry]</span> <span class="pre">|</span> <span class="pre">None'</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#interface.create_analyzer_tab.get_packet_filters" title="Ссылка на это определение">#</a></dt>
+<dd><p>Читает протокол и проверяет IP-адрес в фильтре.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>event</strong> – Событие нажатия Enter в поле адреса.
+При прямом вызове можно опустить.</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Словарь с ключами <code class="docutils literal notranslate"><span class="pre">protocol</span></code> и <code class="docutils literal notranslate"><span class="pre">ip_address</span></code>. Если фильтр не задан, его значение равно <code class="docutils literal notranslate"><span class="pre">None</span></code>. При ошибке ввода или чтения полей функция возвращает <code class="docutils literal notranslate"><span class="pre">None</span></code> вместо словаря.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="interface.create_analyzer_tab.set_capture_active">
+<span class="sig-prename descclassname"><span class="pre">create_analyzer_tab.</span></span><span class="sig-name descname"><span class="pre">set_capture_active</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">active</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#interface.create_analyzer_tab.set_capture_active" title="Ссылка на это определение">#</a></dt>
+<dd><p>Отображает состояние захвата пакетов на вкладке.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>active</strong> (<em>bool</em>) – <code class="docutils literal notranslate"><span class="pre">True</span></code> во время захвата, <code class="docutils literal notranslate"><span class="pre">False</span></code> после
+остановки.</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Меняются только кнопки и статус. Самим захватом управляет вызывающий код.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="interface.create_analyzer_tab.display_packets">
+<span class="sig-prename descclassname"><span class="pre">create_analyzer_tab.</span></span><span class="sig-name descname"><span class="pre">display_packets</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">packets</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#interface.TrafficPacket" title="interface.TrafficPacket"><span class="pre">TrafficPacket</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Iterable</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#interface.TrafficPacket" title="interface.TrafficPacket"><span class="pre">TrafficPacket</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#interface.create_analyzer_tab.display_packets" title="Ссылка на это определение">#</a></dt>
+<dd><p>Добавляет пакеты и обновляет счётчики протоколов.</p>
+<p>Время в таблице и CSV отображается с точностью до минуты.
+Порядок ключей в словаре пакета не влияет на порядок столбцов.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>packets</strong> – Один словарь <code class="docutils literal notranslate"><span class="pre">TrafficPacket</span></code> или группа таких
+словарей. Обязательные поля каждого пакета —
+<code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">protocol</span></code>, <code class="docutils literal notranslate"><span class="pre">src</span></code>, <code class="docutils literal notranslate"><span class="pre">dst</span></code> и <code class="docutils literal notranslate"><span class="pre">size</span></code>.</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>При сбое чтения или ошибке в одном пакете вся группа отклоняется. Таблица и счётчики остаются прежними.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="interface.create_analyzer_tab.update_statistics">
+<span class="sig-prename descclassname"><span class="pre">create_analyzer_tab.</span></span><span class="sig-name descname"><span class="pre">update_statistics</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">statistics</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#interface.create_analyzer_tab.update_statistics" title="Ссылка на это определение">#</a></dt>
+<dd><p>Заменяет счётчики протоколов и пересчитывает общее число.</p>
+<p>Новые пакеты прибавляются к этой сводке. После вызова
+<code class="docutils literal notranslate"><span class="pre">display_packets</span></code> отдельно обновлять статистику не нужно.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>statistics</strong> – Словарь вида <code class="docutils literal notranslate"><span class="pre">{&quot;TCP&quot;:</span> <span class="pre">3,</span> <span class="pre">&quot;UDP&quot;:</span> <span class="pre">2}</span></code>. Имена
+протоколов должны быть непустыми строками, а счётчики —
+целыми числами от нуля. Логические значения недопустимы.</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Пустой словарь сбрасывает только счётчики. При ошибке прежняя сводка остаётся на экране.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="interface.create_analyzer_tab.clear_packets">
+<span class="sig-prename descclassname"><span class="pre">create_analyzer_tab.</span></span><span class="sig-name descname"><span class="pre">clear_packets</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#interface.create_analyzer_tab.clear_packets" title="Ссылка на это определение">#</a></dt>
+<dd><p>Начинает новый отсчёт без данных предыдущего захвата.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Результат<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Удаляет строки таблицы и сбрасывает статистику.</p>
+</dd>
+<dt class="field-even">Тип результата<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="interface._AnalyzerTab">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">_AnalyzerTab</span></span><a class="headerlink" href="#interface._AnalyzerTab" title="Ссылка на это определение">#</a></dt>
+<dd><p>Вкладка анализа трафика с фильтрами и счётчиками пакетов.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Переменные<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>get_network_interface</strong> – Читает имя сетевого интерфейса.
+При ошибке чтения возвращает <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>get_packet_filters</strong> – Читает протокол и IP-адрес. При ошибке
+возвращает <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>set_capture_active</strong> – Переключает кнопки и статус захвата.</p></li>
+<li><p><strong>display_packets</strong> – Добавляет пакеты в таблицу и учитывает их
+в статистике по протоколам.</p></li>
+<li><p><strong>update_statistics</strong> – Заменяет текущие счётчики готовой сводкой.</p></li>
+<li><p><strong>clear_packets</strong> – Очищает таблицу пакетов и сбрасывает счётчики.</p></li>
+<li><p><strong>session</strong> – Текущий запуск анализатора или None.</p></li>
+<li><p><strong>starting</strong> – Ожидание подтверждения запуска от Scapy.</p></li>
+<li><p><strong>poll_id</strong> – Идентификатор следующего опроса очереди Tk.</p></li>
+<li><p><strong>json_button</strong> – Кнопка сохранения пакетов в JSON.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="interface._AnalyzerTab.start_capture">
+<span class="sig-prename descclassname"><span class="pre">_AnalyzerTab.</span></span><span class="sig-name descname"><span class="pre">start_capture</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#interface._AnalyzerTab.start_capture" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяет поля и запускает анализатор в отдельном потоке.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Результат<span class="colon">:</span></dt>
+<dd class="field-odd"><p>При неверном вводе захват не запускается.</p>
+</dd>
+<dt class="field-even">Тип результата<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="interface._AnalyzerTab.request_stop">
+<span class="sig-prename descclassname"><span class="pre">_AnalyzerTab.</span></span><span class="sig-name descname"><span class="pre">request_stop</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#interface._AnalyzerTab.request_stop" title="Ссылка на это определение">#</a></dt>
+<dd><p>Запрашивает остановку, не блокируя цикл событий Tk.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Результат<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Повторное нажатие не запускает новую остановку.</p>
+</dd>
+<dt class="field-even">Тип результата<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="interface._AnalyzerTab._poll_capture">
+<span class="sig-prename descclassname"><span class="pre">_AnalyzerTab.</span></span><span class="sig-name descname"><span class="pre">_poll_capture</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#interface._AnalyzerTab._poll_capture" title="Ссылка на это определение">#</a></dt>
+<dd><p>Переносит очередную группу записей в таблицу главного потока.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Результат<span class="colon">:</span></dt>
+<dd class="field-odd"><p>После остановки дочитывает очередь и освобождает форму.</p>
+</dd>
+<dt class="field-even">Тип результата<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="interface._AnalyzerTab._finish_capture">
+<span class="sig-prename descclassname"><span class="pre">_AnalyzerTab.</span></span><span class="sig-name descname"><span class="pre">_finish_capture</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">error</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Exception</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#interface._AnalyzerTab._finish_capture" title="Ссылка на это определение">#</a></dt>
+<dd><p>Возвращает элементы управления в исходное состояние.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>error</strong> – Причина сбоя или None при обычной остановке.</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Сведения об ошибке выводятся в главном потоке.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="interface._AnalyzerTab.destroy">
+<span class="sig-prename descclassname"><span class="pre">_AnalyzerTab.</span></span><span class="sig-name descname"><span class="pre">destroy</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#interface._AnalyzerTab.destroy" title="Ссылка на это определение">#</a></dt>
+<dd><p>Останавливает сеанс и отменяет опрос при закрытии вкладки.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Результат<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Обработчики захвата больше не обращаются к окну.</p>
+</dd>
+<dt class="field-even">Тип результата<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="interface._format_packet_time">
+<span class="sig-name descname"><span class="pre">_format_packet_time</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">datetime</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#interface._format_packet_time" title="Ссылка на это определение">#</a></dt>
+<dd><p>Приводит время пакета к общему формату таблицы и CSV.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value</strong> – Дата и время получения пакета, например
+<code class="docutils literal notranslate"><span class="pre">&quot;18.12.2026</span> <span class="pre">09:05&quot;</span></code> или объект <code class="docutils literal notranslate"><span class="pre">datetime</span></code>.</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Дата и время с точностью до минуты без округления.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – Неверный тип, формат или несуществующая дата.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="id6">
+<h2>Таблицы и журнал<a class="headerlink" href="#id6" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="interface.create_scan_table">
+<span class="sig-name descname"><span class="pre">create_scan_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tab</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ttk.Treeview</span></span></span><a class="headerlink" href="#interface.create_scan_table" title="Ссылка на это определение">#</a></dt>
+<dd><p>Создаёт таблицу открытых портов на четыре видимые строки.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>tab</strong> (<em>Misc</em>) – Вкладка сканера.</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Пустая таблица со столбцами <code class="docutils literal notranslate"><span class="pre">ip</span></code>, <code class="docutils literal notranslate"><span class="pre">port</span></code>, <code class="docutils literal notranslate"><span class="pre">status</span></code> и <code class="docutils literal notranslate"><span class="pre">service</span></code> в указанном порядке.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ttk.Treeview</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>tk.TclError</strong> – Вкладка закрыта или Tk не смог создать таблицу.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="interface.create_output_box">
+<span class="sig-name descname"><span class="pre">create_output_box</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tab</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tk.Text</span></span></span><a class="headerlink" href="#interface.create_output_box" title="Ссылка на это определение">#</a></dt>
+<dd><p>Создаёт журнал под заголовком «Результаты».</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>tab</strong> (<em>Misc</em>) – Вкладка сканера.</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Пустое поле высотой в восемь строк. Пользователю доступно только чтение.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tk.Text</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>tk.TclError</strong> – Вкладка закрыта или Tk не смог создать журнал.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="interface.append_result">
+<span class="sig-name descname"><span class="pre">append_result</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">output</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">message</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#interface.append_result" title="Ссылка на это определение">#</a></dt>
+<dd><p>Добавляет запись в журнал и прокручивает его до конца.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>output</strong> (<em>Text</em>) – Журнал сканера</p></li>
+<li><p><strong>message</strong> (<em>str</em>) – Текст записи без завершающего перевода строки.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>После записи поле снова доступно только для чтения.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>tk.TclError</strong> – Не удалось записать сообщение или изменить
+состояние поля.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="interface.clear_results">
+<span class="sig-name descname"><span class="pre">clear_results</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">output</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#interface.clear_results" title="Ссылка на это определение">#</a></dt>
+<dd><p>Очищает журнал, сохраняя строки в таблице сканирования.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>output</strong> (<em>Text</em>) – Журнал сканера.</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Поле остаётся доступным только для чтения.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>tk.TclError</strong> – Не удалось очистить журнал или изменить его
+состояние.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="interface._update_table">
+<span class="sig-name descname"><span class="pre">_update_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">table</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ttk.Treeview</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rows</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tk.Text</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">messages</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#interface._update_table" title="Ссылка на это определение">#</a></dt>
+<dd><p>Добавляет пакеты или заменяет результаты сканирования.</p>
+<p>У сканера таблица и журнал должны описывать одни и те же узлы.
+Поэтому старые строки удаляются только после обновления журнала. При
+сбое Tk код пытается восстановить прежние данные.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>table</strong> – Таблица сканера или анализатора</p></li>
+<li><p><strong>rows</strong> (<em>Iterable</em>) – Строки со значениями в порядке столбцов</p></li>
+<li><p><strong>output</strong> – Журнал сканера или <code class="docutils literal notranslate"><span class="pre">None</span></code> для добавления пакетов</p></li>
+<li><p><strong>messages</strong> (<em>Iterable</em><em>[</em><em>str</em><em>]</em>) – Сводки по узлам для журнала сканера.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">True</span></code> при успешной записи. При ошибке Tk функция показывает сообщение и возвращает <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="id7">
+<h2>Сохранение результатов<a class="headerlink" href="#id7" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="interface.export_results">
+<span class="sig-name descname"><span class="pre">export_results</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ttk.Treeview</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filename</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">confirm_overwrite</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">packet_json</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#interface.export_results" title="Ссылка на это определение">#</a></dt>
+<dd><p>Сохраняет таблицу в CSV или выгружает пакеты в JSON.</p>
+<p>В CSV попадают заголовки и все строки независимо от выделения.
+Разделитель — точка с запятой, кодировка — UTF-8 с BOM.
+В JSON сохраняются словари пакетов с числовым размером в байтах.</p>
+<p>Сначала данные записываются во временный файл. Если запись
+прервётся, предыдущая версия файла останется на месте.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> – Таблица для экспорта</p></li>
+<li><p><strong>filename</strong> (<em>str</em><em> | </em><em>Path</em><em> | </em><em>None</em>) – Путь к файлу, <code class="docutils literal notranslate"><span class="pre">None</span></code> для выбора
+в диалоге или пустая строка для отмены</p></li>
+<li><p><strong>confirm_overwrite</strong> (<em>bool</em>) – Запрашивать ли подтверждение замены
+файла, если путь передан явно.</p></li>
+<li><p><strong>packet_json</strong> (<em>bool</em>) – Передать строки таблицы модулю анализатора
+для сохранения в JSON вместо CSV.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>При отмене файл не создаётся. При ошибке вызывается <code class="docutils literal notranslate"><span class="pre">show_error</span></code>.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+    <div class="pager"><a href="main.html"><small>Назад</small>Запуск приложения</a><a class="next" href="data.html"><small>Дальше</small>Форматы данных</a></div>
+  </main>
+  
+    <aside class="onpage"><p class="caption">На странице</p><ul>
+<li><a class="reference internal" href="#">Интерфейс Tkinter</a><ul>
+<li><a class="reference internal" href="#id1">Запуск и оформление</a></li>
+<li><a class="reference internal" href="#id2">Общее состояние вкладок</a></li>
+<li><a class="reference internal" href="#id3">Сканирование и отмена</a></li>
+<li><a class="reference internal" href="#id4">Проверка полей</a></li>
+<li><a class="reference internal" href="#id5">Пакеты и статистика</a></li>
+<li><a class="reference internal" href="#id6">Таблицы и журнал</a></li>
+<li><a class="reference internal" href="#id7">Сохранение результатов</a></li>
+</ul>
+</li>
+</ul>
+<a href="#start">Наверх ↑</a></aside>
+  
+</div>
+<footer>NetScope &nbsp; / &nbsp; Документация проекта &nbsp; · &nbsp; Sphinx 9.1.1</footer>
+  </body>
+</html>

@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+
+<html lang="ru" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Сканер сети &#8212; NetScope · Документация</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="_static/netscope.css?v=115b1838" />
+    <script src="_static/documentation_options.js?v=441f4bc5"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/translations.js?v=cd1d70c9"></script>
+    <link rel="index" title="Алфавитный указатель" href="genindex.html" />
+    <link rel="search" title="Поиск" href="search.html" />
+    <link rel="next" title="Справочник портов" href="ports.html" />
+    <link rel="prev" title="Адаптер сканера" href="scan_adapter.html" /> 
+  </head><body>
+
+<header class="top" id="start">
+  <div class="top-inner">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
+        <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M1 18h10l4-8 6 16 4-8h10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+      </svg>NetScope
+    </a>
+    <a class="top-index" href="genindex.html">Указатель</a>
+    <a class="mobile-menu" href="#menu">Разделы</a>
+    <form class="lookup" action="search.html" method="get" role="search">
+      <input type="search" name="q" aria-label="Поиск по документации" placeholder="Найти функцию или раздел" required>
+      <button type="submit" aria-label="Искать">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+    </form>
+  </div>
+</header>
+
+<div class="docs">
+  <nav class="menu" id="menu" aria-label="Оглавление">
+    <a href="index.html">Обзор проекта</a>
+    <p class="caption" role="heading"><span class="caption-text">Приложение</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="main.html">Запуск приложения</a></li>
+<li class="toctree-l1"><a class="reference internal" href="interface.html">Интерфейс Tkinter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="data.html">Форматы данных</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Сканирование</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="scan_adapter.html">Адаптер сканера</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Сканер сети</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ports.html">Справочник портов</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ports_parser.html">Парсер реестра IANA</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Анализ трафика</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="capture_adapter.html">Сеанс захвата</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analyzer.html">Анализатор пакетов</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="tests.html">Тесты проекта</a></li>
+<li class="toctree-l1"><a class="reference internal" href="build.html">Сборка документации</a></li>
+</ul>
+
+    <p class="caption">Справочник</p>
+    <a href="py-modindex.html">Модули Python</a>
+    <a href="genindex.html">Указатель имён</a>
+  </nav>
+  <main class="body">
+    
+  <section id="module-scanner">
+<span id="id1"></span><h1>Сканер сети<a class="headerlink" href="#module-scanner" title="Ссылка на этот заголовок">#</a></h1>
+<p>Модуль формирует список доступных узлов и сведения об их портах.
+Из интерфейса вызов проходит через <a class="reference internal" href="scan_adapter.html#module-scan_adapter" title="scan_adapter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">scan_adapter</span></code></a>. Ограничения
+полей формы проверяются там же. Структура ответа описана в <a class="reference internal" href="data.html"><span class="doc">Форматы данных</span></a>.</p>
+<section id="id2">
+<h2>Результат сканирования<a class="headerlink" href="#id2" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="scanner.get_scan_result">
+<span class="sig-name descname"><span class="pre">get_scan_result</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ip</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mask</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">24</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ports</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">PORTS_DB</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">host_workers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">50</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">port_workers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">50</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.5</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">object</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#scanner.get_scan_result" title="Ссылка на это определение">#</a></dt>
+<dd><p>Выполняет полное сканирование сети и возвращает сведения об узлах.</p>
+<p>Строит диапазон сети по заданным адресу и маске с помощью
+<a class="reference internal" href="#scanner.get_network_range" title="scanner.get_network_range"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_network_range()</span></code></a>, находит активные узлы через <a class="reference internal" href="#scanner.scan_hosts" title="scanner.scan_hosts"><code class="xref py py-func docutils literal notranslate"><span class="pre">scan_hosts()</span></code></a>,
+а затем параллельно собирает подробности о каждом из них с помощью
+<a class="reference internal" href="#scanner._scan_host_details" title="scanner._scan_host_details"><code class="xref py py-func docutils literal notranslate"><span class="pre">_scan_host_details()</span></code></a>. Итоговый список сортируется по возрастанию
+IP-адреса.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ip</strong> (<em>str</em><em> | </em><em>None</em>) – IPv4- или IPv6-адрес, на основе которого строится
+сеть. Если <code class="docutils literal notranslate"><span class="pre">None</span></code>, используется локальный IP-адрес. По умолчанию
+<code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>mask</strong> (<em>str</em><em> | </em><em>int</em>) – Маска сети в точечно-десятичной нотации или длина
+префикса. По умолчанию <code class="docutils literal notranslate"><span class="pre">24</span></code>.</p></li>
+<li><p><strong>ports</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>dict</em><em>[</em><em>int</em><em>, </em><em>str</em><em>]</em><em>]</em>) – База портов для сканирования
+(например, <code class="docutils literal notranslate"><span class="pre">PORTS_DB</span></code>). По умолчанию <code class="docutils literal notranslate"><span class="pre">PORTS_DB</span></code>.</p></li>
+<li><p><strong>host_workers</strong> (<em>int</em>) – Максимальное число потоков, одновременно
+проверяющих узлы. По умолчанию <code class="docutils literal notranslate"><span class="pre">50</span></code>.</p></li>
+<li><p><strong>port_workers</strong> (<em>int</em>) – Максимальное число потоков, одновременно
+проверяющих порты каждого узла. По умолчанию <code class="docutils literal notranslate"><span class="pre">50</span></code>.</p></li>
+<li><p><strong>timeout</strong> (<em>float</em>) – Тайм-аут установления соединения для каждого порта
+в секундах. По умолчанию <code class="docutils literal notranslate"><span class="pre">0.5</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Список словарей с информацией об активных узлах (см. <a class="reference internal" href="#scanner._scan_host_details" title="scanner._scan_host_details"><code class="xref py py-func docutils literal notranslate"><span class="pre">_scan_host_details()</span></code></a>), отсортированный по возрастанию IP-адреса. Пустой список, если узлы не найдены.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list[dict[str, object]]</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>RuntimeError</strong> – Не удалось определить локальный IP-адрес.</p></li>
+<li><p><strong>ValueError</strong> – Ошибка адреса, маски или параметров проверки.</p></li>
+<li><p><strong>OSError</strong> – Системная ошибка в рабочем потоке. При сбое частичный
+список узлов не возвращается.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="scanner._scan_host_details">
+<span class="sig-name descname"><span class="pre">_scan_host_details</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ip</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ports_map</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">port_workers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">object</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#scanner._scan_host_details" title="Ссылка на это определение">#</a></dt>
+<dd><p>Собирает подробную информацию об одном узле.</p>
+<p>Сканирует TCP-порты указанного узла с помощью <a class="reference internal" href="#scanner.scan_ports" title="scanner.scan_ports"><code class="xref py py-func docutils literal notranslate"><span class="pre">scan_ports()</span></code></a> и для
+каждого открытого порта определяет имя соответствующего сервиса через
+<a class="reference internal" href="#scanner.get_service_name" title="scanner.get_service_name"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_service_name()</span></code></a>. Результат оформляется в виде словаря, готового
+к использованию в итоговом отчёте сканирования.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ip</strong> (<em>str</em>) – IPv4- или IPv6-адрес сканируемого узла.</p></li>
+<li><p><strong>ports_map</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>dict</em><em>[</em><em>int</em><em>, </em><em>str</em><em>]</em><em>] </em><em>| </em><em>list</em><em>[</em><em>int</em><em>]</em>) – Список портов либо
+словарь базы портов (например, <code class="docutils literal notranslate"><span class="pre">PORTS_DB</span></code>).</p></li>
+<li><p><strong>port_workers</strong> (<em>int</em>) – Максимальное число потоков, одновременно
+проверяющих порты.</p></li>
+<li><p><strong>timeout</strong> (<em>float</em>) – Тайм-аут установления соединения для каждого порта
+в секундах.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Словарь с ключами <code class="docutils literal notranslate"><span class="pre">'ip'</span></code> (адрес узла), <code class="docutils literal notranslate"><span class="pre">'status'</span></code> (строка <code class="docutils literal notranslate"><span class="pre">'online'</span></code>) и <code class="docutils literal notranslate"><span class="pre">'open_ports'</span></code> (список словарей с ключами <code class="docutils literal notranslate"><span class="pre">'port'</span></code>, <code class="docutils literal notranslate"><span class="pre">'protocol'</span></code> и <code class="docutils literal notranslate"><span class="pre">'service'</span></code>).</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict[str, object]</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="id3">
+<h2>Адрес и диапазон<a class="headerlink" href="#id3" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="scanner.get_local_ip">
+<span class="sig-name descname"><span class="pre">get_local_ip</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ipv6</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="headerlink" href="#scanner.get_local_ip" title="Ссылка на это определение">#</a></dt>
+<dd><p>Определяет локальный IP-адрес машины.</p>
+<p>UDP-сокет подключается к общеизвестному публичному DNS-серверу (пакеты
+при этом фактически не отправляются), чтобы операционная система выбрала
+исходящий интерфейс, после чего возвращается полученный локальный адрес
+сокета.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ipv6</strong> (<em>bool</em>) – Если <code class="docutils literal notranslate"><span class="pre">True</span></code>, определяется локальный IPv6-адрес с
+использованием публичного DNS-сервера; иначе определяется
+локальный IPv4-адрес.</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Локальный IP-адрес. <code class="docutils literal notranslate"><span class="pre">None</span></code>, если адрес не удалось определить (например, нет маршрута к сети).</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="scanner.get_network_range">
+<span class="sig-name descname"><span class="pre">get_network_range</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ip</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mask</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'255.255.255.0'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ipa.IPv4Network</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ipa.IPv6Network</span></span></span><a class="headerlink" href="#scanner.get_network_range" title="Ссылка на это определение">#</a></dt>
+<dd><p>Строит диапазон сети (подсеть), содержащий заданный IP-адрес.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ip</strong> (<em>str</em><em> | </em><em>None</em>) – IPv4- или IPv6-адрес, на основе которого строится
+сеть. Если <code class="docutils literal notranslate"><span class="pre">None</span></code>, локальный IP-адрес определяется через
+<a class="reference internal" href="#scanner.get_local_ip" title="scanner.get_local_ip"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_local_ip()</span></code></a>.</p></li>
+<li><p><strong>mask</strong> (<em>str</em><em> | </em><em>int</em>) – Маска сети в точечной нотации или длина
+префикса, при необходимости с ведущим слешем. По умолчанию
+<code class="docutils literal notranslate"><span class="pre">'255.255.255.0'</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Объект сети, построенный по определённому адресу и маске.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>IPv4Network | IPv6Network</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>RuntimeError</strong> – Если <code class="docutils literal notranslate"><span class="pre">ip</span></code> не задан и локальный IP-адрес не удалось
+определить.</p></li>
+<li><p><strong>ValueError</strong> – Если переданный IP-адрес или маска некорректны.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="id4">
+<h2>Доступность узлов<a class="headerlink" href="#id4" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py data">
+<dt class="sig sig-object py" id="scanner.DEFAULT_PORTS">
+<span class="sig-name descname"><span class="pre">DEFAULT_PORTS</span></span><a class="headerlink" href="#scanner.DEFAULT_PORTS" title="Ссылка на это определение">#</a></dt>
+<dd><p>Набор портов для дополнительной проверки доступности узла.
+Список портов, которые пользователь выбрал для вывода в таблицу,
+передаётся отдельно.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="scanner.check_host">
+<span class="sig-name descname"><span class="pre">check_host</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ip</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.5</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#scanner.check_host" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяет, доступен ли узел в сети.</p>
+<p>Сначала узел проверяется системной утилитой <code class="docutils literal notranslate"><span class="pre">ping</span></code> (если она доступна),
+при этом командная строка подстраивается под текущую операционную
+систему. Если проверка через ping не подтвердила доступность, выполняется
+резервная TCP-проверка по набору распространённых портов. Узел считается
+доступным, если ping завершился успешно, либо если TCP-соединение
+установлено или активно отклонено (что всё равно доказывает, что узел
+включён).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ip</strong> (<em>str</em>) – IPv4-адрес проверяемого узла.</p></li>
+<li><p><strong>timeout</strong> (<em>float</em>) – Максимальное время в секундах ожидания каждой
+отдельной проверки. По умолчанию <code class="docutils literal notranslate"><span class="pre">0.5</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">True</span></code>, если узел доступен, иначе <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="scanner.scan_hosts">
+<span class="sig-name descname"><span class="pre">scan_hosts</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">network</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ipa.IPv4Network</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ipa.IPv6Network</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">50</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_hosts</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1024</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#scanner.scan_hosts" title="Ссылка на это определение">#</a></dt>
+<dd><p>Сканирует сеть и возвращает список активных узлов.</p>
+<p>Перебирает все адреса узлов в заданной сети и параллельно проверяет
+каждый из них на доступность с помощью <a class="reference internal" href="#scanner.check_host" title="scanner.check_host"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_host()</span></code></a>, используя
+пул потоков. Найденные активные узлы возвращаются в отсортированном
+по возрастанию IP-адреса виде.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>network</strong> (<em>IPv4Network</em><em> | </em><em>IPv6Network</em>) – Объект сети, узлы которой
+необходимо просканировать.</p></li>
+<li><p><strong>max_workers</strong> (<em>int</em>) – Максимальное число потоков, одновременно
+выполняющих проверки. По умолчанию <code class="docutils literal notranslate"><span class="pre">50</span></code>.</p></li>
+<li><p><strong>max_hosts</strong> (<em>int</em>) – Максимальное число узлов, которые необходимо
+проверить. По умолчанию <code class="docutils literal notranslate"><span class="pre">1024</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Отсортированный список IP-адресов активных узлов. Пустой список, если в сети нет доступных узлов.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list[str]</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>ValueError</strong> – Некорректное ограничение числа узлов или потоков.</p></li>
+<li><p><strong>OSError</strong> – Системная ошибка при создании сокета.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="id5">
+<h2>Порты и службы<a class="headerlink" href="#id5" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="scanner.scan_ports">
+<span class="sig-name descname"><span class="pre">scan_ports</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ip</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ports</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">50</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.5</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#scanner.scan_ports" title="Ссылка на это определение">#</a></dt>
+<dd><p>Сканирует TCP-порты указанного узла и возвращает список открытых портов.</p>
+<p>Параллельно проверяет каждый порт на возможность установления
+TCP-соединения с помощью <a class="reference internal" href="#scanner._check_tcp_port" title="scanner._check_tcp_port"><code class="xref py py-func docutils literal notranslate"><span class="pre">_check_tcp_port()</span></code></a>. Если передан словарь
+базы портов (например, <code class="docutils literal notranslate"><span class="pre">PORTS_DB</span></code>), из него автоматически берётся
+набор TCP-портов по ключу <code class="docutils literal notranslate"><span class="pre">'tcp'</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ip</strong> (<em>str</em>) – IPv4- или IPv6-адрес сканируемого узла.</p></li>
+<li><p><strong>ports</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>dict</em><em>[</em><em>int</em><em>, </em><em>str</em><em>]</em><em>] </em><em>| </em><em>list</em><em>[</em><em>int</em><em>] </em><em>| </em><em>tuple</em><em>[</em><em>int</em><em>, </em><em>...</em><em>]</em>) – Список или кортеж портов, либо словарь базы портов.</p></li>
+<li><p><strong>max_workers</strong> (<em>int</em>) – Максимальное число потоков, одновременно
+выполняющих проверки. По умолчанию <code class="docutils literal notranslate"><span class="pre">50</span></code>.</p></li>
+<li><p><strong>timeout</strong> (<em>float</em>) – Тайм-аут установления соединения для каждого порта
+в секундах. По умолчанию <code class="docutils literal notranslate"><span class="pre">0.5</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Отсортированный список открытых портов. Пустой список, если открытых портов не найдено.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list[int]</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>ValueError</strong> – Некорректный адрес, тайм-аут или число потоков.</p></li>
+<li><p><strong>OSError</strong> – Не удалось создать или настроить сокет.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="scanner._create_tcp_socket">
+<span class="sig-name descname"><span class="pre">_create_tcp_socket</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ip</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.5</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">socket.socket</span></span></span><a class="headerlink" href="#scanner._create_tcp_socket" title="Ссылка на это определение">#</a></dt>
+<dd><p>Создаёт TCP-сокет, подходящий для указанного IP-адреса.</p>
+<p>Семейство адресов (<code class="docutils literal notranslate"><span class="pre">AF_INET</span></code> или <code class="docutils literal notranslate"><span class="pre">AF_INET6</span></code>) выбирается автоматически
+в зависимости от версии переданного IP-адреса, после чего для сокета
+устанавливается заданный тайм-аут.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ip</strong> (<em>str</em>) – IPv4- или IPv6-адрес, определяющий семейство адресов сокета.</p></li>
+<li><p><strong>timeout</strong> (<em>float</em>) – Тайм-аут операций сокета в секундах.
+По умолчанию <code class="docutils literal notranslate"><span class="pre">0.5</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Настроенный потоковый TCP-сокет.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>socket.socket</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="scanner._check_tcp_port">
+<span class="sig-name descname"><span class="pre">_check_tcp_port</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ip</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">port</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.5</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#scanner._check_tcp_port" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяет, открыт ли TCP-порт на указанном узле.</p>
+<p>Устанавливает TCP-соединение с заданным узлом и портом. Порт считается
+открытым, если соединение успешно установлено.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ip</strong> (<em>str</em>) – IPv4- или IPv6-адрес проверяемого узла.</p></li>
+<li><p><strong>port</strong> (<em>int</em>) – Номер проверяемого TCP-порта.</p></li>
+<li><p><strong>timeout</strong> (<em>float</em>) – Тайм-аут установления соединения в секундах.
+По умолчанию <code class="docutils literal notranslate"><span class="pre">0.5</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">True</span></code>, если порт открыт, иначе <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="scanner.get_service_name">
+<span class="sig-name descname"><span class="pre">get_service_name</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">port</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ports</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">protocol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'tcp'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#scanner.get_service_name" title="Ссылка на это определение">#</a></dt>
+<dd><p>Возвращает читаемое имя сервиса, соответствующее порту.</p>
+<p>Имя сначала ищется в переданной базе портов для указанного протокола,
+затем — по протоколам <code class="docutils literal notranslate"><span class="pre">tcp</span></code> и <code class="docutils literal notranslate"><span class="pre">udp</span></code>. Если совпадений нет,
+используется системная функция <code class="xref py py-func docutils literal notranslate"><span class="pre">socket.getservbyport()</span></code>.
+Для списка или кортежа номеров поиск сразу идёт в системной базе.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port</strong> (<em>int</em>) – Номер порта.</p></li>
+<li><p><strong>ports</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>dict</em><em>[</em><em>int</em><em>, </em><em>str</em><em>]</em><em>] </em><em>| </em><em>list</em><em>[</em><em>int</em><em>] </em><em>| </em><em>tuple</em><em>[</em><em>int</em><em>, </em><em>...</em><em>]</em>) – Словарь служб по протоколам либо последовательность номеров.</p></li>
+<li><p><strong>protocol</strong> (<em>str</em>) – Имя транспортного протокола (<code class="docutils literal notranslate"><span class="pre">'tcp'</span></code> или <code class="docutils literal notranslate"><span class="pre">'udp'</span></code>).
+По умолчанию <code class="docutils literal notranslate"><span class="pre">'tcp'</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Имя сервиса, например <code class="docutils literal notranslate"><span class="pre">'ssh</span> <span class="pre">(The</span> <span class="pre">Secure</span> <span class="pre">Shell</span> <span class="pre">(SSH)</span> <span class="pre">Protocol)'</span></code>, или <code class="docutils literal notranslate"><span class="pre">'unknown'</span></code>, если имя определить не удалось.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Если названия нет в переданном справочнике, <code class="docutils literal notranslate"><span class="pre">get_service_name</span></code>
+проверяет системную базу служб. При отсутствии записи в обеих базах
+функция возвращает <code class="docutils literal notranslate"><span class="pre">unknown</span></code>.</p>
+</div>
+</section>
+<section id="id6">
+<h2>Ошибки фоновых задач<a class="headerlink" href="#id6" title="Ссылка на этот заголовок">#</a></h2>
+<p>Если узел недоступен или порт закрыт, проверка возвращает отрицательный
+результат. При сбое рабочего потока исключение передаётся адаптеру.
+Интерфейс показывает ошибку и сохраняет результаты предыдущей проверки.</p>
+</section>
+</section>
+
+
+    <div class="pager"><a href="scan_adapter.html"><small>Назад</small>Адаптер сканера</a><a class="next" href="ports.html"><small>Дальше</small>Справочник портов</a></div>
+  </main>
+  
+    <aside class="onpage"><p class="caption">На странице</p><ul>
+<li><a class="reference internal" href="#">Сканер сети</a><ul>
+<li><a class="reference internal" href="#id2">Результат сканирования</a></li>
+<li><a class="reference internal" href="#id3">Адрес и диапазон</a></li>
+<li><a class="reference internal" href="#id4">Доступность узлов</a></li>
+<li><a class="reference internal" href="#id5">Порты и службы</a></li>
+<li><a class="reference internal" href="#id6">Ошибки фоновых задач</a></li>
+</ul>
+</li>
+</ul>
+<a href="#start">Наверх ↑</a></aside>
+  
+</div>
+<footer>NetScope &nbsp; / &nbsp; Документация проекта &nbsp; · &nbsp; Sphinx 9.1.1</footer>
+  </body>
+</html>

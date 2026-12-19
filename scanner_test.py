@@ -122,6 +122,18 @@ class CheckHostTests(unittest.TestCase):
             mock_run.return_value = MagicMock(returncode=1)
             self.assertTrue(check_host('192.168.0.1'))
 
+    def test_ping_arguments_are_strings(self):
+        """На Linux все аргументы subprocess должны быть строками."""
+        with (
+            patch('scanner.shutil.which', return_value='ping'),
+            patch('scanner.platform.system', return_value='Linux'),
+            patch('scanner.subprocess.run') as run,
+        ):
+            run.return_value.returncode = 0
+            self.assertTrue(check_host('10.0.32.1'))
+        args = run.call_args.args[0]
+        self.assertTrue(all(isinstance(arg, str) for arg in args))
+
     def test_tcp_refused_code_returns_true(self):
         ctx = self._tcp_socket(connect_result=111)
         with patch('scanner.shutil.which', return_value=None), \
@@ -162,6 +174,13 @@ class ScanHostsTests(unittest.TestCase):
         net = ipa.ip_network('192.168.1.0/29')
         with patch('scanner.check_host', return_value=False):
             self.assertEqual(scan_hosts(net, max_workers=4), [])
+
+    def test_host_worker_error(self):
+        """Сбой проверки узла передаётся вызывающему коду."""
+        net = ipa.ip_network('10.0.32.1/32')
+        with patch('scanner.check_host', side_effect=RuntimeError('host')):
+            with self.assertRaisesRegex(RuntimeError, 'host'):
+                scan_hosts(net)
 
     def test_max_hosts_limits_scan(self):
         net = ipa.ip_network('192.168.1.0/24')
@@ -244,6 +263,13 @@ class ScanPortsTests(unittest.TestCase):
     def test_empty_database_returns_empty(self):
         self.assertEqual(scan_ports('192.168.0.1', {'tcp': {}}), [])
 
+    def test_port_worker_error(self):
+        """При сбое одного задания частичный результат не выдаётся."""
+        results = [True, RuntimeError('port')]
+        with patch('scanner._check_tcp_port', side_effect=results):
+            with self.assertRaisesRegex(RuntimeError, 'port'):
+                scan_ports('10.0.32.1', [80, 443], max_workers=1)
+
 
 class GetServiceNameTests(unittest.TestCase):
     """Тесты для :func:`scanner.get_service_name`."""
@@ -267,9 +293,20 @@ class GetServiceNameTests(unittest.TestCase):
         with patch('scanner.socket.getservbyport', side_effect=OSError):
             self.assertEqual(get_service_name(80, {'tcp': {}}), 'unknown')
 
-    def test_returns_none_for_empty_database(self):
-        # При пустой базе функция ничего не возвращает.
-        self.assertIsNone(get_service_name(80, {}))
+    def test_fallback_without_service_names(self):
+        """Для номеров без подписей имя берётся из системной базы."""
+        for ports in ({}, [], (), [80], (80,)):
+            with self.subTest(ports=ports):
+                with patch('scanner.socket.getservbyport') as lookup:
+                    lookup.return_value = 'http'
+                    self.assertEqual(get_service_name(80, ports), 'http')
+                    lookup.assert_called_once_with(80, 'tcp')
+
+    def test_missing_service_returns_unknown(self):
+        """Отсутствие записи во всех справочниках даёт строку unknown."""
+        with patch('scanner.socket.getservbyport', side_effect=OSError):
+            self.assertEqual(get_service_name(80, {}), 'unknown')
+            self.assertEqual(get_service_name(80, [80]), 'unknown')
 
 
 class ScanHostDetailsTests(unittest.TestCase):
@@ -318,6 +355,15 @@ class GetScanResultTests(unittest.TestCase):
     def test_returns_empty_when_network_unknown(self):
         with patch('scanner.get_network_range', return_value=None):
             self.assertEqual(get_scan_result(), [])
+
+    def test_details_worker_error(self):
+        """Ошибка сборки записи узла доходит до вызывающего кода."""
+        with (
+            patch('scanner.scan_hosts', return_value=['10.0.32.1']),
+            patch('scanner._scan_host_details', side_effect=OSError('fail')),
+        ):
+            with self.assertRaisesRegex(OSError, 'fail'):
+                get_scan_result('10.0.32.1', 32)
 
     def test_returns_empty_when_no_active_hosts(self):
         net = ipa.ip_network('192.168.1.0/29')

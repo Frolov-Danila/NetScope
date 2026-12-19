@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+
+<html lang="ru" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Сеанс захвата &#8212; NetScope · Документация</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="_static/netscope.css?v=115b1838" />
+    <script src="_static/documentation_options.js?v=441f4bc5"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/translations.js?v=cd1d70c9"></script>
+    <link rel="index" title="Алфавитный указатель" href="genindex.html" />
+    <link rel="search" title="Поиск" href="search.html" />
+    <link rel="next" title="Анализатор пакетов" href="analyzer.html" />
+    <link rel="prev" title="Парсер реестра IANA" href="ports_parser.html" /> 
+  </head><body>
+
+<header class="top" id="start">
+  <div class="top-inner">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
+        <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M1 18h10l4-8 6 16 4-8h10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+      </svg>NetScope
+    </a>
+    <a class="top-index" href="genindex.html">Указатель</a>
+    <a class="mobile-menu" href="#menu">Разделы</a>
+    <form class="lookup" action="search.html" method="get" role="search">
+      <input type="search" name="q" aria-label="Поиск по документации" placeholder="Найти функцию или раздел" required>
+      <button type="submit" aria-label="Искать">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+    </form>
+  </div>
+</header>
+
+<div class="docs">
+  <nav class="menu" id="menu" aria-label="Оглавление">
+    <a href="index.html">Обзор проекта</a>
+    <p class="caption" role="heading"><span class="caption-text">Приложение</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="main.html">Запуск приложения</a></li>
+<li class="toctree-l1"><a class="reference internal" href="interface.html">Интерфейс Tkinter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="data.html">Форматы данных</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Сканирование</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="scan_adapter.html">Адаптер сканера</a></li>
+<li class="toctree-l1"><a class="reference internal" href="scanner.html">Сканер сети</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ports.html">Справочник портов</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ports_parser.html">Парсер реестра IANA</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Анализ трафика</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Сеанс захвата</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analyzer.html">Анализатор пакетов</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="tests.html">Тесты проекта</a></li>
+<li class="toctree-l1"><a class="reference internal" href="build.html">Сборка документации</a></li>
+</ul>
+
+    <p class="caption">Справочник</p>
+    <a href="py-modindex.html">Модули Python</a>
+    <a href="genindex.html">Указатель имён</a>
+  </nav>
+  <main class="body">
+    
+  <section id="module-capture_adapter">
+<span id="id1"></span><h1>Сеанс захвата<a class="headerlink" href="#module-capture_adapter" title="Ссылка на этот заголовок">#</a></h1>
+<p>Связь вкладки анализа трафика с фоновым захватом Scapy.</p>
+<section id="id2">
+<h2>Передача данных в окно<a class="headerlink" href="#id2" title="Ссылка на этот заголовок">#</a></h2>
+<ol class="arabic simple">
+<li><p>Вкладка создаёт объект сеанса с выбранным адаптером и фильтрами.
+Вызов <code class="docutils literal notranslate"><span class="pre">start()</span></code> запускает поток, унаследованный от <code class="docutils literal notranslate"><span class="pre">threading.Thread</span></code>.</p></li>
+<li><p>После старта анализатора событие <code class="docutils literal notranslate"><span class="pre">ready</span></code> сообщает о готовности.
+Метод <code class="docutils literal notranslate"><span class="pre">_receive</span></code> проверяет фильтры до помещения записи в очередь.</p></li>
+<li><p>Tkinter планирует опрос через 40 мс. Метод <code class="docutils literal notranslate"><span class="pre">read_batch</span></code> извлекает
+за один раз до 128 записей.</p></li>
+<li><p>При переполнении очереди из 2048 записей сеанс сохраняет ошибку
+и устанавливает <code class="docutils literal notranslate"><span class="pre">stop_requested</span></code>. Вкладка показывает причину остановки.</p></li>
+</ol>
+</section>
+<section id="id3">
+<h2>Класс и методы<a class="headerlink" href="#id3" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="capture_adapter.CaptureSession">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">CaptureSession</span></span><a class="headerlink" href="#capture_adapter.CaptureSession" title="Ссылка на это определение">#</a></dt>
+<dd><p>Управляет одним запуском анализатора без обращений к Tkinter.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Переменные<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>interface</strong> – Имя адаптера или None для автоматического выбора.</p></li>
+<li><p><strong>filters</strong> – Протокол и IP-адрес, выбранные перед запуском.</p></li>
+<li><p><strong>ready</strong> – Устанавливается после успешного старта Scapy.</p></li>
+<li><p><strong>stop_requested</strong> – Сигнал остановки от вкладки.</p></li>
+<li><p><strong>error</strong> – Причина завершения при сбое, иначе None.</p></li>
+<li><p><strong>_packets</strong> – Очередь отфильтрованных записей для главного потока.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="capture_adapter.CaptureSession.__init__">
+<span class="sig-prename descclassname"><span class="pre">CaptureSession.</span></span><span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interface</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#capture_adapter.CaptureSession.__init__" title="Ссылка на это определение">#</a></dt>
+<dd><p>Сохраняет параметры текущего запуска.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>interface</strong> – Имя сетевого интерфейса или пустая строка.</p></li>
+<li><p><strong>filters</strong> – Значения полей protocol и ip_address.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Захват начнётся только при вызове start().</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="capture_adapter.CaptureSession._receive">
+<span class="sig-prename descclassname"><span class="pre">CaptureSession.</span></span><span class="sig-name descname"><span class="pre">_receive</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">packet</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#capture_adapter.CaptureSession._receive" title="Ссылка на это определение">#</a></dt>
+<dd><p>Применяет фильтры и передаёт запись из Scapy в очередь.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>packet</strong> – Сведения об одном пакете без содержимого.</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>При переполнении останавливает захват с сообщением.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="capture_adapter.CaptureSession.read_batch">
+<span class="sig-prename descclassname"><span class="pre">CaptureSession.</span></span><span class="sig-name descname"><span class="pre">read_batch</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#capture_adapter.CaptureSession.read_batch" title="Ссылка на это определение">#</a></dt>
+<dd><p>Забирает часть очереди, чтобы окно успевало обработать события.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Результат<span class="colon">:</span></dt>
+<dd class="field-odd"><p>До 128 записей в порядке поступления.</p>
+</dd>
+<dt class="field-even">Тип результата<span class="colon">:</span></dt>
+<dd class="field-even"><p>list[dict]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="capture_adapter.CaptureSession.run">
+<span class="sig-prename descclassname"><span class="pre">CaptureSession.</span></span><span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#capture_adapter.CaptureSession.run" title="Ссылка на это определение">#</a></dt>
+<dd><p>Запускает анализатор и ждёт остановки или ошибки Scapy.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Результат<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Причина сбоя передаётся вкладке через поле error.</p>
+</dd>
+<dt class="field-even">Тип результата<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+    <div class="pager"><a href="ports_parser.html"><small>Назад</small>Парсер реестра IANA</a><a class="next" href="analyzer.html"><small>Дальше</small>Анализатор пакетов</a></div>
+  </main>
+  
+    <aside class="onpage"><p class="caption">На странице</p><ul>
+<li><a class="reference internal" href="#">Сеанс захвата</a><ul>
+<li><a class="reference internal" href="#id2">Передача данных в окно</a></li>
+<li><a class="reference internal" href="#id3">Класс и методы</a></li>
+</ul>
+</li>
+</ul>
+<a href="#start">Наверх ↑</a></aside>
+  
+</div>
+<footer>NetScope &nbsp; / &nbsp; Документация проекта &nbsp; · &nbsp; Sphinx 9.1.1</footer>
+  </body>
+</html>

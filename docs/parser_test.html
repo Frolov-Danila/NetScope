@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+
+<html lang="ru" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Тесты парсера &#8212; NetScope · Документация</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="_static/netscope.css?v=115b1838" />
+    <script src="_static/documentation_options.js?v=441f4bc5"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/translations.js?v=cd1d70c9"></script>
+    <link rel="index" title="Алфавитный указатель" href="genindex.html" />
+    <link rel="search" title="Поиск" href="search.html" />
+    <link rel="next" title="Сборка документации" href="build.html" />
+    <link rel="prev" title="Тесты анализатора" href="analyzer_test.html" /> 
+  </head><body>
+
+<header class="top" id="start">
+  <div class="top-inner">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
+        <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M1 18h10l4-8 6 16 4-8h10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+      </svg>NetScope
+    </a>
+    <a class="top-index" href="genindex.html">Указатель</a>
+    <a class="mobile-menu" href="#menu">Разделы</a>
+    <form class="lookup" action="search.html" method="get" role="search">
+      <input type="search" name="q" aria-label="Поиск по документации" placeholder="Найти функцию или раздел" required>
+      <button type="submit" aria-label="Искать">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+    </form>
+  </div>
+</header>
+
+<div class="docs">
+  <nav class="menu" id="menu" aria-label="Оглавление">
+    <a href="index.html">Обзор проекта</a>
+    <p class="caption" role="heading"><span class="caption-text">Приложение</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="main.html">Запуск приложения</a></li>
+<li class="toctree-l1"><a class="reference internal" href="interface.html">Интерфейс Tkinter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="data.html">Форматы данных</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Сканирование</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="scan_adapter.html">Адаптер сканера</a></li>
+<li class="toctree-l1"><a class="reference internal" href="scanner.html">Сканер сети</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ports.html">Справочник портов</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ports_parser.html">Парсер реестра IANA</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Анализ трафика</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="capture_adapter.html">Сеанс захвата</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analyzer.html">Анализатор пакетов</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="tests.html">Тесты проекта</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="test_interface.html">Тесты интерфейса</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scanner_test.html">Тесты сканера</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analyzer_test.html">Тесты анализатора</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Тесты парсера</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="build.html">Сборка документации</a></li>
+</ul>
+
+    <p class="caption">Справочник</p>
+    <a href="py-modindex.html">Модули Python</a>
+    <a href="genindex.html">Указатель имён</a>
+  </nav>
+  <main class="body">
+    
+  <section id="module-parser_test">
+<span id="id1"></span><h1>Тесты парсера<a class="headerlink" href="#module-parser_test" title="Ссылка на этот заголовок">#</a></h1>
+<p>Тесты для функций модуля <a class="reference internal" href="ports_parser.html#module-ports_parser" title="ports_parser"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ports_parser</span></code></a>.</p>
+<p>Загрузка реестра IANA подменяется моком, поэтому тесты не обращаются к сети
+и работают детерминированно.</p>
+<p><a class="reference internal" href="tests.html"><span class="doc">Все наборы тестов</span></a></p>
+<section id="portrangechecktests">
+<h2>PortRangeCheckTests<a class="headerlink" href="#portrangechecktests" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="parser_test.PortRangeCheckTests">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">PortRangeCheckTests</span></span><a class="headerlink" href="#parser_test.PortRangeCheckTests" title="Ссылка на это определение">#</a></dt>
+<dd><p>Тесты для <a class="reference internal" href="ports_parser.html#ports_parser.port_range_check" title="ports_parser.port_range_check"><code class="xref py py-func docutils literal notranslate"><span class="pre">ports_parser.port_range_check()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.PortRangeCheckTests.test_single_port">
+<span class="sig-prename descclassname"><span class="pre">PortRangeCheckTests.</span></span><span class="sig-name descname"><span class="pre">test_single_port</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.PortRangeCheckTests.test_single_port" title="Ссылка на это определение">#</a></dt>
+<dd><p>Одно число преобразуется в список из одного элемента.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.PortRangeCheckTests.test_boundary_zero">
+<span class="sig-prename descclassname"><span class="pre">PortRangeCheckTests.</span></span><span class="sig-name descname"><span class="pre">test_boundary_zero</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.PortRangeCheckTests.test_boundary_zero" title="Ссылка на это определение">#</a></dt>
+<dd><p>Номер 0 допустим в реестре.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.PortRangeCheckTests.test_boundary_max">
+<span class="sig-prename descclassname"><span class="pre">PortRangeCheckTests.</span></span><span class="sig-name descname"><span class="pre">test_boundary_max</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.PortRangeCheckTests.test_boundary_max" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяется верхняя граница 65535.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.PortRangeCheckTests.test_port_out_of_range">
+<span class="sig-prename descclassname"><span class="pre">PortRangeCheckTests.</span></span><span class="sig-name descname"><span class="pre">test_port_out_of_range</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.PortRangeCheckTests.test_port_out_of_range" title="Ссылка на это определение">#</a></dt>
+<dd><p>Номер за пределами допустимых значений отбрасывается.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.PortRangeCheckTests.test_range">
+<span class="sig-prename descclassname"><span class="pre">PortRangeCheckTests.</span></span><span class="sig-name descname"><span class="pre">test_range</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.PortRangeCheckTests.test_range" title="Ссылка на это определение">#</a></dt>
+<dd><p>Обе границы входят в диапазон.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.PortRangeCheckTests.test_range_single_value">
+<span class="sig-prename descclassname"><span class="pre">PortRangeCheckTests.</span></span><span class="sig-name descname"><span class="pre">test_range_single_value</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.PortRangeCheckTests.test_range_single_value" title="Ссылка на это определение">#</a></dt>
+<dd><p>Равные границы обозначают один порт.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.PortRangeCheckTests.test_range_zero">
+<span class="sig-prename descclassname"><span class="pre">PortRangeCheckTests.</span></span><span class="sig-name descname"><span class="pre">test_range_zero</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.PortRangeCheckTests.test_range_zero" title="Ссылка на это определение">#</a></dt>
+<dd><p>Поддерживается диапазон с нулевой границей.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.PortRangeCheckTests.test_reversed_range">
+<span class="sig-prename descclassname"><span class="pre">PortRangeCheckTests.</span></span><span class="sig-name descname"><span class="pre">test_reversed_range</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.PortRangeCheckTests.test_reversed_range" title="Ссылка на это определение">#</a></dt>
+<dd><p>Обратный диапазон отбрасывается.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.PortRangeCheckTests.test_range_out_of_range">
+<span class="sig-prename descclassname"><span class="pre">PortRangeCheckTests.</span></span><span class="sig-name descname"><span class="pre">test_range_out_of_range</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.PortRangeCheckTests.test_range_out_of_range" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяются границы всего диапазона.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.PortRangeCheckTests.test_non_numeric">
+<span class="sig-prename descclassname"><span class="pre">PortRangeCheckTests.</span></span><span class="sig-name descname"><span class="pre">test_non_numeric</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.PortRangeCheckTests.test_non_numeric" title="Ссылка на это определение">#</a></dt>
+<dd><p>Текст без номера не даёт портов.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.PortRangeCheckTests.test_empty_string">
+<span class="sig-prename descclassname"><span class="pre">PortRangeCheckTests.</span></span><span class="sig-name descname"><span class="pre">test_empty_string</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.PortRangeCheckTests.test_empty_string" title="Ссылка на это определение">#</a></dt>
+<dd><p>Пустая строка даёт пустой список.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.PortRangeCheckTests.test_malformed_ranges_are_skipped">
+<span class="sig-prename descclassname"><span class="pre">PortRangeCheckTests.</span></span><span class="sig-name descname"><span class="pre">test_malformed_ranges_are_skipped</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.PortRangeCheckTests.test_malformed_ranges_are_skipped" title="Ссылка на это определение">#</a></dt>
+<dd><p>Некорректный диапазон не прерывает обработку остальных строк.</p>
+</dd></dl>
+
+</section>
+<section id="formatportstests">
+<h2>FormatPortsTests<a class="headerlink" href="#formatportstests" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="parser_test.FormatPortsTests">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">FormatPortsTests</span></span><a class="headerlink" href="#parser_test.FormatPortsTests" title="Ссылка на это определение">#</a></dt>
+<dd><p>Тесты для <a class="reference internal" href="ports_parser.html#ports_parser._format_ports" title="ports_parser._format_ports"><code class="xref py py-func docutils literal notranslate"><span class="pre">ports_parser._format_ports()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.FormatPortsTests.test_empty_mapping">
+<span class="sig-prename descclassname"><span class="pre">FormatPortsTests.</span></span><span class="sig-name descname"><span class="pre">test_empty_mapping</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.FormatPortsTests.test_empty_mapping" title="Ссылка на это определение">#</a></dt>
+<dd><p>Пустой словарь форматируется корректно.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.FormatPortsTests.test_single_entry">
+<span class="sig-prename descclassname"><span class="pre">FormatPortsTests.</span></span><span class="sig-name descname"><span class="pre">test_single_entry</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.FormatPortsTests.test_single_entry" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяется запись одной службы.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.FormatPortsTests.test_literal_is_valid_and_complete">
+<span class="sig-prename descclassname"><span class="pre">FormatPortsTests.</span></span><span class="sig-name descname"><span class="pre">test_literal_is_valid_and_complete</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.FormatPortsTests.test_literal_is_valid_and_complete" title="Ссылка на это определение">#</a></dt>
+<dd><p>Из Python-литерала восстанавливается исходный словарь.</p>
+</dd></dl>
+
+</section>
+<section id="createportsfiletests">
+<h2>CreatePortsFileTests<a class="headerlink" href="#createportsfiletests" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="parser_test.CreatePortsFileTests">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">CreatePortsFileTests</span></span><a class="headerlink" href="#parser_test.CreatePortsFileTests" title="Ссылка на это определение">#</a></dt>
+<dd><p>Тесты для <a class="reference internal" href="ports_parser.html#ports_parser.create_ports_file" title="ports_parser.create_ports_file"><code class="xref py py-func docutils literal notranslate"><span class="pre">ports_parser.create_ports_file()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.CreatePortsFileTests._run_parser">
+<span class="sig-prename descclassname"><span class="pre">CreatePortsFileTests.</span></span><span class="sig-name descname"><span class="pre">_run_parser</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.CreatePortsFileTests._run_parser" title="Ссылка на это определение">#</a></dt>
+<dd><p>Создаёт временный модуль из тестового CSV и загружает его.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.CreatePortsFileTests.test_parses_tcp_entries">
+<span class="sig-prename descclassname"><span class="pre">CreatePortsFileTests.</span></span><span class="sig-name descname"><span class="pre">test_parses_tcp_entries</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.CreatePortsFileTests.test_parses_tcp_entries" title="Ссылка на это определение">#</a></dt>
+<dd><p>Записи TCP попадают в свой справочник.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.CreatePortsFileTests.test_invalid_rows_do_not_hide_valid_entries">
+<span class="sig-prename descclassname"><span class="pre">CreatePortsFileTests.</span></span><span class="sig-name descname"><span class="pre">test_invalid_rows_do_not_hide_valid_entries</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.CreatePortsFileTests.test_invalid_rows_do_not_hide_valid_entries" title="Ссылка на это определение">#</a></dt>
+<dd><p>За неполной строкой и плохим диапазоном читается верный порт.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.CreatePortsFileTests.test_expands_port_ranges">
+<span class="sig-prename descclassname"><span class="pre">CreatePortsFileTests.</span></span><span class="sig-name descname"><span class="pre">test_expands_port_ranges</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.CreatePortsFileTests.test_expands_port_ranges" title="Ссылка на это определение">#</a></dt>
+<dd><p>Диапазон раскладывается на отдельные номера.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.CreatePortsFileTests.test_parses_udp_entries">
+<span class="sig-prename descclassname"><span class="pre">CreatePortsFileTests.</span></span><span class="sig-name descname"><span class="pre">test_parses_udp_entries</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.CreatePortsFileTests.test_parses_udp_entries" title="Ссылка на это определение">#</a></dt>
+<dd><p>Записи UDP попадают в свой справочник.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.CreatePortsFileTests.test_skips_non_tcp_udp_protocols">
+<span class="sig-prename descclassname"><span class="pre">CreatePortsFileTests.</span></span><span class="sig-name descname"><span class="pre">test_skips_non_tcp_udp_protocols</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.CreatePortsFileTests.test_skips_non_tcp_udp_protocols" title="Ссылка на это определение">#</a></dt>
+<dd><p>Другие протоколы пропускаются.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.CreatePortsFileTests.test_skips_invalid_port_and_empty_service">
+<span class="sig-prename descclassname"><span class="pre">CreatePortsFileTests.</span></span><span class="sig-name descname"><span class="pre">test_skips_invalid_port_and_empty_service</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.CreatePortsFileTests.test_skips_invalid_port_and_empty_service" title="Ссылка на это определение">#</a></dt>
+<dd><p>Некорректный порт и пустое имя службы отбрасываются.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.CreatePortsFileTests.test_trims_iana_assigned_note">
+<span class="sig-prename descclassname"><span class="pre">CreatePortsFileTests.</span></span><span class="sig-name descname"><span class="pre">test_trims_iana_assigned_note</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.CreatePortsFileTests.test_trims_iana_assigned_note" title="Ссылка на это определение">#</a></dt>
+<dd><p>Из описания убирается служебная пометка IANA.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.CreatePortsFileTests.test_merges_extra_ports">
+<span class="sig-prename descclassname"><span class="pre">CreatePortsFileTests.</span></span><span class="sig-name descname"><span class="pre">test_merges_extra_ports</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.CreatePortsFileTests.test_merges_extra_ports" title="Ссылка на это определение">#</a></dt>
+<dd><p>Учитываются дополнительные записи проекта.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.CreatePortsFileTests.test_ports_db_structure">
+<span class="sig-prename descclassname"><span class="pre">CreatePortsFileTests.</span></span><span class="sig-name descname"><span class="pre">test_ports_db_structure</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.CreatePortsFileTests.test_ports_db_structure" title="Ссылка на это определение">#</a></dt>
+<dd><p>Общая база содержит разделы TCP и UDP.</p>
+</dd></dl>
+
+</section>
+<section id="parsercommandtests">
+<h2>ParserCommandTests<a class="headerlink" href="#parsercommandtests" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="parser_test.ParserCommandTests">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ParserCommandTests</span></span><a class="headerlink" href="#parser_test.ParserCommandTests" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяет параметры запуска и сохранность старого справочника.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.ParserCommandTests.setUp">
+<span class="sig-prename descclassname"><span class="pre">ParserCommandTests.</span></span><span class="sig-name descname"><span class="pre">setUp</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.ParserCommandTests.setUp" title="Ссылка на это определение">#</a></dt>
+<dd><p>Подменяет загрузку реестра и выделяет временную папку.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.ParserCommandTests.test_custom_path">
+<span class="sig-prename descclassname"><span class="pre">ParserCommandTests.</span></span><span class="sig-name descname"><span class="pre">test_custom_path</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.ParserCommandTests.test_custom_path" title="Ссылка на это определение">#</a></dt>
+<dd><p>Файл создаётся по указанному пути, включая новую подпапку.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.ParserCommandTests.test_default_path">
+<span class="sig-prename descclassname"><span class="pre">ParserCommandTests.</span></span><span class="sig-name descname"><span class="pre">test_default_path</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.ParserCommandTests.test_default_path" title="Ссылка на это определение">#</a></dt>
+<dd><p>Без параметров сохраняется прежнее имя файла.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.ParserCommandTests.test_help_does_not_download">
+<span class="sig-prename descclassname"><span class="pre">ParserCommandTests.</span></span><span class="sig-name descname"><span class="pre">test_help_does_not_download</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.ParserCommandTests.test_help_does_not_download" title="Ссылка на это определение">#</a></dt>
+<dd><p>Справка завершается без обращения к реестру.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.ParserCommandTests.assert_failed_update">
+<span class="sig-prename descclassname"><span class="pre">ParserCommandTests.</span></span><span class="sig-name descname"><span class="pre">assert_failed_update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">expected</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.ParserCommandTests.assert_failed_update" title="Ссылка на это определение">#</a></dt>
+<dd><p>Проверяет сообщение, код завершения и сохранность файла.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>expected</strong> – Фрагмент ожидаемого сообщения об ошибке.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.ParserCommandTests.test_download_error">
+<span class="sig-prename descclassname"><span class="pre">ParserCommandTests.</span></span><span class="sig-name descname"><span class="pre">test_download_error</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.ParserCommandTests.test_download_error" title="Ссылка на это определение">#</a></dt>
+<dd><p>Если нет связи с IANA, прежняя версия остаётся на месте.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.ParserCommandTests.test_bad_registry">
+<span class="sig-prename descclassname"><span class="pre">ParserCommandTests.</span></span><span class="sig-name descname"><span class="pre">test_bad_registry</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.ParserCommandTests.test_bad_registry" title="Ссылка на это определение">#</a></dt>
+<dd><p>Повреждённые или пустые данные не заменяют справочник.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.ParserCommandTests.test_write_error">
+<span class="sig-prename descclassname"><span class="pre">ParserCommandTests.</span></span><span class="sig-name descname"><span class="pre">test_write_error</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.ParserCommandTests.test_write_error" title="Ссылка на это определение">#</a></dt>
+<dd><p>При сбое записи временный файл удаляется.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="parser_test.ParserCommandTests.test_replace_error">
+<span class="sig-prename descclassname"><span class="pre">ParserCommandTests.</span></span><span class="sig-name descname"><span class="pre">test_replace_error</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#parser_test.ParserCommandTests.test_replace_error" title="Ссылка на это определение">#</a></dt>
+<dd><p>Ошибка замены файла показывается пользователю.</p>
+</dd></dl>
+
+</section>
+</section>
+
+
+    <div class="pager"><a href="analyzer_test.html"><small>Назад</small>Тесты анализатора</a><a class="next" href="build.html"><small>Дальше</small>Сборка документации</a></div>
+  </main>
+  
+    <aside class="onpage"><p class="caption">На странице</p><ul>
+<li><a class="reference internal" href="#">Тесты парсера</a><ul>
+<li><a class="reference internal" href="#portrangechecktests">PortRangeCheckTests</a></li>
+<li><a class="reference internal" href="#formatportstests">FormatPortsTests</a></li>
+<li><a class="reference internal" href="#createportsfiletests">CreatePortsFileTests</a></li>
+<li><a class="reference internal" href="#parsercommandtests">ParserCommandTests</a></li>
+</ul>
+</li>
+</ul>
+<a href="#start">Наверх ↑</a></aside>
+  
+</div>
+<footer>NetScope &nbsp; / &nbsp; Документация проекта &nbsp; · &nbsp; Sphinx 9.1.1</footer>
+  </body>
+</html>

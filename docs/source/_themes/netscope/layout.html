@@ -1,0 +1,51 @@
+{% extends "basic/layout.html" %}
+{% block header %}
+{% if pagename == "search" %}
+<script>
+  // В русском переводе Sphinx 9.1.1 пропущен пробел перед названием страницы.
+  Documentation.TRANSLATIONS[", in "] = " · ";
+</script>
+{% endif %}
+<header class="top" id="start">
+  <div class="top-inner">
+    <a class="brand" href="{{ pathto(root_doc) }}">
+      <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
+        <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M1 18h10l4-8 6 16 4-8h10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+      </svg>NetScope
+    </a>
+    <a class="top-index" href="{{ pathto('genindex') }}">Указатель</a>
+    <a class="mobile-menu" href="#menu">Разделы</a>
+    <form class="lookup" action="{{ pathto('search') }}" method="get" role="search">
+      <input type="search" name="q" aria-label="Поиск по документации" placeholder="Найти функцию или раздел" required>
+      <button type="submit" aria-label="Искать">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+    </form>
+  </div>
+</header>
+{% endblock %}
+{% block relbar1 %}{% endblock %}
+{% block relbar2 %}{% endblock %}
+{% block content %}
+<div class="docs">
+  <nav class="menu" id="menu" aria-label="Оглавление">
+    <a href="{{ pathto(root_doc) }}"{% if pagename == root_doc %} class="current"{% endif %}>Обзор проекта</a>
+    {{ toctree(maxdepth=2, collapse=True, includehidden=True, titles_only=True) }}
+    <p class="caption">Справочник</p>
+    <a href="{{ pathto('py-modindex') }}">Модули Python</a>
+    <a href="{{ pathto('genindex') }}">Указатель имён</a>
+  </nav>
+  <main class="body">
+    {% block body %}{% endblock %}
+    <div class="pager">
+      {%- if prev %}<a href="{{ prev.link|e }}"><small>Назад</small>{{ prev.title }}</a>{% endif -%}
+      {%- if next %}<a class="next" href="{{ next.link|e }}"><small>Дальше</small>{{ next.title }}</a>{% endif -%}
+    </div>
+  </main>
+  {% if display_toc and pagename != root_doc %}
+    <aside class="onpage"><p class="caption">На странице</p>{{ toc }}<a href="#start">Наверх ↑</a></aside>
+  {% endif %}
+</div>
+{% endblock %}
+{% block footer %}<footer>NetScope &nbsp; / &nbsp; Документация проекта &nbsp; · &nbsp; Sphinx {{ sphinx_version }}</footer>{% endblock %}
