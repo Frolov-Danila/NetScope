@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+
+<html lang="ru" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Парсер реестра IANA &#8212; NetScope · Документация</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="_static/netscope.css?v=115b1838" />
+    <script src="_static/documentation_options.js?v=441f4bc5"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/translations.js?v=cd1d70c9"></script>
+    <link rel="index" title="Алфавитный указатель" href="genindex.html" />
+    <link rel="search" title="Поиск" href="search.html" />
+    <link rel="next" title="Сеанс захвата" href="capture_adapter.html" />
+    <link rel="prev" title="Справочник портов" href="ports.html" /> 
+  </head><body>
+
+<header class="top" id="start">
+  <div class="top-inner">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
+        <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M1 18h10l4-8 6 16 4-8h10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+      </svg>NetScope
+    </a>
+    <a class="top-index" href="genindex.html">Указатель</a>
+    <a class="mobile-menu" href="#menu">Разделы</a>
+    <form class="lookup" action="search.html" method="get" role="search">
+      <input type="search" name="q" aria-label="Поиск по документации" placeholder="Найти функцию или раздел" required>
+      <button type="submit" aria-label="Искать">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+    </form>
+  </div>
+</header>
+
+<div class="docs">
+  <nav class="menu" id="menu" aria-label="Оглавление">
+    <a href="index.html">Обзор проекта</a>
+    <p class="caption" role="heading"><span class="caption-text">Приложение</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="main.html">Запуск приложения</a></li>
+<li class="toctree-l1"><a class="reference internal" href="interface.html">Интерфейс Tkinter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="data.html">Форматы данных</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Сканирование</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="scan_adapter.html">Адаптер сканера</a></li>
+<li class="toctree-l1"><a class="reference internal" href="scanner.html">Сканер сети</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ports.html">Справочник портов</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Парсер реестра IANA</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Анализ трафика</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="capture_adapter.html">Сеанс захвата</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analyzer.html">Анализатор пакетов</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="tests.html">Тесты проекта</a></li>
+<li class="toctree-l1"><a class="reference internal" href="build.html">Сборка документации</a></li>
+</ul>
+
+    <p class="caption">Справочник</p>
+    <a href="py-modindex.html">Модули Python</a>
+    <a href="genindex.html">Указатель имён</a>
+  </nav>
+  <main class="body">
+    
+  <section id="module-ports_parser">
+<span id="iana"></span><h1>Парсер реестра IANA<a class="headerlink" href="#module-ports_parser" title="Ссылка на этот заголовок">#</a></h1>
+<p>Модуль обновляет данные для <a class="reference internal" href="ports.html#module-ports" title="ports"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ports</span></code></a>. Обычный запуск NetScope
+и сборка документации используют готовый файл <code class="docutils literal notranslate"><span class="pre">ports.py</span></code>.</p>
+<section id="id1">
+<h2>Исходные данные<a class="headerlink" href="#id1" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py data">
+<dt class="sig sig-object py" id="ports_parser.IANA_URL">
+<span class="sig-name descname"><span class="pre">IANA_URL</span></span><a class="headerlink" href="#ports_parser.IANA_URL" title="Ссылка на это определение">#</a></dt>
+<dd><p>Адрес CSV-реестра IANA с названиями служб, номерами портов и протоколами.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="ports_parser.EXTRA_PORTS">
+<span class="sig-name descname"><span class="pre">EXTRA_PORTS</span></span><a class="headerlink" href="#ports_parser.EXTRA_PORTS" title="Ссылка на это определение">#</a></dt>
+<dd><p>Дополнительные записи по протоколам. Метод <code class="docutils literal notranslate"><span class="pre">setdefault</span></code> сохраняет
+название из реестра, если оно уже найдено.</p>
+</dd></dl>
+
+</section>
+<section id="id2">
+<h2>Разбор и генерация<a class="headerlink" href="#id2" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="ports_parser.port_range_check">
+<span class="sig-name descname"><span class="pre">port_range_check</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">port</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#ports_parser.port_range_check" title="Ссылка на это определение">#</a></dt>
+<dd><p>Преобразует строку с номером порта или диапазоном портов
+в список целых чисел.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>port</strong> (<em>str</em>) – Строка с одиночным номером порта (например, <code class="docutils literal notranslate"><span class="pre">&quot;80&quot;</span></code>) или
+диапазоном портов (например, <code class="docutils literal notranslate"><span class="pre">&quot;1000-1010&quot;</span></code>).</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Список номеров портов. Корректный одиночный порт даёт список из одного элемента, корректный диапазон — последовательность всех портов этого диапазона. Некорректный ввод или порт вне диапазона <code class="docutils literal notranslate"><span class="pre">0..65535</span></code> даёт пустой список.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list[int]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ports_parser._format_ports">
+<span class="sig-name descname"><span class="pre">_format_ports</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mapping</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#ports_parser._format_ports" title="Ссылка на это определение">#</a></dt>
+<dd><p>Форматирует словарь портов в PEP8-совместимый литерал.</p>
+<p>Открывающая и закрывающая фигурные скобки размещаются на отдельных
+строках, а элементы словаря получают отступ в четыре пробела. Длинные
+строковые значения переносятся средствами <code class="xref py py-func docutils literal notranslate"><span class="pre">pprint.pformat()</span></code> с
+сохранением корректного синтаксиса.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> (<em>str</em>) – Имя переменной, которой присваивается словарь.</p></li>
+<li><p><strong>mapping</strong> (<em>dict</em><em>[</em><em>int</em><em>, </em><em>str</em><em>]</em>) – Словарь соответствия «порт — сервис».</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Готовая строка с присваиванием словаря.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ports_parser.create_ports_file">
+<span class="sig-name descname"><span class="pre">create_ports_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Path</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'ports.py'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#ports_parser.create_ports_file" title="Ссылка на это определение">#</a></dt>
+<dd><p>Формирует Python-модуль, сопоставляющий TCP/UDP-порты и названия
+сервисов.</p>
+<p>Скачивает CSV-реестр IANA «Service Names and Port Numbers», извлекает
+записи для протоколов TCP и UDP и объединяет их с вручную
+поддерживаемым словарём <code class="docutils literal notranslate"><span class="pre">EXTRA_PORTS</span></code>. Результат записывается в
+Python-файл, содержащий словари <code class="docutils literal notranslate"><span class="pre">TCP_PORTS</span></code>, <code class="docutils literal notranslate"><span class="pre">UDP_PORTS</span></code> и
+<code class="docutils literal notranslate"><span class="pre">PORTS_DB</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>filename</strong> (<em>str</em><em> | </em><em>Path</em>) – Путь к генерируемому Python-файлу.
+По умолчанию <code class="docutils literal notranslate"><span class="pre">&quot;ports.py&quot;</span></code>.</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Функция записывает сгенерированный модуль в <code class="docutils literal notranslate"><span class="pre">filename</span></code> и не возвращает значения.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>urllib.error.URLError</strong> – Если реестр IANA недоступен.</p></li>
+<li><p><strong>http.client.HTTPException</strong> – Если передача ответа прервалась.</p></li>
+<li><p><strong>ValueError</strong> – Если реестр не читается как UTF-8, не содержит
+обязательных столбцов или пригодных записей.</p></li>
+<li><p><strong>csv.Error</strong> – Если нарушена структура CSV.</p></li>
+<li><p><strong>OSError</strong> – При сбое загрузки, записи или замены файла.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="id3">
+<h2>Запуск из командной строки<a class="headerlink" href="#id3" title="Ссылка на этот заголовок">#</a></h2>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>ports_parser.py<span class="w"> </span>--output<span class="w"> </span><span class="s2">"results/ports.py"</span>
+</pre></div>
+</div>
+<p>Параметр <code class="docutils literal notranslate"><span class="pre">--output</span></code> (кратко <code class="docutils literal notranslate"><span class="pre">-o</span></code>) задаёт путь для записи.
+Без него программа обновляет <code class="docutils literal notranslate"><span class="pre">ports.py</span></code> в текущей папке.
+Параметр <code class="docutils literal notranslate"><span class="pre">--help</span></code> выводит справку без обращения к сети.</p>
+<p>Парсер пропускает отдельные строки с некорректными диапазонами.
+Если обязательные столбцы отсутствуют или реестр не содержит пригодных
+записей, обновление прерывается. Запись идёт во временный файл.
+Старый справочник заменяется только после успешной записи.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="ports_parser.main">
+<span class="sig-name descname"><span class="pre">main</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">argv</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#ports_parser.main" title="Ссылка на это определение">#</a></dt>
+<dd><p>Запускает обновление справочника из командной строки.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>argv</strong> – Аргументы без имени скрипта. Если передано <code class="docutils literal notranslate"><span class="pre">None</span></code>,
+используются аргументы командной строки.</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>При успешном завершении справочник записан на диск.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>SystemExit</strong> – Код 0 для справки, 2 при ошибке аргументов
+или 1 при сбое обновления.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+    <div class="pager"><a href="ports.html"><small>Назад</small>Справочник портов</a><a class="next" href="capture_adapter.html"><small>Дальше</small>Сеанс захвата</a></div>
+  </main>
+  
+    <aside class="onpage"><p class="caption">На странице</p><ul>
+<li><a class="reference internal" href="#">Парсер реестра IANA</a><ul>
+<li><a class="reference internal" href="#id1">Исходные данные</a></li>
+<li><a class="reference internal" href="#id2">Разбор и генерация</a></li>
+<li><a class="reference internal" href="#id3">Запуск из командной строки</a></li>
+</ul>
+</li>
+</ul>
+<a href="#start">Наверх ↑</a></aside>
+  
+</div>
+<footer>NetScope &nbsp; / &nbsp; Документация проекта &nbsp; · &nbsp; Sphinx 9.1.1</footer>
+  </body>
+</html>
