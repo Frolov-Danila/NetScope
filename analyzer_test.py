@@ -1,0 +1,105 @@
+import unittest
+from unittest.mock import MagicMock, patch
+
+from scapy.all import ARP, DNS, DNSQR, ICMP, IP, IPv6, Raw, TCP, UDP
+
+import analyzer
+
+
+class TestAnalyzer(unittest.TestCase):
+    def setUp(self):
+        analyzer._sniffer = None
+
+        self.pkt_tcp = IP(src="10.0.32.1", dst="10.0.32.2") / TCP(
+            sport=1234, dport=8080
+        )
+        self.pkt_http = IP(src="192.168.1.10", dst="93.184.216.32") / TCP(
+            sport=54321, dport=80
+        )
+        self.pkt_dns = (
+            IP(src="192.168.1.10", dst="8.8.8.8")
+            / UDP(sport=12345, dport=53)
+            / DNS(rd=1, qd=DNSQR(qname="example.com"))
+        )
+        self.pkt_arp = ARP(psrc="192.168.1.1", pdst="192.168.1.10")
+        self.pkt_ipv6 = IPv6(src="2001:db8::1", dst="2001:db8::2") / ICMP()
+
+    def tearDown(self):
+        analyzer._sniffer = None
+
+    @patch("analyzer.AsyncSniffer")
+    def test_start_capture_success(self, mock_sniffer_cls):
+        mock_instance = MagicMock()
+        mock_instance.running = True
+        mock_instance.exception = None
+        mock_instance.start.side_effect = lambda: mock_sniffer_cls.call_args.kwargs[
+            "started_callback"
+        ]()
+        mock_sniffer_cls.return_value = mock_instance
+
+        received = []
+        sniffer = analyzer.start_capture("eth0", received.append)
+
+        self.assertIs(sniffer, mock_instance)
+        prn = mock_sniffer_cls.call_args.kwargs["prn"]
+        prn(self.pkt_tcp)
+
+        self.assertEqual(len(received), 1)
+        self.assertEqual(received[0]["protocol"], "TCP")
+        self.assertEqual(received[0]["src"], "10.0.32.1")
+
+    @patch("analyzer.AsyncSniffer")
+    def test_start_capture_running(self, mock_sniffer_cls):
+        mock_instance = MagicMock()
+        mock_instance.running = True
+        mock_instance.exception = None
+        mock_instance.start.side_effect = lambda: mock_sniffer_cls.call_args.kwargs[
+            "started_callback"
+        ]()
+        mock_sniffer_cls.return_value = mock_instance
+
+        analyzer.start_capture("eth0", lambda x: None)
+        with self.assertRaises(RuntimeError):
+            analyzer.start_capture("eth0", lambda x: None)
+
+    @patch("analyzer.AsyncSniffer")
+    def test_start_capture_exception(self, mock_sniffer_cls):
+        mock_instance = MagicMock()
+        mock_instance.running = True
+        mock_instance.exception = PermissionError("Нет прав")
+        mock_instance.start.side_effect = lambda: mock_sniffer_cls.call_args.kwargs[
+            "started_callback"
+        ]()
+        mock_sniffer_cls.return_value = mock_instance
+
+        with self.assertRaises(RuntimeError):
+            analyzer.start_capture("eth0", lambda x: None)
+        self.assertIsNone(analyzer._sniffer)
+
+    def test_stop_capture_not_running(self):
+        self.assertFalse(analyzer.stop_capture())
+
+    def test_stop_capture_running(self):
+        mock_sniffer = MagicMock()
+        mock_sniffer.running = True
+        mock_sniffer.thread.is_alive.return_value = True
+        analyzer._sniffer = mock_sniffer
+
+        result = analyzer.stop_capture()
+
+        self.assertTrue(result)
+        mock_sniffer.stop.assert_called_once_with(join=False)
+        mock_sniffer.thread.join.assert_called_once_with(timeout=2.0)
+        self.assertIsNone(analyzer._sniffer)
+
+    def test_stop_capture_thread_finished(self):
+        mock_sniffer = MagicMock()
+        mock_sniffer.running = False
+        mock_sniffer.thread.is_alive.return_value = False
+        analyzer._sniffer = mock_sniffer
+
+        result = analyzer.stop_capture()
+
+        self.assertFalse(result)
+        mock_sniffer.stop.assert_not_called()
+        self.assertIsNone(analyzer._sniffer)
