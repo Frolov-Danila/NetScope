@@ -43,9 +43,9 @@ class TestAnalyzer(unittest.TestCase):
         mock_instance = MagicMock()
         mock_instance.running = True
         mock_instance.exception = None
-        mock_instance.start.side_effect = (
-            lambda: mock_sniffer_cls.call_args.kwargs["started_callback"]()
-        )
+        mock_instance.start.side_effect = lambda: mock_sniffer_cls.call_args.kwargs[
+            "started_callback"
+        ]()
         mock_sniffer_cls.return_value = mock_instance
 
         received = []
@@ -69,9 +69,9 @@ class TestAnalyzer(unittest.TestCase):
         mock_instance = MagicMock()
         mock_instance.running = True
         mock_instance.exception = None
-        mock_instance.start.side_effect = (
-            lambda: mock_sniffer_cls.call_args.kwargs["started_callback"]()
-        )
+        mock_instance.start.side_effect = lambda: mock_sniffer_cls.call_args.kwargs[
+            "started_callback"
+        ]()
         mock_sniffer_cls.return_value = mock_instance
 
         analyzer.start_capture("eth0", lambda x: None)
@@ -88,9 +88,9 @@ class TestAnalyzer(unittest.TestCase):
         mock_instance = MagicMock()
         mock_instance.running = True
         mock_instance.exception = PermissionError("Нет прав")
-        mock_instance.start.side_effect = (
-            lambda: mock_sniffer_cls.call_args.kwargs["started_callback"]()
-        )
+        mock_instance.start.side_effect = lambda: mock_sniffer_cls.call_args.kwargs[
+            "started_callback"
+        ]()
         mock_sniffer_cls.return_value = mock_instance
 
         with self.assertRaises(RuntimeError):
@@ -195,3 +195,49 @@ class TestAnalyzer(unittest.TestCase):
         )
         self.assertEqual(len(combined), 1)
         self.assertEqual(combined[0]["protocol"], "HTTP")
+
+    def test_get_packet_info_http_ipv4(self):
+        """Извлечение полей из IPv4 HTTP-пакета и проверка."""
+        info = analyzer.get_packet_info(self.pkt_http)
+
+        self.assertEqual(info["protocol"], "HTTP")
+        self.assertEqual(info["src"], "192.168.1.10")
+        self.assertEqual(info["dst"], "93.184.216.32")
+        self.assertEqual(info["size"], len(self.pkt_http))
+
+    def test_get_packet_info_arp(self):
+        """Извлечение адресов и протокола из ARP-пакета."""
+        info = analyzer.get_packet_info(self.pkt_arp)
+
+        self.assertEqual(info["protocol"], "ARP")
+        self.assertEqual(info["src"], "192.168.1.1")
+        self.assertEqual(info["dst"], "192.168.1.10")
+
+    def test_get_packet_info_ipv6_layer(self):
+        """Извлечение IPv6-адресов и пакет без сетевого уровня"""
+        info_v6 = analyzer.get_packet_info(self.pkt_ipv6)
+        self.assertEqual(info_v6["src"], "2001:db8::1")
+        self.assertEqual(info_v6["dst"], "2001:db8::2")
+        self.assertEqual(info_v6["protocol"], "ICMP")
+
+        raw_only = Raw(load=b"bebebe")
+        info_other = analyzer.get_packet_info(raw_only)
+        self.assertEqual(info_other["src"], "N/A")
+        self.assertEqual(info_other["protocol"], "OTHER")
+
+    def test_get_protocol_statistics_mixed(self):
+        """Статистика по смешанному списку пакетов и словарей."""
+        cdict = {"protocol": "TCP"}
+        packets = [self.pkt_tcp, cdict, self.pkt_dns, self.pkt_arp]
+        stats = analyzer.get_protocol_statistics(packets)
+
+        self.assertEqual(stats, {"TCP": 2, "DNS": 1, "ARP": 1})
+
+    def test_get_protocol_statistics_empty(self):
+        """Статистика по пустому списку"""
+        self.assertEqual(analyzer.get_protocol_statistics([]), {})
+
+    def test_get_protocol_statistics_invalid(self):
+        """Некорректный элемент выбрасывает TypeError"""
+        with self.assertRaises(TypeError):
+            analyzer.get_protocol_statistics([self.pkt_tcp, 12345])
